@@ -25,6 +25,8 @@ interface LocationRepositoryInterface
      */
     public function unitsForBuilding(int $buildingId): array;
 
+    public function findUnit(int $unitId): ?Unit;
+
     public function createSite(string $publicId, string $name): int;
 
     public function createBuilding(
