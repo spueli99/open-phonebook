@@ -210,15 +210,19 @@ final class LocalV2SqliteMigration
         $installed = false;
 
         try {
-            if (file_put_contents($stage, $bytes, LOCK_EX) !== strlen($bytes)
-                || !chmod($stage, 0600)) {
+            if (
+                file_put_contents($stage, $bytes, LOCK_EX) !== strlen($bytes)
+                || !chmod($stage, 0600)
+            ) {
                 throw new RuntimeException('Cannot securely stage restored database.');
             }
 
             self::verifySqlite($stage);
 
-            if (file_exists($databasePath) || is_link($databasePath)
-                || !rename($stage, $databasePath)) {
+            if (
+                file_exists($databasePath) || is_link($databasePath)
+                || !rename($stage, $databasePath)
+            ) {
                 throw new RuntimeException('SQLite restore destination is unavailable.');
             }
 
@@ -234,8 +238,10 @@ final class LocalV2SqliteMigration
                 ],
             ]);
 
-            if (file_put_contents($lockPath, gmdate(DATE_ATOM) . "\n", LOCK_EX) === false
-                || !chmod($lockPath, 0600)) {
+            if (
+                file_put_contents($lockPath, gmdate(DATE_ATOM) . "\n", LOCK_EX) === false
+                || !chmod($lockPath, 0600)
+            ) {
                 throw new RuntimeException('Cannot finalize restored installation.');
             }
 
