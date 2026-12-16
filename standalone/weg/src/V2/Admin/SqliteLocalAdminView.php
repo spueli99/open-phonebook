@@ -31,7 +31,7 @@ final class SqliteLocalAdminView
             'UTF-8'
         );
         $url = '/admin/';
-        $body = '<h1>Open Phonebook – WEG-Verwaltung</h1>'
+        $body = '<h1 id="overview">Übersicht</h1>'
             . '<p>Einmalige Modellfreigabe für alle Häuser. Häuser und Wohnungen '
             . 'bestimmen nur die Geräte- und SIP-Zuordnung.</p>'
             . '<form method="post" action="' . $url . '">'
@@ -48,7 +48,7 @@ final class SqliteLocalAdminView
                 : '<p role="status">' . $esc($notice) . '</p>';
         }
 
-        $body .= '<section><h2>Standorte</h2>';
+        $body .= '<section id="buildings" class="panel"><h2>Gebäude &amp; Wohnungen</h2>';
 
         foreach ($overview->sites as $site) {
             $body .= '<h3>' . $esc($site->name) . '</h3>';
@@ -70,7 +70,7 @@ final class SqliteLocalAdminView
             }
         }
 
-        $body .= '</section><section><h2>Standort, Haus oder Wohnung ergänzen</h2>'
+        $body .= '</section><section id="locations" class="panel"><h2>Standort, Haus oder Wohnung ergänzen</h2>'
             . self::formStart($csrf, 'create_site')
             . '<label>Neuer Standort <input name="name" maxlength="160" required></label>'
             . '<button>Standort anlegen</button></form>'
@@ -97,7 +97,7 @@ final class SqliteLocalAdminView
             . '<label>Wohnungsname <input name="name" maxlength="160" required></label>'
             . '<label>Wohnungscode <input name="code" maxlength="64"></label>'
             . '<button>Wohnung anlegen</button></form></section>'
-            . '<section><h2>Modell / Firmware einmalig freigeben</h2>'
+            . '<section id="models" class="panel"><h2>Modelle, Firmware &amp; Freigaben</h2>'
             . '<p>Die automatische Freigabe erfordert einen tatsächlichen Hardwaretest '
             . 'der Provisionierung und ein passendes Firmwareprofil.</p>'
             . self::formStart($csrf, 'create_model')
@@ -174,7 +174,7 @@ final class SqliteLocalAdminView
             . '<option value="disabled">Nicht automatisch freigeben</option>'
             . '<option value="trusted">Automatisch für geprüfte Geräte</option>'
             . '</select></label><button>Globale Richtlinie speichern</button></form></section>'
-            . '<section><h2>Geräte erfassen</h2>'
+            . '<section id="devices" class="panel"><h2>Geräte erfassen</h2>'
             . '<p>Bekannte MAC-Adressen aus einer Tabelle einfügen, maximal 100. '
             . 'Für Außensprechstellen ohne Wohnung ist der Code „-“ vorgesehen.</p>'
             . self::formStart($csrf, 'batch')
@@ -227,7 +227,7 @@ final class SqliteLocalAdminView
             . 'Herstellerkonfiguration.</p>'
             . self::formStart($csrf, 'issue_new_credentials')
             . '<button>Alle neuen Gerätezugänge erzeugen</button></form></section>'
-            . '<section><h2>Wohnungs-SIP-Rufziele</h2>'
+            . '<section id="call-targets" class="panel"><h2>Wohnungs-SIP-Rufziele</h2>'
             . '<p>Pro Wohnung ein bis vier direkte SIP-Zieladressen, '
             . 'jeweils eine pro Zeile. Keine Zugangsdaten eingeben.</p>'
             . self::formStart($csrf, 'call_targets')
@@ -247,19 +247,132 @@ final class SqliteLocalAdminView
         $body .= FanvilI506wAdminView::render($fanvilI506w);
         $body .= YealinkT54wAdminView::render($yealinkT54w);
 
+        $countBuildings = count($overview->buildings);
+        $countUnits = count($overview->units);
+        $countDevices = count($overview->devices);
+        $countModels = count($overview->models);
+        $navigation = [
+            'WEG-VERWALTUNG' => [
+                ['#overview', '▦', 'Übersicht'],
+                ['#buildings', '⌂', 'Gebäude & Wohnungen'],
+                ['#topology', '◇', 'Topologie'],
+                ['#devices', '▤', 'Geräte'],
+                ['#models', '▣', 'Modelle & Freigaben'],
+            ],
+            'KONFIGURATION' => [
+                ['#call-targets', '◈', 'SIP / Rufziele'],
+                ['#provisioning', '⚙', 'Provisionierung'],
+            ],
+            'BETRIEB' => [
+                ['#readiness', '✓', 'Test & Readiness'],
+                ['#system', '◉', 'System'],
+            ],
+        ];
+        $navHtml = '';
+
+        foreach ($navigation as $group => $links) {
+            $navHtml .= '<div class="navlabel">' . $esc($group) . '</div><nav aria-label="'
+                . $esc($group) . '">';
+
+            foreach ($links as $link) {
+                $active = $link[0] === '#overview' ? ' active' : '';
+                $navHtml .= '<a class="navlink' . $active . '" href="' . $esc($link[0])
+                    . '"><span class="navicon" aria-hidden="true">'
+                    . $esc($link[1]) . '</span>' . $esc($link[2]) . '</a>';
+            }
+
+            $navHtml .= '</nav>';
+        }
+
+        $summary = '<section class="summary panel" aria-label="WEG-Systemübersicht">'
+            . '<div class="eyebrow">INTERCOM · VERWALTUNGSÜBERSICHT</div>'
+            . '<h2>Türsprechanlagen und Wohnungsstationen</h2>'
+            . '<p>Geplanter und gespeicherter Gerätebestand; keine erfundene Live-Telemetrie.</p>'
+            . '</section><div class="cards" aria-label="Inventar-Kennzahlen">'
+            . self::tile('Gebäude', $countBuildings)
+            . self::tile('Wohnungen', $countUnits)
+            . self::tile('Geräte erfasst', $countDevices)
+            . self::tile('Gerätemodelle', $countModels)
+            . '</div>';
+
+        $topology = '<section id="topology" class="panel">'
+            . '<div class="eyebrow">INFRASTRUKTUR · SOLLSTRUKTUR</div>'
+            . '<h2>Intercom-Topologie</h2>'
+            . '<p>Gebäude, Türstationen und Wohnungen. Eine Türstation wird hier'
+            . ' nur dann als tatsächlich erfasst angezeigt, wenn sie im Inventar'
+            . ' hinterlegt ist. Netzwerk- und SIP-Erreichbarkeit werden nicht vorgetäuscht.</p>'
+            . '<div class="topology-buildings">';
+
+        foreach ($overview->buildings as $building) {
+            $count = 0;
+            $unitBadges = '';
+
+            foreach ($overview->units as $unit) {
+                if ($unit->buildingId !== $building->id) {
+                    continue;
+                }
+
+                ++$count;
+                $unitBadges .= '<span class="topology-unit">'
+                    . $esc($unit->code ?? $unit->name) . '</span>';
+            }
+
+            $doorCount = 0;
+
+            foreach ($overview->devices as $device) {
+                if ($device->buildingId === $building->id && $device->unitId === null) {
+                    ++$doorCount;
+                }
+            }
+
+            $topology .= '<article class="topology-building"><h3>'
+                . $esc($building->name) . '</h3><div class="topology-door">'
+                . 'Türstationen erfasst: ' . $doorCount . '</div>'
+                . '<p class="muted">' . $count . ' Wohnungen</p>'
+                . '<div class="topology-units">' . $unitBadges . '</div></article>';
+        }
+
+        $topology .= '</div><p class="muted">Vollständige SIP-/Netzwerk-Kanten'
+            . ' und anklickbare Gerätedetails folgen nach gesicherter Datenmodell-Anbindung.</p>'
+            . '</section>';
+
+        $lower = '<section id="provisioning" class="panel"><h2>Provisionierung</h2>'
+            . '<p>Laborbetrieb. Automatische Herstellerkonfiguration nur nach'
+            . ' nachgewiesenen Hardware- und Firmwaretests.</p></section>'
+            . '<section id="readiness" class="panel"><h2>Test &amp; Readiness</h2>'
+            . '<p>Modellfreigaben und Gerätetests bleiben getrennte Voraussetzungen.</p>'
+            . '</section><section id="system" class="panel"><h2>System</h2>'
+            . '<p>Eigenständige WEG-Anwendung · SQLite oder MariaDB bei Erstinstallation.</p>'
+            . '</section>';
+
         return '<!doctype html><html lang="de"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<title>Open Phonebook – WEG-Verwaltung</title>'
             . '<link rel="stylesheet" href="/assets/admin.css">'
-            . '<style>main{max-width:65rem;margin:auto;padding:2rem 1rem}'
-            . 'section{padding:1rem;margin:1.5rem 0;border:1px solid #999;border-radius:.5rem}'
-            . 'form{margin:1rem 0;padding:1rem;border:1px solid #ddd}'
-            . 'label{display:block;margin:.5rem 0}input,select,textarea{display:block;'
-            . 'max-width:32rem;width:100%;padding:.5rem;box-sizing:border-box}'
-            . 'table{width:100%;text-align:left}td,th{padding:.35rem}'
-            . 'button{padding:.6rem 1rem}</style></head><body><main>'
-            . $body . '</main></body></html>';
+            . '<script defer src="/assets/weg-theme.js"></script>'
+            . '</head><body class="weg-shell">'
+            . '<a class="skip" href="#content">Zum Inhalt springen</a>'
+            . '<aside class="weg-sidebar">'
+            . '<div class="brand"><div class="logo" aria-hidden="true">⌘</div>'
+            . '<div><b>Open Phonebook</b><small>WEG Auf der Scholle 1–13</small></div></div>'
+            . '<div class="navigation">' . $navHtml . '</div>'
+            . '<div class="asidefoot"><button id="theme-toggle" type="button"'
+            . ' aria-label="Darstellung wechseln">◐ Darstellung wechseln</button></div>'
+            . '</aside><main id="content">'
+            . $summary . $topology . $body . $lower
+            . '</main><footer class="weg-footer">'
+            . '<span>WEG Auf der Scholle 1–13 · Open Phonebook</span>'
+            . '<span>Lokale Administration</span>'
+            . '<span>Version: Labor</span></footer></body></html>';
     }
+
+    private static function tile(string $label, int $number): string
+    {
+        return '<div class="tile"><small>'
+            . htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+            . '</small><strong class="accent">' . $number . '</strong></div>';
+    }
+
 
     private static function formStart(string $csrf, string $action): string
     {
