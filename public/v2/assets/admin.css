@@ -35,6 +35,20 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .weg-shell th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .weg-shell tr:hover td{background:color-mix(in srgb,var(--accent) 5%,transparent)}
 .weg-shell pre{overflow:auto;max-height:300px;border:1px solid var(--line);padding:12px;border-radius:8px}
+.location-building{margin:12px 0;padding:16px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+.location-building h4{margin:0 0 9px;font-size:15px;color:var(--accent)}
+.location-apartments{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px}
+.location-apartment{min-width:0;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.location-apartment > strong{display:block;margin-bottom:8px}
+.device-add{border:1px dashed var(--line);border-radius:7px;padding:8px 10px;margin:6px 0}
+.device-add[open]{border-color:var(--accent)}
+.device-add summary{cursor:pointer;color:var(--accent);font-size:12px;font-weight:650}
+.device-add summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.device-add form{display:grid!important;grid-template-columns:1fr;gap:8px!important;align-items:stretch!important}
+.device-add form label{min-width:0!important;width:100%;margin:0}
+.device-add form input,.device-add form select{width:100%}
+.device-add form button{justify-self:start}
+.device-add p{margin:6px 0 0;font-size:11px}
 .topology-buildings{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}
 .topology-building{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:14px}
 .topology-building h3{margin:0 0 8px}.topology-door{border-left:3px solid var(--accent);padding:6px 9px;background:var(--panel);border-radius:4px;font-size:12px}
