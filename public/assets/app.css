@@ -803,3 +803,46 @@ dd {
     font-size: 0.84rem;
   }
 }
+
+
+/* Shared page layouts formerly defined inline by individual views */
+.contact-form,
+.import-form,
+.import-confirm-form {
+  display: grid;
+  gap: 12px;
+}
+
+.contact-form {
+  max-width: 800px;
+}
+
+.import-form,
+.import-confirm-form {
+  max-width: 650px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+form.panel {
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+}
+
+form.inline {
+  display: inline-flex;
+  margin-right: 8px;
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
