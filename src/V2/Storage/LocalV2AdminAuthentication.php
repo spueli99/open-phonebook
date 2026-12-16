@@ -15,7 +15,6 @@ use RuntimeException;
 final readonly class LocalV2AdminAuthentication
 {
     private const LOCK_SECONDS = 900;
-    private const MAX_ATTEMPTS = 5;
 
     public function __construct(private PDO $database, private string $applicationKey)
     {
