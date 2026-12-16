@@ -8,6 +8,9 @@ use OpenPhonebook\Security\Session;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
 use OpenPhonebook\Locations\LocationRepository;
 use OpenPhonebook\V2\Provisioning\TwoNBuildingCallPlanService;
+use OpenPhonebook\V2\Provisioning\CallPlanReadinessService;
+use OpenPhonebook\V2\Telephony\DeviceCallPlanResolver;
+use OpenPhonebook\V2\Telephony\DirectSipTelephonyAdapter;
 use OpenPhonebook\V2\Admin\SqliteLocalAdminActions;
 use OpenPhonebook\V2\Admin\SqliteLocalAdminView;
 use OpenPhonebook\V2\Storage\LocalV2Appliance;
@@ -150,12 +153,48 @@ try {
         $twoNPlans[] = $twoN->forBuilding($building->id);
     }
 
+    $locations = new LocationRepository($app->database);
+    $catalog = $repositories->catalog();
+    $policies = $repositories->policies();
+    $provisioning = $repositories->provisioning();
+    $readiness = new CallPlanReadinessService(
+        new DeviceCallPlanResolver(
+            $catalog,
+            $locations,
+            $repositories->callTargets(),
+            new DirectSipTelephonyAdapter()
+        ),
+        $catalog
+    );
+    $fanvil = [];
+
+    foreach ($overview->devices as $device) {
+        if ($device->identity->manufacturer !== 'Fanvil' || $device->identity->model !== 'i506W') {
+            continue;
+        }
+
+        $model = $catalog->findModel($device->deviceModelId);
+        $unit = $device->unitId === null ? null : $locations->findUnit($device->unitId);
+        $status = $readiness->inspect($device->identity->deviceId);
+        $fanvil[] = [
+            'name' => $device->displayName,
+            'mac' => $device->identity->macAddress,
+            'unit' => $unit?->code ?? $unit?->name ?? 'Keine Wohnung',
+            'firmware' => $model?->firmwareProfile ?: 'Noch nicht hinterlegt',
+            'call_plan' => $status->status->value,
+            'destinations' => $status->destinationCount,
+            'approved' => $policies->allowsAutoApproval($device->deviceModelId),
+            'credentials' => $provisioning->credentialHash($device->identity->deviceId) !== null,
+        ];
+    }
+
     echo SqliteLocalAdminView::render(
         $overview,
         $token,
         is_string($flash) ? $flash : '',
         $states,
-        $twoNPlans
+        $twoNPlans,
+        $fanvil
     );
 } catch (Throwable) {
     http_response_code(503);
