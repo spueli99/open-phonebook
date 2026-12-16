@@ -15,6 +15,9 @@ use OpenPhonebook\V2\Devices\MariaDbDeviceCatalogRepository;
 use OpenPhonebook\V2\Provisioning\DeviceCredentialService;
 use OpenPhonebook\V2\Provisioning\MariaDbProvisioningRepository;
 use OpenPhonebook\V2\Provisioning\ProvisioningProfile;
+use OpenPhonebook\V2\Provisioning\PilotProbeAdapter;
+use OpenPhonebook\V2\Provisioning\ProvisioningDeliveryService;
+use OpenPhonebook\V2\Provisioning\ProvisioningTransportPolicy;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
@@ -39,10 +42,10 @@ $modelId = UuidV4::generate();
 $deviceId = UuidV4::generate();
 $mac = sprintf('02:dd:ee:%02x:%02x:%02x', random_int(0, 255), random_int(0, 255), random_int(0, 255));
 
-$catalog->addModel(new DeviceModel($modelId, 'Test Vendor', 'Test Station'));
+$catalog->addModel(new DeviceModel($modelId, 'Open Phonebook Test', 'Provisioning Probe'));
 $management->register(
     new ManagedDevice(
-        new DeviceIdentity($deviceId, 'Test Vendor', 'Test Station', $mac),
+        new DeviceIdentity($deviceId, 'Open Phonebook Test', 'Provisioning Probe', $mac),
         $modelId,
         $unit->id,
         'Test station',
@@ -78,6 +81,23 @@ if (
     || $active->settings['display_name'] !== 'Second'
 ) {
     throw new RuntimeException('Profile revision activation failed.');
+}
+
+$delivery = new ProvisioningDeliveryService(
+    $credentials,
+    $catalog,
+    $provisioning,
+    new ProvisioningTransportPolicy(true),
+    [new PilotProbeAdapter()]
+);
+$artifact = $delivery->fetch(
+    $deviceId,
+    $issued->password,
+    'http://localhost/v2/provision/'
+);
+
+if ($artifact->content !== "open-phonebook-v2-probe=revision-02\n") {
+    throw new RuntimeException('Authenticated provisioning did not deliver the active profile.');
 }
 
 $oldPassword = $issued->password;
