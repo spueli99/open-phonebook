@@ -19,7 +19,6 @@ use OpenPhonebook\V2\Provisioning\DeviceCredentialService;
 use OpenPhonebook\V2\Provisioning\VendorProvisioningFilenameResolver;
 use OpenPhonebook\V2\Devices\DeviceModel;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
-use OpenPhonebook\V2\Devices\TrustedDeviceBatchEnrollmentService;
 use OpenPhonebook\V2\Devices\TrustedDeviceEnrollmentService;
 use OpenPhonebook\V2\Devices\TrustedDeviceSingleEnrollmentService;
 use OpenPhonebook\V2\Telephony\DirectSipDestination;
@@ -178,30 +177,6 @@ final readonly class SqliteLocalAdminActions
                 return $registered->status === DeviceLifecycleStatus::Approved
                     ? 'Gerät erfasst und gemäß geprüfter WEG-Richtlinie freigegeben.'
                     : 'Gerät erfasst; automatische Freigabe und Provisionierung sind noch gesperrt.';
-
-            case 'batch':
-                $enrollment = new TrustedDeviceEnrollmentService(
-                    new DeviceManagementService($catalog, $locationsRepo),
-                    $catalog,
-                    $locationsRepo,
-                    $policies
-                );
-                $result = (new TrustedDeviceBatchEnrollmentService(
-                    $this->database,
-                    $catalog,
-                    $locationsRepo,
-                    $enrollment
-                ))->register(
-                    Request::postPositiveInt('building_id'),
-                    Request::postString('model_id'),
-                    Request::postString('entries'),
-                    $actorId
-                );
-                return sprintf(
-                    '%d Geräte erfasst, davon %d nach zentraler Richtlinie freigegeben.',
-                    $result->registered,
-                    $result->approved
-                );
 
             case 'issue_new_credentials':
                 $provisioning = $repositories->provisioning();
