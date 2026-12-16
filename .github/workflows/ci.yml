@@ -62,6 +62,10 @@ jobs:
               JSON_THROW_ON_ERROR
           );'
 
+      - name: Validate v0.2 public PHP endpoint syntax
+        run: |
+          find public/v2 -type f -name '*.php' -exec php -l {} \;
+
       - name: Static analysis
         run: composer analyse
 
