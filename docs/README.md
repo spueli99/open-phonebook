@@ -7,6 +7,7 @@
 - [v0.2 HTTP provisioning pilot](v2-provisioning-http-pilot.md)
 - [v0.2 vendor file formats and Yealink CFG prototype](v2-vendor-file-formats.md)
 - [v0.2 independent administrator AppShell](v2-admin-shell.md)
+- [v0.2 direct SIP destination contracts](v2-direct-sip-targets.md)
 
 - [Architecture](architecture.md)
 - [Local appliance architecture](local-appliance.md)

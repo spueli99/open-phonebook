@@ -7,6 +7,7 @@
 - [v0.2 HTTP-Provisionierungstest](v2-provisioning-http-pilot.md)
 - [v0.2 Herstellerdateien und Yealink-CFG-Prototyp](v2-vendor-file-formats.md)
 - [v0.2 neue Administratoroberfläche](v2-admin-shell.md)
+- [v0.2 Direkt-SIP-Rufziele](v2-direct-sip-targets.md)
 
 Die Entwicklungs- und Architektur-Dokumentation des Projekts wird grundsätzlich auf Englisch geführt. Die Benutzeroberfläche und die Anwenderdokumentation sollen mindestens Deutsch und Englisch unterstützen.
 
