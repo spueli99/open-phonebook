@@ -6,6 +6,8 @@
 
 Die eigenständige Open-Phonebook-WEG-Anwendung übernimmt das Erscheinungsbild des WEG Network Monitor v0.3.34 FINAL: dunkle Sidebar (244 px), Navy-/Cyan-Farbtöne, kartenbasierte Übersichten, kompakte Tabellen, Fußzeile, responsive Navigation und umschaltbares Theme. Monitor-Backend, Netzwerk-Messwerte und Betriebsdienste werden nicht kopiert. Die historische Kontaktverwaltung bleibt separat.
 
+Die WEG-Anwendung besitzt außerdem einen an die Monitor-Farbpalette angepassten Login-Bildschirm. Die Anmeldung bleibt HTTPS-pflichtig und verwendet die vorhandenen Session- und CSRF-Prüfungen.
+
 Die WEG-Anwendung wird ausschließlich aus dem whitelist-basierten Standalone-Paket erstellt. Öffentlich sind dort `/install/` und `/admin/` (nicht `/v2/install/` oder das alte `/setup/`). SQLite und MariaDB sind alternative Erstinstallations-Datenbanken für dieselbe Anwendung.
 
 ## Aktuelle Topologie
@@ -21,7 +23,7 @@ Die WEG-Anwendung wird ausschließlich aus dem whitelist-basierten Standalone-Pa
 
 - Pixelgenaue, über alle Seiten einheitliche Übernahme der Original-Monitor-Assets mit Browser-Screenshots in beiden Themes.
 - Eine eigene, vollständige Topologieseite mit Zoom, Filter, Suchfunktion und erkennbaren Kantenarten, zunächst als read-only Sollansicht.
-- Weitere Zerlegung der großen Administratoransicht in wiederverwendbare fachliche Komponenten und eine gemeinsame AppShell.
+- Die Standort- und Wohnungsverwaltung ist bereits in `LocalAdminLocationsView` ausgelagert; `LocalAdminFormView` stellt gemeinsame CSRF-geschützte Form-Starttags bereit. Die übrigen Bereiche der großen Administratoransicht müssen noch weiter zerlegt und in eine gemeinsame AppShell überführt werden.
 - Firmwareabhängige 2N-/Fanvil-/Yealink-Export- und Provisionierungsprüfung auf realer Hardware.
 - Restore-/Upgrade- und Testmigration vom Pi 3 auf Pi 4 mit unabhängigen Diensten und Ports.
 
