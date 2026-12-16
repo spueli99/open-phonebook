@@ -78,11 +78,7 @@ final readonly class TrustedDeviceSingleEnrollmentService
             $buildingId
         );
 
-        if ($this->database->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
-            $this->database->exec('BEGIN IMMEDIATE');
-        } else {
-            $this->database->beginTransaction();
-        }
+        $this->database->beginTransaction();
 
         try {
             $registered = $this->enrollment->register($device);
