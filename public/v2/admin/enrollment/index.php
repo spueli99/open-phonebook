@@ -82,22 +82,11 @@ try {
     exit;
 }
 
-$buildingId = $method === 'POST'
-    ? Request::postPositiveInt('building_id')
-    : Request::getPositiveInt('building_id');
 $modelId = $method === 'POST'
     ? Request::postString('model_id')
     : Request::getString('model_id');
 
-$knownBuilding = false;
 $knownModel = false;
-
-foreach ($overview->buildings as $building) {
-    if ($building->id === $buildingId && $building->isActive) {
-        $knownBuilding = true;
-        break;
-    }
-}
 
 foreach ($overview->models as $model) {
     if ($model->id === $modelId) {
@@ -106,7 +95,7 @@ foreach ($overview->models as $model) {
     }
 }
 
-if (($buildingId > 0 && !$knownBuilding) || ($modelId !== '' && !$knownModel)) {
+if ($modelId !== '' && !$knownModel) {
     http_response_code(404);
     exit;
 }
@@ -120,7 +109,7 @@ if ($method === 'POST') {
     $status = 'error';
     $mode = Request::postString('mode');
 
-    if (!$knownBuilding || !$knownModel || !in_array($mode, ['manual', 'trusted'], true)) {
+    if (!$knownModel || !in_array($mode, ['manual', 'trusted'], true)) {
         http_response_code(400);
         exit;
     }
@@ -149,15 +138,15 @@ if ($method === 'POST') {
             }
         }
 
-        $policies->setAutoApproval($buildingId, $modelId, $enabled, $user->id);
+        $policies->setAutoApproval($modelId, $enabled, $user->id);
         $status = 'saved';
     } catch (Throwable) {
         $status = 'error';
     }
 
     header(
-        'Location: /v2/admin/enrollment/?building_id=' . $buildingId
-            . '&model_id=' . rawurlencode($modelId) . '&result=' . $status,
+        'Location: /v2/admin/enrollment/?model_id=' . rawurlencode($modelId)
+            . '&result=' . $status,
         true,
         303
     );
@@ -174,9 +163,8 @@ try {
     echo DeviceEnrollmentPolicyAdminView::render(
         $overview,
         CsrfToken::issue(),
-        $knownBuilding ? $buildingId : 0,
         $knownModel ? $modelId : '',
-        $knownBuilding && $knownModel && $policies->allowsAutoApproval($buildingId, $modelId),
+        $knownModel && $policies->allowsAutoApproval($modelId),
         $message
     );
 } catch (Throwable) {
