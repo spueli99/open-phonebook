@@ -109,11 +109,19 @@ final class IntercomTopologyView
         $label = $device->displayName;
         $type = $device->identity->manufacturer . ' ' . $device->identity->model;
 
-        return '<span class="topology-device">'
-            . '<span class="topology-name">' . $escape($label) . '</span>'
+        return '<details class="topology-device">'
+            . '<summary><span class="topology-name">' . $escape($label) . '</span>'
             . '<span class="topology-model">' . $escape($type) . '</span>'
             . '<span class="topology-state">' . $escape($device->status->value) . '</span>'
-            . '</span>';
+            . '</summary><dl class="topology-details">'
+            . '<dt>Hersteller / Modell</dt><dd>' . $escape($type) . '</dd>'
+            . '<dt>MAC-Adresse</dt><dd class="topology-mac">'
+            . $escape($device->identity->macAddress) . '</dd>'
+            . '<dt>Gerätestatus</dt><dd>' . $escape($device->status->value) . '</dd>'
+            . '<dt>Gerätekennung</dt><dd class="topology-id">'
+            . $escape($device->identity->deviceId) . '</dd>'
+            . '</dl><p class="topology-disclaimer">'
+            . 'Nicht auf Erreichbarkeit oder SIP-Funktion geprüft.</p></details>';
     }
 
     private function __construct()
