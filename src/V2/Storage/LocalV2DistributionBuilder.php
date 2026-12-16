@@ -30,6 +30,8 @@ final class LocalV2DistributionBuilder
         'src/V2/Admin/SqliteLocalAdminActions.php',
         'src/V2/Admin/TwoNBuildingPlanView.php',
         'src/V2/Admin/FanvilI506wAdminView.php',
+        'src/V2/Admin/YealinkT54wAdminView.php',
+        'bin/weg-yealink-t54w-export-diff.php',
         'bin/weg-fanvil-i506w-export-diff.php',
         'bin/weg-2n-export-diff.php',
         'src/Application/UuidV4.php',
@@ -52,6 +54,8 @@ final class LocalV2DistributionBuilder
         'docs/de/weg-2n-exportvorbereitung.md',
         'docs/weg-fanvil-i506w-preparation.md',
         'docs/de/weg-fanvil-i506w-vorbereitung.md',
+        'docs/weg-yealink-t54w-preparation.md',
+        'docs/de/weg-yealink-t54w-vorbereitung.md',
     ];
 
     public static function build(string $sourceRoot, string $outputRoot): void
