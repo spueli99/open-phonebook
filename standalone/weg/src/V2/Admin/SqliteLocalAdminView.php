@@ -295,46 +295,7 @@ final class SqliteLocalAdminView
             . self::tile('Gerätemodelle', $countModels)
             . '</div>';
 
-        $topology = '<section id="topology" class="panel">'
-            . '<div class="eyebrow">INFRASTRUKTUR · SOLLSTRUKTUR</div>'
-            . '<h2>Intercom-Topologie</h2>'
-            . '<p>Gebäude, Türstationen und Wohnungen. Eine Türstation wird hier'
-            . ' nur dann als tatsächlich erfasst angezeigt, wenn sie im Inventar'
-            . ' hinterlegt ist. Netzwerk- und SIP-Erreichbarkeit werden nicht vorgetäuscht.</p>'
-            . '<div class="topology-buildings">';
-
-        foreach ($overview->buildings as $building) {
-            $count = 0;
-            $unitBadges = '';
-
-            foreach ($overview->units as $unit) {
-                if ($unit->buildingId !== $building->id) {
-                    continue;
-                }
-
-                ++$count;
-                $unitBadges .= '<span class="topology-unit">'
-                    . $esc($unit->code ?? $unit->name) . '</span>';
-            }
-
-            $doorCount = 0;
-
-            foreach ($overview->devices as $device) {
-                if ($device->buildingId === $building->id && $device->unitId === null) {
-                    ++$doorCount;
-                }
-            }
-
-            $topology .= '<article class="topology-building"><h3>'
-                . $esc($building->name) . '</h3><div class="topology-door">'
-                . 'Türstationen erfasst: ' . $doorCount . '</div>'
-                . '<p class="muted">' . $count . ' Wohnungen</p>'
-                . '<div class="topology-units">' . $unitBadges . '</div></article>';
-        }
-
-        $topology .= '</div><p class="muted">Vollständige SIP-/Netzwerk-Kanten'
-            . ' und anklickbare Gerätedetails folgen nach gesicherter Datenmodell-Anbindung.</p>'
-            . '</section>';
+        $topology = IntercomTopologyView::render($overview);
 
         $lower = '<section id="provisioning" class="panel"><h2>Provisionierung</h2>'
             . '<p>Laborbetrieb. Automatische Herstellerkonfiguration nur nach'
