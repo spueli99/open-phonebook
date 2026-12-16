@@ -17,5 +17,6 @@ enum AuditEventType: string
     case UnitCallPlanCleared = 'unit.call_plan_cleared';
     case DeviceEnrollmentPolicyChanged = 'device.enrollment_policy_changed';
     case DeviceEnrolled = 'device.enrolled';
+    case BuildingDoorProfileChanged = 'building.door_profile_changed';
     case DeviceCapabilityVerified = 'device.capability_verified';
 }
