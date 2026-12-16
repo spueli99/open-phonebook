@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Added hashed per-device provisioning credentials, revocation and rotation, immutable profile revisions, HTTP(S) transport policy, delivery core, MariaDB integration smoke and bilingual docs; no public endpoint or vendor renderers yet.
+
 - Added explicit building/unit assignment validation and managed-device status transitions (registered/approved/suspended/retired), optimistic concurrency, additive MariaDB migration, tests and bilingual docs.
 
 - Added extensible v0.2 manufacturer/model catalog, capability evidence, unit-scoped device inventory, MariaDB persistence, integration tests and bilingual package docs.
