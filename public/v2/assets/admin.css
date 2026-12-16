@@ -40,6 +40,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .location-apartments{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px}
 .location-apartment{min-width:0;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
 .location-apartment > strong{display:block;margin-bottom:8px}
+.location-device{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;margin:6px 0;border:1px solid var(--line);border-radius:7px;font-size:11px;overflow-wrap:anywhere}
+.location-device strong{min-width:0}.location-device span{font-size:10px;color:var(--muted)}
+
 .device-add{border:1px dashed var(--line);border-radius:7px;padding:8px 10px;margin:6px 0}
 .device-add[open]{border-color:var(--accent)}
 .device-add summary{cursor:pointer;color:var(--accent);font-size:12px;font-weight:650}
