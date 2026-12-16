@@ -72,6 +72,7 @@ final class BuildingDoorProfileTest extends TestCase
         $catalog->setCapability($model->id, DeviceCapability::DirectSip, CapabilityVerification::DeviceTested);
         $catalog->setCapability($model->id, DeviceCapability::DoorUnlock, CapabilityVerification::DeviceTested);
         $configured = $adapter->render($we20, $request, ['display_name' => 'WE20']);
+        self::assertStringContainsString('account.1.dtmf.type = 1', $configured->content);
         self::assertStringContainsString('linekey.1.type = 13', $configured->content);
         self::assertStringContainsString('linekey.1.value = sip:door@10.30.30.13', $configured->content);
         self::assertStringContainsString('linekey.2.type = 11', $configured->content);
