@@ -118,10 +118,30 @@ try {
     $flash = $_SESSION['v2_sqlite_flash'] ?? '';
     unset($_SESSION['v2_sqlite_flash']);
 
+    $repositories = new LocalV2RepositoryFactory($app->database);
+    $overview = $repositories->overview()->load();
+    $states = [];
+
+    foreach ($overview->models as $model) {
+        $verified = [];
+
+        foreach ($repositories->catalog()->capabilities($model->id) as $capability => $status) {
+            if ($status === \\OpenPhonebook\\V2\\Devices\\CapabilityVerification::DeviceTested) {
+                $verified[] = $capability;
+            }
+        }
+
+        $states[$model->id] = [
+            'approved' => $repositories->policies()->allowsAutoApproval($model->id),
+            'tested' => $verified,
+        ];
+    }
+
     echo SqliteLocalAdminView::render(
-        (new LocalV2RepositoryFactory($app->database))->overview()->load(),
+        $overview,
         $token,
-        is_string($flash) ? $flash : ''
+        is_string($flash) ? $flash : '',
+        $states
     );
 } catch (Throwable) {
     http_response_code(503);
