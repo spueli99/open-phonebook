@@ -42,6 +42,9 @@ final readonly class DeviceCredentialService
         $this->provisioning->revokeDeviceCredential($deviceId);
     }
 
+    /**
+     * @phpstan-impure
+     */
     public function authenticate(string $deviceId, string $secret): bool
     {
         $hash = $this->provisioning->credentialHash($deviceId);
