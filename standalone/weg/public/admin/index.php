@@ -8,6 +8,8 @@ use OpenPhonebook\Security\Session;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
 use OpenPhonebook\Locations\LocationRepository;
 use OpenPhonebook\V2\Provisioning\TwoNBuildingCallPlanService;
+use OpenPhonebook\V2\Provisioning\BuildingDoorProfileRepository;
+use OpenPhonebook\V2\Storage\LocalV2Config;
 use OpenPhonebook\V2\Provisioning\CallPlanReadinessService;
 use OpenPhonebook\V2\Telephony\DeviceCallPlanResolver;
 use OpenPhonebook\V2\Telephony\DirectSipTelephonyAdapter;
@@ -208,6 +210,16 @@ try {
             $provisioning->credentialHash($device->identity->deviceId) !== null;
     }
 
+    $doorProfiles = new BuildingDoorProfileRepository(
+        $app->database,
+        LocalV2Config::load($root)->key()
+    );
+    $configuredDoors = [];
+
+    foreach ($overview->buildings as $building) {
+        $configuredDoors[$building->id] = $doorProfiles->configured($building->id);
+    }
+
     echo SqliteLocalAdminView::render(
         $overview,
         $token,
@@ -216,7 +228,8 @@ try {
         $twoNPlans,
         $fanvil,
         $yealink,
-        $credentialStatus
+        $credentialStatus,
+        $configuredDoors
     );
 } catch (Throwable) {
     http_response_code(503);
