@@ -6,6 +6,7 @@ return [
     'app' => [
         'name' => 'Open Phonebook',
         'environment' => 'production',
+        'deployment_profile' => 'shared_hosting',
         'debug' => false,
         'base_url' => null,
         'timezone' => 'UTC',
