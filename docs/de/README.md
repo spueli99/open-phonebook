@@ -5,6 +5,7 @@
 - [v0.2 Gebäudezuordnung und Gerätelebenszyklus](v2-device-lifecycle.md)
 - [v0.2 Gerätezugänge und Provisionierungsgrundlage](v2-provisioning-core.md)
 - [v0.2 HTTP-Provisionierungstest](v2-provisioning-http-pilot.md)
+- [v0.2 Herstellerdateien und Yealink-CFG-Prototyp](v2-vendor-file-formats.md)
 
 Die Entwicklungs- und Architektur-Dokumentation des Projekts wird grundsätzlich auf Englisch geführt. Die Benutzeroberfläche und die Anwenderdokumentation sollen mindestens Deutsch und Englisch unterstützen.
 
