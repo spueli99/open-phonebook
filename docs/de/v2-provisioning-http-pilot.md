@@ -20,6 +20,21 @@ HTTP Basic überträgt das Passwort bei HTTP unverschlüsselt. Deshalb zunächst
 
 Die Administratorseite ist noch keine vollständige AppShell: Gerät anlegen/freigeben, Audit-Protokoll, dedizierte Berechtigungen für weitere Rollen, Gerätesekret-Verschlüsselung, echte Herstelleradapter und erweiterte Sicherheitsprüfung folgen. Eine Geräte-ID muss vorher über die Fachlogik angelegt und freigegeben sein.
 
+## Lokale Bedienung ohne HTTPS-Adminoberfläche
+
+Damit die erste HTTP-Testphase nicht von der Einrichtung eines Zertifikats abhängt, ist nun eine **lokale Kommandozeilenverwaltung** für das Appliance-Profil vorhanden. Sie verlangt Root-Rechte und wird über eine vertrauenswürdige SSH-Verbindung benutzt (beispielsweise via WireGuard):
+
+```sh
+sudo php bin/v2-provisioning.php issue DEVICE_UUID
+sudo php bin/v2-provisioning.php revoke DEVICE_UUID
+sudo php bin/v2-provisioning.php show DEVICE_UUID
+sudo php bin/v2-provisioning.php publish DEVICE_UUID rev-001 'Test Station'
+```
+
+Beim Ausstellen wird das Gerätepasswort **einmalig im Terminal** ausgegeben. Es darf nicht in Shell-Befehle, Protokolle oder Tickets geraten, sondern gehört in einen geschützten Passwortmanager. Bei Verdacht auf Missbrauch sofort erneuern bzw. widerrufen. Voraussetzung für `issue` ist weiterhin ein bereits freigegebenes aktives Gerät.
+
+Das CLI stellt keinen zusätzlichen Netzwerkdienst bereit. Es ersetzt keine umfassende Admin-Oberfläche mit Audit-Protokoll; der SSH-/Root-Zugang bildet die Sicherheitsgrenze. Der eigentliche Geräteabruf über HTTP bleibt weiterhin standardmäßig deaktiviert.
+
 ## Tests und Dokumentation
 
 Automatisierte Unit-Tests kontrollieren Basic-Parsing und die Beschränkung auf das synthetische Testgerät. Die MariaDB-Integration prüft die tatsächliche Konfigurationsauslieferung, Profilwechsel, Passwortwechsel, Sperrung und Widerruf. Sämtliche Dokumente sind Teil des Releases.

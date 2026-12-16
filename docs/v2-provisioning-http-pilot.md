@@ -28,6 +28,21 @@ This does not configure nginx, LAN access rules, MariaDB or actual devices; do n
 
 The real device credential is not derived from MAC or IP and is never stored plaintext in MariaDB. Rotate/revoke it from an authorized administrator session. Avoid using live SIP secrets: profiles currently accept only strictly validated non-secret scalar values.
 
+## Local SSH administration before HTTPS
+
+Until a browser-trusted HTTPS admin interface exists, a root-only **local command-line** path can administer pilot credentials over a trusted SSH session (e.g. WireGuard plus SSH). The CLI refuses non-root users and non-appliance profiles. It does not publish an additional network service.
+
+```sh
+sudo php bin/v2-provisioning.php issue DEVICE_UUID
+sudo php bin/v2-provisioning.php revoke DEVICE_UUID
+sudo php bin/v2-provisioning.php show DEVICE_UUID
+sudo php bin/v2-provisioning.php publish DEVICE_UUID revision-01 'Test Station'
+```
+
+The `issue` command prints a password **exactly once** to the terminal. Do not copy it into shell commands, tickets, terminal session recordings, or logs. Immediately store it in an administrator-controlled password manager. On suspected disclosure, rotate or revoke it. An already-approved, active device is required for `issue`; a real device still needs the proper vendor-specific adapter, which is not yet available.
+
+The CLI does not replace a full authorization/audit interface; root access to the appliance is the authorization boundary. Protect SSH keys and restrict root access. The HTTP device endpoint remains disabled unless explicitly enabled in private configuration.
+
 ## Safety and residual risks
 
 1. **HTTP Basic is plaintext over HTTP** (base64 is not encryption). If used, keep the test VLAN isolated; a network observer can steal credentials. Operational HTTPS for each device requires verified certificate trust.

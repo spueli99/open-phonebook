@@ -66,6 +66,9 @@ jobs:
         run: |
           find public/v2 -type f -name '*.php' -exec php -l {} \;
 
+      - name: Validate v0.2 provisioning CLI syntax
+        run: php -l bin/v2-provisioning.php
+
       - name: Static analysis
         run: composer analyse
 
