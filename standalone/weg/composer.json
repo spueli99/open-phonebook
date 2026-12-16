@@ -6,6 +6,7 @@
   "require": {
     "php": "^8.3",
     "ext-pdo": "*",
+    "ext-dom": "*",
     "ext-mbstring": "*",
     "ext-openssl": "*"
   },
