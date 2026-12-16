@@ -6,6 +6,8 @@ use OpenPhonebook\Security\CsrfToken;
 use OpenPhonebook\Security\Session;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
 use OpenPhonebook\V2\Admin\SqliteLocalAdminActions;
+use OpenPhonebook\V2\Admin\GlobalModelApprovalConsole;
+use OpenPhonebook\V2\Admin\GlobalModelApprovalView;
 use OpenPhonebook\V2\Admin\SqliteLocalAdminView;
 use OpenPhonebook\V2\Storage\LocalV2Appliance;
 use OpenPhonebook\Web\Request;
@@ -121,7 +123,11 @@ try {
     echo SqliteLocalAdminView::render(
         (new LocalV2RepositoryFactory($app->database))->overview()->load(),
         $token,
-        is_string($flash) ? $flash : ''
+        is_string($flash) ? $flash : '',
+        GlobalModelApprovalView::render(
+            (new GlobalModelApprovalConsole($app->database))->models(),
+            $token
+        )
     );
 } catch (Throwable) {
     http_response_code(503);
