@@ -42,3 +42,9 @@ Das Paket enthält die neuen v0.2-Quellklassen, eigene SQLite-/MariaDB-Auswahl, 
 Die Bereinigung ist durch den separaten CI-Test abgesichert. Vor tatsächlichem Einsatz weiterhin Backup-, Geräte- und Firmwaretests durchführen.
 
 **Clean public URLs in the standalone package:** `/` redirects to `/install/` until installation, then to `/admin/`; the CSS is served at `/assets/admin.css`. The standalone package has **no `/v2/` URL namespace**. Source namespaces and development documentation may retain their version names for compatibility; they are not public routes.
+
+## Geprüftes WEG-Laborinstallationspaket herunterladen
+
+Nach erfolgreichem GitHub-Actions-Lauf auf develop ist im betreffenden Lauf das Artefakt **open-phonebook-weg-standalone-lab** verfügbar. Es enthält open-phonebook-weg-lab.zip sowie SHA256SUMS. Das Archiv wird **erst nach erfolgreichen Prüfungen** für PHP 8.3, PHP 8.4, SQLite und MariaDB erzeugt und die Prüfsumme im CI kontrolliert. Für die spätere DietPi-Installation ausschließlich den Paketinhalt (mit eigenem public/-Webroot) verwenden, niemals den historischen Repository-Webroot. Nach dem Entpacken Verzeichnisrechte für config/ und storage/ sowie die Datenbankverbindung und HTTPS prüfen. Die Prüfsumme vor der Installation erneut kontrollieren.
+
+**Achtung:** Das veröffentlichte ZIP heißt bewusst Laborpaket, solange die vollständigen 2N-, Fanvil- und Yealink-Konfigurationen noch nicht auf realer Hardware geprüft sind. Der funktionierende Installer ist kein Nachweis einer betriebsbereiten Türsprechanlage.
