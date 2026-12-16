@@ -56,7 +56,7 @@ final class YealinkT54wDoorDtmfLabRenderer
         return new ProvisioningArtifact(
             $config,
             'text/plain; charset=utf-8',
-            hash('sha256', $device->deviceId . "\0" . $firmware . "\0" . $config)
+            bin2hex(random_bytes(16))
         );
     }
 }
