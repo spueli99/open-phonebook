@@ -38,6 +38,28 @@ final class LocalV2SqliteMigrationTest extends TestCase
         $site = (new LocalV2RepositoryFactory($app->database))->overview()->load()->sites[0];
         $_POST = ['site_id' => (string) $site->id, 'name' => 'Haus 5', 'code' => 'H05'];
         $actions->execute('create_building', 1);
+        $factory = new LocalV2RepositoryFactory($app->database);
+        $building = $factory->overview()->load()->buildings[0];
+
+        $_POST = [
+            'building_id' => (string) $building->id,
+            'name' => 'Wohnung 08',
+            'code' => 'WE08',
+        ];
+        $actions->execute('create_unit', 1);
+        $unit = $factory->overview()->load()->units[0];
+        $model = $factory->overview()->load()->models[0];
+
+        $_POST = [
+            'building_id' => (string) $building->id,
+            'unit_id' => (string) $unit->id,
+            'model_id' => $model->id,
+            'mac_address' => '02:aa:bb:cc:dd:08',
+            'display_name' => 'Innenstation WE08',
+        ];
+        $actions->execute('register_device', 1);
+        $_POST = ['unit_id' => (string) $unit->id, 'targets' => 'sip:we08@10.30.8.20'];
+        $actions->execute('call_targets', 1);
 
         $password = 'strong-migration-passphrase-2026';
         LocalV2SqliteMigration::export($source, $archive, $password);
@@ -51,9 +73,15 @@ final class LocalV2SqliteMigrationTest extends TestCase
         LocalV2SqliteMigration::restore($target, $archive, $password);
         $restored = LocalV2Appliance::boot($target);
 
-        self::assertCount(
-            1,
-            (new LocalV2RepositoryFactory($restored->database))->overview()->load()->buildings
+        $restoredFactory = new LocalV2RepositoryFactory($restored->database);
+        $restoredOverview = $restoredFactory->overview()->load();
+        self::assertCount(1, $restoredOverview->buildings);
+        self::assertCount(1, $restoredOverview->units);
+        self::assertCount(1, $restoredOverview->devices);
+        self::assertSame('Innenstation WE08', $restoredOverview->devices[0]->displayName);
+        self::assertSame(
+            'sip:we08@10.30.8.20',
+            $restoredFactory->callTargets()->findForUnit($unit->id)?->destinations[0]->uri
         );
         self::assertSame(
             LocalV2Config::load($source)->key(),
