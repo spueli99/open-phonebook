@@ -15,11 +15,11 @@ Settings and keys are stored in **`config/v2-local.php`**, not `config/local.php
 
 ## Initial v0.2 feature set
 
-The local admin supports buildings, apartment codes, manufacturer/model/firmware catalog, global (non-house-specific) model policies, batch registering known MAC addresses with all-or-nothing transaction and SIP targets per apartment. Per-model approval requires a previously recorded hardware-tested provisioning capability. The installation does not yet include a UI for approving test evidence: physical hardware verification remains a separate controlled procedure.
+The local admin supports buildings, apartment codes, manufacturer/model/firmware catalog, global (non-house-specific) model policies, registering a known-MAC device directly in its selected house or apartment and SIP targets per apartment. Per-model approval requires a previously recorded hardware-tested provisioning capability. The installation does not yet include a UI for approving test evidence: physical hardware verification remains a separate controlled procedure.
 
 Models and MAC addresses do not authenticate phones by themselves. Actual 2N/Fanvil/Yealink configuration delivery **is not enabled** through this new admin. Vendor firmware must be proven in the lab before deployment.
 
-Security: private SQLite WAL/SHM directory, HTTPS-only admin and installer, CSRF, password hashing, secure PHP session, session renewal, login throttling, explicit device approvals and atomic batch imports. Keep `storage` and `config` outside the web document root, back up databases consistently, and configure firewall/IP access restrictions for local-only deployment.
+Security: private SQLite WAL/SHM directory, HTTPS-only admin and installer, CSRF, password hashing, secure PHP session, session renewal, login throttling, explicit device approvals and transactional single-device enrollment. Keep `storage` and `config` outside the web document root, back up databases consistently, and configure firewall/IP access restrictions for local-only deployment.
 
 ## Tests / limitations
 
