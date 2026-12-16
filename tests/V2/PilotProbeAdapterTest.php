@@ -16,16 +16,28 @@ final class PilotProbeAdapterTest extends TestCase
         $adapter = new PilotProbeAdapter();
 
         self::assertTrue($adapter->supports(new DeviceIdentity(
-            'probe', 'Open Phonebook Test', 'Provisioning Probe', 'aabbccddeeff'
+            'probe',
+            'Open Phonebook Test',
+            'Provisioning Probe',
+            'aabbccddeeff'
         )));
         self::assertFalse($adapter->supports(new DeviceIdentity(
-            'fanvil', 'Fanvil', 'i56A', 'aabbccddeefe'
+            'fanvil',
+            'Fanvil',
+            'i56A',
+            'aabbccddeefe'
         )));
         self::assertFalse($adapter->supports(new DeviceIdentity(
-            '2n', '2N', 'IP Verso 2.0', 'aabbccddeeaa'
+            '2n',
+            '2N',
+            'IP Verso 2.0',
+            'aabbccddeeaa'
         )));
         self::assertFalse($adapter->supports(new DeviceIdentity(
-            'yealink', 'Yealink', 'SIP-T42U', 'aabbccddeeab'
+            'yealink',
+            'Yealink',
+            'SIP-T42U',
+            'aabbccddeeab'
         )));
     }
 
