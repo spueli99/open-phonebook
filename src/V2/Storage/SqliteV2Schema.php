@@ -1,0 +1,190 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OpenPhonebook\V2\Storage;
+
+use PDO;
+use RuntimeException;
+use Throwable;
+
+/**
+ * Self-contained v0.2 schema, not a replacement for existing v0.1 migrations.
+ * The version marker prevents silently running newer code against older layouts.
+ */
+final class SqliteV2Schema
+{
+    public const VERSION = 1;
+
+    public static function initialize(PDO $database): void
+    {
+        if ($database->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'sqlite') {
+            throw new RuntimeException('SQLite connection required.');
+        }
+
+        $database->exec('BEGIN IMMEDIATE');
+
+        try {
+            $database->exec(
+                'CREATE TABLE IF NOT EXISTS v2_schema_info (
+                    version INTEGER NOT NULL PRIMARY KEY CHECK (version = 1)
+                )'
+            );
+            $stmt = $database->query('SELECT version FROM v2_schema_info LIMIT 1');
+
+            if ($stmt === false) {
+                throw new RuntimeException('Cannot inspect SQLite schema version.');
+            }
+
+            $version = $stmt->fetchColumn();
+
+            if ($version !== false && (int) $version !== self::VERSION) {
+                throw new RuntimeException('Unsupported SQLite v0.2 schema version.');
+            }
+
+            $database->exec(
+                'CREATE TABLE IF NOT EXISTS sites (
+                    id INTEGER PRIMARY KEY,
+                    public_id TEXT NOT NULL UNIQUE,
+                    name TEXT NOT NULL,
+                    is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )'
+            );
+            $database->exec(
+                'CREATE TABLE IF NOT EXISTS buildings (
+                    id INTEGER PRIMARY KEY,
+                    site_id INTEGER NOT NULL REFERENCES sites(id) ON DELETE RESTRICT,
+                    public_id TEXT NOT NULL UNIQUE,
+                    name TEXT NOT NULL,
+                    code TEXT,
+                    is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    UNIQUE (site_id, code)
+                )'
+            );
+            $database->exec(
+                'CREATE TABLE IF NOT EXISTS units (
+                    id INTEGER PRIMARY KEY,
+                    building_id INTEGER NOT NULL REFERENCES buildings(id) ON DELETE RESTRICT,
+                    public_id TEXT NOT NULL UNIQUE,
+                    name TEXT NOT NULL,
+                    code TEXT,
+                    is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    UNIQUE (building_id, code)
+                )'
+            );
+            $database->exec(
+                'CREATE TABLE IF NOT EXISTS v2_device_models (
+                    id TEXT PRIMARY KEY,
+                    manufacturer TEXT NOT NULL,
+                    model TEXT NOT NULL,
+                    firmware_profile TEXT NOT NULL DEFAULT \'\',
+                    created_at TEXT NOT NULL,
+                    UNIQUE (manufacturer, model, firmware_profile)
+                )'
+            );
+            $database->exec(
+                'CREATE TABLE IF NOT EXISTS v2_device_model_capabilities (
+                    model_id TEXT NOT NULL REFERENCES v2_device_models(id) ON DELETE CASCADE,
+                    capability TEXT NOT NULL,
+                    verification TEXT NOT NULL,
+                    PRIMARY KEY (model_id, capability)
+                )'
+            );
+            $database->exec(
+                'CREATE TABLE IF NOT EXISTS v2_managed_devices (
+                    id TEXT PRIMARY KEY,
+                    device_model_id TEXT NOT NULL REFERENCES v2_device_models(id) ON DELETE RESTRICT,
+                    building_id INTEGER REFERENCES buildings(id) ON DELETE RESTRICT,
+                    unit_id INTEGER REFERENCES units(id) ON DELETE RESTRICT,
+                    mac_address TEXT NOT NULL UNIQUE,
+                    display_name TEXT NOT NULL,
+                    is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+                    lifecycle_status TEXT NOT NULL DEFAULT \'registered\',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )'
+            );
+            $database->exec(
+                'CREATE INDEX IF NOT EXISTS v2_device_building_idx
+                    ON v2_managed_devices(building_id)'
+            );
+            $database->exec(
+                'CREATE TABLE IF NOT EXISTS v2_model_enrollment_policies (
+                    model_id TEXT PRIMARY KEY REFERENCES v2_device_models(id) ON DELETE CASCADE,
+                    auto_approve INTEGER NOT NULL DEFAULT 0 CHECK (auto_approve IN (0, 1)),
+                    updated_at TEXT NOT NULL
+                )'
+            );
+            $database->exec(
+                'CREATE TABLE IF NOT EXISTS v2_unit_direct_sip_targets (
+                    unit_id INTEGER NOT NULL REFERENCES units(id) ON DELETE RESTRICT,
+                    position INTEGER NOT NULL CHECK (position BETWEEN 1 AND 4),
+                    destination_uri TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    PRIMARY KEY (unit_id, position),
+                    UNIQUE (unit_id, destination_uri)
+                )'
+            );
+            $database->exec(
+                'CREATE TABLE IF NOT EXISTS v2_provisioning_credentials (
+                    device_id TEXT PRIMARY KEY
+                        REFERENCES v2_managed_devices(id) ON DELETE CASCADE,
+                    password_hash TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )'
+            );
+            $database->exec(
+                'CREATE TABLE IF NOT EXISTS v2_provisioning_profiles (
+                    device_id TEXT NOT NULL
+                        REFERENCES v2_managed_devices(id) ON DELETE CASCADE,
+                    revision TEXT NOT NULL,
+                    settings_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    PRIMARY KEY (device_id, revision)
+                )'
+            );
+            $database->exec(
+                'CREATE TABLE IF NOT EXISTS v2_provisioning_assignments (
+                    device_id TEXT PRIMARY KEY,
+                    revision TEXT NOT NULL,
+                    FOREIGN KEY (device_id, revision)
+                        REFERENCES v2_provisioning_profiles(device_id, revision)
+                        ON DELETE RESTRICT
+                )'
+            );
+            $database->exec(
+                'CREATE TABLE IF NOT EXISTS audit_events (
+                    id INTEGER PRIMARY KEY,
+                    event_type TEXT NOT NULL,
+                    actor_user_id INTEGER,
+                    target_type TEXT NOT NULL,
+                    target_id INTEGER NOT NULL,
+                    metadata_json TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )'
+            );
+
+            if ($version === false) {
+                $database->exec('INSERT INTO v2_schema_info (version) VALUES (1)');
+            }
+
+            $database->commit();
+        } catch (Throwable $exception) {
+            if ($database->inTransaction()) {
+                $database->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
+    private function __construct()
+    {
+    }
+}
