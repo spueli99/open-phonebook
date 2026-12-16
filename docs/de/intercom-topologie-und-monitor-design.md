@@ -23,7 +23,7 @@ Die WEG-Anwendung wird ausschließlich aus dem whitelist-basierten Standalone-Pa
 
 - Pixelgenaue, über alle Seiten einheitliche Übernahme der Original-Monitor-Assets mit Browser-Screenshots in beiden Themes.
 - Eine eigene, vollständige Topologieseite mit Zoom, Filter, Suchfunktion und erkennbaren Kantenarten, zunächst als read-only Sollansicht.
-- Die Standort-/Wohnungsverwaltung (`LocalAdminLocationsView`), die WEG-weiten Modell-/Firmwarefreigaben (`LocalAdminModelsView`), die Geräte-Sammelerfassung mit Inventar und Gerätezugängen (`LocalAdminDevicesView`) sowie die Wohnungs-SIP-Rufzielverwaltung (`LocalAdminCallTargetsView`) sind eigene Komponenten. `LocalAdminFormView` stellt gemeinsame HTML-escaped CSRF-Formularstarttags bereit. Die gemeinsame AppShell, Login-Sicht, Audit und weitere Fachbereiche müssen noch weiter modularisiert werden.
+- Die Standort-/Wohnungsverwaltung (`LocalAdminLocationsView`), die WEG-weiten Modell-/Firmwarefreigaben (`LocalAdminModelsView`), die Geräte-Sammelerfassung mit Inventar und Gerätezugängen (`LocalAdminDevicesView`) sowie die Wohnungs-SIP-Rufzielverwaltung (`LocalAdminCallTargetsView`) sind eigene Komponenten. `LocalAdminFormView` stellt gemeinsame HTML-escaped CSRF-Formularstarttags bereit. Auch die Monitor-ähnliche Seitenhülle mit Navigation, Kacheln, Topologie und Footer ist jetzt als `LocalAdminShellView` modularisiert. Die eigenständige Login-Sicht, Audit und weitere Fachbereiche müssen noch weiter modularisiert werden.
 - Firmwareabhängige 2N-/Fanvil-/Yealink-Export- und Provisionierungsprüfung auf realer Hardware.
 - Restore-/Upgrade- und Testmigration vom Pi 3 auf Pi 4 mit unabhängigen Diensten und Ports.
 
