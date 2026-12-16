@@ -40,6 +40,8 @@ The codebase must support deployment profiles rather than long-lived product for
 
 ### Shared hosting
 
+Configuration profile: `shared_hosting` (current backward-compatible default).
+
 Typical stack:
 
 - Apache or provider-managed web server
@@ -49,6 +51,8 @@ Typical stack:
 - no privileged local network access required
 
 ### Local appliance
+
+Configuration profile: `appliance`.
 
 Reference stack:
 
