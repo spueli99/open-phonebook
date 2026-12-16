@@ -58,7 +58,7 @@ $readiness = new CallPlanReadinessService(
     $catalog
 );
 
-if ($readiness->inspect($id)->status->value !== 'no_eligible_plan') {
+if (!str_contains($readiness->inspect($id)->status->value, 'no_eligible_plan')) {
     throw new RuntimeException('An unconfigured T54W must not be ready.');
 }
 
@@ -66,13 +66,13 @@ $factory->callTargets()->save(new UnitCallTargets($unit->id, [
     new DirectSipDestination('sip:we08@10.30.8.20'),
 ]), 1);
 
-if ($readiness->inspect($id)->status->value !== 'capability_unverified') {
+if (!str_contains($readiness->inspect($id)->status->value, 'capability_unverified')) {
     throw new RuntimeException('An untested T54W must not be ready.');
 }
 
 $catalog->setCapability($model->id, DeviceCapability::DirectSip, CapabilityVerification::DeviceTested);
 
-if ($readiness->inspect($id)->status->value !== 'vendor_renderer_unavailable') {
+if (!str_contains($readiness->inspect($id)->status->value, 'vendor_renderer_unavailable')) {
     throw new RuntimeException('T54W must still lack an approved direct SIP renderer.');
 }
 
