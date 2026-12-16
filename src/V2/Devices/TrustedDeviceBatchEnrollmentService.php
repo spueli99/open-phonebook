@@ -27,8 +27,8 @@ final readonly class TrustedDeviceBatchEnrollmentService
         private LocationRepositoryInterface $locations,
         private TrustedDeviceEnrollmentService $enrollment
     ) {
-        if ($database->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'mysql') {
-            throw new RuntimeException('MariaDB is required for atomic batch enrollment.');
+        if (!in_array($database->getAttribute(PDO::ATTR_DRIVER_NAME), ['mysql', 'sqlite'], true)) {
+            throw new RuntimeException('MariaDB or SQLite is required for atomic batch enrollment.');
         }
     }
 
@@ -91,7 +91,11 @@ final readonly class TrustedDeviceBatchEnrollmentService
             );
         }
 
-        $this->database->beginTransaction();
+        if ($this->database->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+            $this->database->exec('BEGIN IMMEDIATE');
+        } else {
+            $this->database->beginTransaction();
+        }
 
         try {
             $approved = 0;
