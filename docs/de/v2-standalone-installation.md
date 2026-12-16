@@ -21,7 +21,7 @@ Die SQLite-Variante benötigt keinen MariaDB-Dienst. Die MariaDB-Variante führt
 
 ## Backup und Systemumzug
 
-Für **SQLite** steht ein verschlüsselter vollständiger Daten-/Konfigurationsexport per Shell bereit, einschließlich Administrator-, SIP-, Geräte-, Freigabe- und Auditdaten. Der Import ist ausschließlich auf einer **noch nicht installierten** Zielinstanz möglich und ändert den Datenbankpfad für das neue System. Unbeaufsichtigte Geräteprovisionierung bleibt nach der Wiederherstellung aus Sicherheitsgründen deaktiviert.
+Für **SQLite** steht ein verschlüsselter vollständiger Daten-/Konfigurationsexport per Shell bereit, einschließlich Administrator-, SIP-, Geräte-, Freigabe- und Auditdaten. Der Import ist ausschließlich auf einer **noch nicht installierten** Zielinstanz möglich und ändert den Datenbankpfad für das neue System. Die vorhandenen Provisionierungs-Transportregeln bleiben nach der Wiederherstellung erhalten. Registrierte Geräte und WEG-weite Modellfreigaben müssen nicht erneut angelegt werden; die Erreichbarkeit des neuen Servers ist einmalig zu prüfen.
 
 Siehe [WEG-Systemexport und Umzug Pi 3 → Pi 4](weg-systemexport-und-umzug.md). **MariaDB-Export/Restore und SQLite↔MariaDB-Migration sind noch nicht implementiert.**
 
