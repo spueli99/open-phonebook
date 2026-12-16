@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Added extensible v0.2 manufacturer/model catalog, capability evidence, unit-scoped device inventory, MariaDB persistence, integration tests and bilingual package docs.
+
 - Added independently testable v0.2 device identity and provisioning/telephony contracts; not deployable.
 - Captured SD-card-first, MariaDB/optional SQLite, 2N/Fanvil/Yealink, direct SIP/PBX, HTTP-to-HTTPS and packaged documentation requirements.
 
