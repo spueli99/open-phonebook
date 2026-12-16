@@ -47,11 +47,13 @@ final class DeviceCallPlanResolverTest extends TestCase
 
     public function testRejectsUnapprovedAndSuspendedDevicesBeforeReadingLocations(): void
     {
-        foreach ([
+        $statuses = [
             DeviceLifecycleStatus::Registered,
             DeviceLifecycleStatus::Suspended,
             DeviceLifecycleStatus::Retired,
-        ] as $status) {
+        ];
+
+        foreach ($statuses as $status) {
             $devices = $this->createMock(DeviceCatalogRepositoryInterface::class);
             $locations = $this->createMock(LocationRepositoryInterface::class);
             $targets = $this->createMock(UnitCallTargetRepositoryInterface::class);
@@ -65,11 +67,13 @@ final class DeviceCallPlanResolverTest extends TestCase
 
     public function testRejectsInactiveAndDoorStationDevices(): void
     {
-        foreach ([
+        $cases = [
             $this->device(DeviceLifecycleStatus::Approved, false),
             $this->device(DeviceLifecycleStatus::Approved, true, null),
             $this->device(DeviceLifecycleStatus::Approved, true, 8, null),
-        ] as $device) {
+        ];
+
+        foreach ($cases as $device) {
             $devices = $this->createMock(DeviceCatalogRepositoryInterface::class);
             $locations = $this->createMock(LocationRepositoryInterface::class);
             $targets = $this->createMock(UnitCallTargetRepositoryInterface::class);
