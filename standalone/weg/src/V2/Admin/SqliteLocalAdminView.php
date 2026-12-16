@@ -95,8 +95,7 @@ final class SqliteLocalAdminView
             . '<button>Modell erfassen</button></form>'
             . '<h3>Alle Gerätetypen – Freigabestatus</h3>';
 
-        $body .= '<p>'
-            . '<p>Eine Freigabe gilt für alle Häuser. Geräte sind erst nach tatsächlichem '
+        $body .= '<p>Eine Freigabe gilt für alle Häuser. Geräte sind erst nach tatsächlichem '
             . 'Firmware-/Hardwaretest für automatische Erfassung freigabefähig. '
             . 'Konfigurationsauslieferung bleibt bis zur Herstellerprüfung gesperrt.</p>'
             . '<table><thead><tr><th>Hersteller</th><th>Modell</th>'
