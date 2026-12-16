@@ -26,6 +26,18 @@ Der Export beginnt mit `#!version:1.0.0.1`, besteht aus 224 Zeilen und enthält 
 6. Den vorhandenen `YealinkT54wCfgExportDiff` für **redigierte Vorher-/Nachher-Exporte** verwenden; er gibt nur Parameternamen mit Änderungsart aus und keine Konfigurationswerte.
 7. Nicht versehentlich den privaten SIP-Provider oder die vorhandenen SIP-Zugangsdaten auf die WEG-Geräte übernehmen. Test zunächst isoliert, bevor ein Gerät einen echten Türöffner steuern kann.
 
+## 2N-Interoperabilitätsanleitung für Yealink T58W (offizielle Quelle)
+
+Quelle: https://wiki.2n.com/hip/inte/latest/en/2-phones/yealink-t58w (geprüft 16.12.2026).
+
+Die offizielle 2N-Anleitung zeigt ein **PBX-loses SIP-Direct-Call-Szenario** zwischen 2N IP Intercom und **Yealink T58W**. In der 2N-Geräteverwaltung kann ein Nutzer ein SIP-Ziel direkt anhand der Ziel-IP erhalten, beispielsweise `sip:10.30.8.20` für eine Wohnungsstation in unserem Testnetz. Die Anleitung beschreibt außerdem T58W-spezifische Video-Preview-, DoorPhone- und Switch-Control-Einstellungen. Ihre Kompatibilitätsmatrix gilt nur für die dort aufgeführten **T58-Firmwareversionen** und 2N-Firmwareversionen.
+
+**Nicht auf das SIP-T54W übertragen:** Die von 2N bestätigte T58W-Videovorschau, DoorPhone-Ansicht und Kameraüberwachung gelten nicht als T54W-Features. Der T54W ist ein Audio-SIP-Telefon; seine direkte SIP-Anrufannahme und DTMF-Türöffnung sind am vorhandenen Gerät mit der 2N IP Verso 2.0 gesondert zu prüfen. Das Yealink T54W Intercom-Menü ist kein Nachweis für eine T58W-artige Videovorschau.
+
+**Sicherheit:** Die Anleitung schlägt für T58W-Kameramonitoring teils einen anonymen unverschlüsselten HTTP-Kamerazugang vor. Diese Einstellung darf **nicht** automatisch aus dem Beispiel in das WEG-Profil übernommen werden. Kamera und Türöffner nur nach eigener Zugriffskontrollprüfung und ggf. VLAN-/Firewall-Freigabe konfigurieren.
+
+**Implementierungsfolge für Open Phonebook:** Für die Türstation die zuvor gespeicherten direkten SIP-Rufziele je WE als Datenbasis verwenden. Hersteller-Exporte und reale Gerätetests bestimmen die tatsächlichen 2N-Konfigurationsschlüssel. Für den T54W zunächst die minimale reine Audio-SIP-Konfiguration testen, statt T58W-Video-/DoorPhone-Parameter in den T54W-Renderer einzubauen. Es ist keine zusätzliche PBX erforderlich, solange die Geräte Direct-IP-SIP in unserem gerouteten Netz erfolgreich unterstützen.
+
 ## Noch zur technischen Abnahme erforderlich
 
 - Exakter Firmwarestand aus dem T54W-Webinterface bzw. den Geräteinformationen.
