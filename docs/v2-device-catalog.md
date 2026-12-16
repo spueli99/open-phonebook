@@ -6,7 +6,7 @@
 
 The repository already includes the additive `sites`, `buildings`, and `units` tables (migration `Version202612160001`), with public UUIDs, names, per-parent optional codes, and activity flags. They are currently used through the existing `LocationRepositoryInterface`. The v0.2 catalog links devices to existing units by foreign key; this is a **temporary persistence integration**, not a requirement for future domain services to depend on legacy location models. A separate v0.2 location repository boundary and migration/upgrade plan are still outstanding.
 
-Reference installation data (not hardcoded): WEG 13180 has four buildings, 24 units, and optional indoor devices per unit. Door stations need building-level assignment in a subsequent catalog increment; a null apartment currently means unassigned and does not imply a building assignment.
+Reference installation data (not hardcoded): WEG 13180 has four buildings, 24 units, and optional indoor devices per unit. Building-only door station assignments and optional unit assignments are now supported by the device lifecycle service; see [lifecycle and assignment](v2-device-lifecycle.md).
 
 ## Catalog schema
 
@@ -42,6 +42,6 @@ Manufacturer/model fields deliberately remain strings, not fixed enums. Future a
 
 PHP unit tests cover model validation, dynamic vendors, capabilities and assignments. The MariaDB integration smoke verifies a real model/capability/device round-trip, a unit foreign key and unique MAC enforcement. Existing migration idempotency remains in the CI pipeline.
 
-Not implemented: v0.2 location API, building assignment for door stations, device lifecycle mutations, dedicated CRUD service and admin permission checks, UI, DNS/DHCP configuration, vendor renderers, device credentials, firmware detection, SQLite backend, direct-SIP connection tests, PBX adapter and production deployment.
+Not implemented: v0.2 location API, broader device lifecycle editing and reassignment, authenticated CRUD API and admin permission checks, UI, DNS/DHCP configuration, vendor renderers, device credentials, firmware detection, SQLite backend, direct-SIP connection tests, PBX adapter and production deployment.
 
 See also [v0.2 foundation](v2-foundation.md).
