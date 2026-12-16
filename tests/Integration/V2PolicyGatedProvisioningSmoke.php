@@ -86,6 +86,13 @@ $denies = static function (callable $attempt): void {
 
 $http = 'http://localhost/provision/';
 $https = 'https://localhost/provision/';
+$unknownId = UuidV4::generate();
+$denies(static fn () => $fetcher->fetch($unknownId, $issued->password, $http));
+
+if ($catalog->findDevice($unknownId) !== null) {
+    throw new RuntimeException('An unknown device was unexpectedly registered.');
+}
+
 $denies(static fn () => $fetcher->fetch($id, $issued->password, $http));
 $repository->policies()->setAutoApproval($model->id, true, 1);
 $denies(static fn () => $fetcher->fetch($id, $issued->password, $https));
