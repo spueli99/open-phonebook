@@ -182,14 +182,30 @@ final readonly class SqliteLocalAdminActions
                     throw new InvalidArgumentException('Encryption key is unavailable.');
                 }
 
-                (new BuildingDoorProfileRepository(
-                    $this->database,
-                    $this->applicationKey
-                ))->save(
-                    $buildingId,
-                    Request::postString('door_sip_uri'),
-                    Request::postString('dtmf_code')
-                );
+                $sipUri = Request::postString('door_sip_uri');
+                $dtmfCode = Request::postString('dtmf_code');
+                $this->database->beginTransaction();
+
+                try {
+                    (new BuildingDoorProfileRepository(
+                        $this->database,
+                        $this->applicationKey
+                    ))->save($buildingId, $sipUri, $dtmfCode);
+                    (new AuditEventRepository($this->database))->record(
+                        AuditEventType::BuildingDoorProfileChanged,
+                        $actorId,
+                        AuditTargetType::Building,
+                        $buildingId,
+                        ['sip_sha256' => hash('sha256', $sipUri), 'door_code_updated' => true]
+                    );
+                    $this->database->commit();
+                } catch (Throwable $exception) {
+                    if ($this->database->inTransaction()) {
+                        $this->database->rollBack();
+                    }
+
+                    throw $exception;
+                }
 
                 return 'Türstation-SIP und Türöffnercode für das Haus gespeichert.';
 
