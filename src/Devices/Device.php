@@ -13,6 +13,8 @@ final readonly class Device
         public ?string $vendor,
         public ?string $model,
         public bool $isActive,
+        public string $publicId,
+        public ?int $unitId,
     ) {
     }
 }
