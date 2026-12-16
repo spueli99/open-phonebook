@@ -4,12 +4,12 @@ Die WEG-Türsprechverwaltung wird **als eigenständige lokale Anwendung** einger
 
 ## Datenbank bei der Erstinstallation wählen
 
-Die neue Installation erreichst du unter **`https://<lokaler-host>/v2/install/`**. Dort gibt es direkt die Auswahl:
+Die neue Installation erreichst du unter **`https://<lokaler-host>/install/`**. Dort gibt es direkt die Auswahl:
 
 - **SQLite** – bevorzugt für die vier Häuser und 24 Wohnungen; kein Datenbankserver notwendig. Benötigt PHP mit `pdo_sqlite`. Datenbank liegt im privaten Verzeichnis `storage/v2-private/openphonebook.sqlite`. Verzeichnis- und Datenbankrechte werden restriktiv gesetzt.
 - **MariaDB** – alternative Datenbank für die gleiche neue WEG-Anwendung. Benötigt `pdo_mysql` und eine **frisch angelegte, leere, eigene MariaDB-Datenbank**. Host, Port, Name, Benutzer und Passwort im Installer eintragen. Das vorhandene Datenbankschema der alten Open-Phonebook-Anwendung wird ausdrücklich abgewiesen.
 
-Administratornamen und Passwort (mindestens 16 Zeichen) bei der Installation festlegen. Danach erfolgt die Anmeldung über **`https://<lokaler-host>/v2/local/`**. Einrichtung und Verwaltung sind ausschließlich über HTTPS erreichbar; der Installer wird nach erfolgreicher Installation gesperrt.
+Administratornamen und Passwort (mindestens 16 Zeichen) bei der Installation festlegen. Danach erfolgt die Anmeldung über **`https://<lokaler-host>/admin/`**. Einrichtung und Verwaltung sind ausschließlich über HTTPS erreichbar; der Installer wird nach erfolgreicher Installation gesperrt.
 
 Neue Anwendungskonfiguration unter **`config/v2-local.php`**, neuer Installationsmarker **`storage/v2-local.installed`**. Der alte Assistent `/setup/` und die alten Login-/Kontaktfunktionen werden nicht verwendet.
 
@@ -37,6 +37,8 @@ cd /tmp/open-phonebook-weg
 composer dump-autoload --no-interaction
 ```
 
-Das Paket enthält die neuen v0.2-Quellklassen, eigene SQLite-/MariaDB-Auswahl, WEG-Anmeldung und die erforderlichen gemeinsamen Basisbausteine. **Nicht enthalten:** `/setup/`, bisherige Webrouten `/v2/admin/`, Kontaktverwaltung, Google-Sync, Benachrichtigungsverwaltung, alte Benutzerklassen und vorhandene Konfigurationsdateien. Die neue Anwendung verwendet nur `/v2/install/` und `/v2/local/` sowie ihre CSS-Datei. Der Webserver muss als DocumentRoot ausschließlich das **`public/` des bereinigten Pakets** verwenden. `config/` und `storage/` müssen außerhalb des Webroots bleiben.
+Das Paket enthält die neuen v0.2-Quellklassen, eigene SQLite-/MariaDB-Auswahl, WEG-Anmeldung und die erforderlichen gemeinsamen Basisbausteine. **Nicht enthalten:** `/setup/`, bisherige Webrouten `/v2/admin/` (historical repository only), Kontaktverwaltung, Google-Sync, Benachrichtigungsverwaltung, alte Benutzerklassen und vorhandene Konfigurationsdateien. Die neue Anwendung verwendet nur `/install/` und `/admin/` sowie ihre CSS-Datei. Der Webserver muss als DocumentRoot ausschließlich das **`public/` des bereinigten Pakets** verwenden. `config/` und `storage/` müssen außerhalb des Webroots bleiben.
 
 Die Bereinigung ist durch den separaten CI-Test abgesichert. Vor tatsächlichem Einsatz weiterhin Backup-, Geräte- und Firmwaretests durchführen.
+
+**Clean public URLs in the standalone package:** `/` redirects to `/install/` until installation, then to `/admin/`; the CSS is served at `/assets/admin.css`. The standalone package has **no `/v2/` URL namespace**. Source namespaces and development documentation may retain their version names for compatibility; they are not public routes.
