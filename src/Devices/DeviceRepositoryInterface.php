@@ -23,6 +23,7 @@ interface DeviceRepositoryInterface
 
     public function create(
         int $ownerUserId,
+        string $publicId,
         string $name,
         ?string $vendor,
         ?string $model
@@ -34,6 +35,12 @@ interface DeviceRepositoryInterface
         string $name,
         ?string $vendor,
         ?string $model
+    ): bool;
+
+    public function setUnit(
+        int $deviceId,
+        int $ownerUserId,
+        ?int $unitId
     ): bool;
 
     public function setActive(
