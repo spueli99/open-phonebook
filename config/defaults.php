@@ -54,6 +54,7 @@ return [
     'provisioning' => [
         'enabled' => false,
         'allow_http' => false,
+        'allow_yealink_t42u_lab' => false,
     ],
     'security' => [
         'force_https' => true,
