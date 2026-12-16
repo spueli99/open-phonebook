@@ -59,7 +59,7 @@ final class ModuleCatalog
     }
 
     /**
-     * @param array<string, bool> $overrides
+     * @param array<string, mixed> $overrides
      */
     public function withOverrides(array $overrides): self
     {
