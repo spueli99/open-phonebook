@@ -14,7 +14,7 @@ The project is currently in the pre-release architecture and foundation phase.
 
 ### Added
 
-- Added the generic v0.2 `Site → Building → Unit` location foundation with immutable UUID v4 public identifiers, repository/application boundaries, validation, versioned MariaDB schema, and dedicated MariaDB smoke coverage
+- Added the generic v0.2 `Site → Building → Unit` location foundation with immutable UUID v4 public identifiers, repository/application boundaries, validation, versioned MariaDB schema, dedicated MariaDB smoke coverage, and a migration-registry completeness guard
 
 - Added typed `shared_hosting` and `appliance` deployment profiles plus an immutable profile-based module capability catalog; existing installations remain on the backward-compatible shared-hosting default
 
