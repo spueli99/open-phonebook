@@ -13,7 +13,6 @@ use OpenPhonebook\V2\Devices\DeviceManagementService;
 use OpenPhonebook\V2\Devices\DeviceModel;
 use OpenPhonebook\V2\Devices\ManagedDevice;
 use OpenPhonebook\V2\Provisioning\CallPlanReadinessService;
-use OpenPhonebook\V2\Provisioning\CallPlanReadinessStatus;
 use OpenPhonebook\V2\Provisioning\FanvilCfgExportDiff;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
 use OpenPhonebook\V2\Storage\SqliteV2ConnectionFactory;
@@ -58,7 +57,9 @@ $service = new CallPlanReadinessService(
     $catalog
 );
 
-if ($service->inspect($id)->status !== CallPlanReadinessStatus::NoEligiblePlan) {
+$beforePlan = $service->inspect($id);
+
+if ($beforePlan->status->value !== 'no_eligible_plan') {
     throw new RuntimeException('Fanvil without a configured SIP target must remain blocked.');
 }
 
@@ -66,13 +67,17 @@ $repository->callTargets()->save(new UnitCallTargets($unit->id, [
     new DirectSipDestination('sip:we13@10.30.13.20'),
 ]), 1);
 
-if ($service->inspect($id)->status !== CallPlanReadinessStatus::CapabilityUnverified) {
+$afterTargets = $service->inspect($id);
+
+if ($afterTargets->status->value !== 'capability_unverified') {
     throw new RuntimeException('Unverified direct SIP firmware must not be approved.');
 }
 
 $catalog->setCapability($model->id, DeviceCapability::DirectSip, CapabilityVerification::DeviceTested);
 
-if ($service->inspect($id)->status !== CallPlanReadinessStatus::VendorRendererUnavailable) {
+$afterVerification = $service->inspect($id);
+
+if ($afterVerification->status->value !== 'vendor_renderer_unavailable') {
     throw new RuntimeException('The missing Fanvil vendor renderer must block the final readiness.');
 }
 
