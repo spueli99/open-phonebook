@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OpenPhonebook\Devices;
 
 use DateTimeImmutable;
+use OpenPhonebook\Application\UuidV4;
 use OpenPhonebook\Contacts\AddressBookAccessService;
 use OpenPhonebook\Database\TransactionManagerInterface;
 use RuntimeException;
@@ -60,6 +61,7 @@ final class DeviceAdministrationService
             $vendor,
             $model
         );
+        $publicId = UuidV4::generate();
         $token = DeviceCredentialToken::generate(
             $this->applicationKey
         );
@@ -67,6 +69,7 @@ final class DeviceAdministrationService
         return $this->transactions->transactional(
             function () use (
                 $ownerUserId,
+                $publicId,
                 $name,
                 $vendor,
                 $model,
@@ -74,6 +77,7 @@ final class DeviceAdministrationService
             ): DeviceCredentialCreationResult {
                 $deviceId = $this->devices->create(
                     $ownerUserId,
+                    $publicId,
                     $name,
                     $vendor,
                     $model
