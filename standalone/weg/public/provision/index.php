@@ -9,7 +9,8 @@ use OpenPhonebook\V2\Provisioning\PolicyGatedProvisioningService;
 use OpenPhonebook\V2\Provisioning\ProvisioningDeliveryService;
 use OpenPhonebook\V2\Provisioning\ProvisioningTransportPolicy;
 use OpenPhonebook\V2\Provisioning\VendorProvisioningFilenameResolver;
-use OpenPhonebook\V2\Provisioning\YealinkT54wProvisioningAdapter;
+use OpenPhonebook\V2\Provisioning\YealinkT54wBuildingAdapter;
+use OpenPhonebook\V2\Provisioning\BuildingDoorProfileRepository;
 use OpenPhonebook\V2\Storage\LocalV2Appliance;
 use OpenPhonebook\V2\Storage\LocalV2Config;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
@@ -82,7 +83,10 @@ try {
     $adapters = [];
 
     if ($config->allowYealinkLab()) {
-        $adapters[] = new YealinkT54wProvisioningAdapter();
+        $adapters[] = new YealinkT54wBuildingAdapter(
+            $catalog,
+            new BuildingDoorProfileRepository($app->database, $config->key())
+        );
     }
 
     $credentials = new DeviceCredentialService($repositories->provisioning(), $catalog);
