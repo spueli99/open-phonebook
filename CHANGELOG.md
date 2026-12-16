@@ -14,6 +14,8 @@ The project is currently in the pre-release architecture and foundation phase.
 
 ### Added
 
+- Centralized localized primary navigation for authenticated views and removed duplicated view-local CSS in favor of the shared WEG-aligned application stylesheet
+
 - WEG-aligned visual design system with sticky shared app chrome, persistent light/dark appearance toggle, responsive glass-style surfaces, and consistent controls while preserving all existing routes and workflows
 
 - Shared authenticated-app header/footer chrome and normalized action-button layout across management views
