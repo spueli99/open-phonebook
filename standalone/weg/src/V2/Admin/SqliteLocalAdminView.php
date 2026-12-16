@@ -8,7 +8,12 @@ use OpenPhonebook\V2\Devices\DeviceLifecycleStatus;
 
 final class SqliteLocalAdminView
 {
-    public static function render(AdminOverview $overview, string $csrf, string $notice): string
+    public static function render(
+        AdminOverview $overview,
+        string $csrf,
+        string $notice,
+        string $modelApprovalHtml = ''
+    ): string
     {
         $esc = static fn (string $value): string => htmlspecialchars(
             $value,
@@ -85,18 +90,7 @@ final class SqliteLocalAdminView
             . '<label>Modell <input name="model" maxlength="100" required></label>'
             . '<label>Firmwareprofil <input name="firmware" maxlength="80" required></label>'
             . '<button>Modell erfassen</button></form>'
-            . self::formStart($csrf, 'set_policy')
-            . '<label>Geräteprofil <select name="model_id" required>';
-
-        foreach ($overview->models as $model) {
-            $label = $model->manufacturer . ' / ' . $model->model . ' / ' . $model->firmwareProfile;
-            $body .= '<option value="' . $esc($model->id) . '">' . $esc($label) . '</option>';
-        }
-
-        $body .= '</select></label><label>Richtlinie <select name="mode">'
-            . '<option value="disabled">Nicht automatisch freigeben</option>'
-            . '<option value="trusted">Automatisch für geprüfte Geräte</option>'
-            . '</select></label><button>Globale Richtlinie speichern</button></form></section>'
+            . $modelApprovalHtml
             . '<section><h2>Geräte erfassen</h2>'
             . '<p>Bekannte MAC-Adressen aus einer Tabelle einfügen, maximal 100. '
             . 'Für Außensprechstellen ohne Wohnung ist der Code „-“ vorgesehen.</p>'
