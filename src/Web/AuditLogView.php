@@ -46,7 +46,7 @@ final class AuditLogView
             . 'vertical-align:top}'
             . 'code{white-space:nowrap}'
             . '</style><link rel="stylesheet" href="/assets/app.css">'
-            . '</head><body>' . AppChrome::header()
+            . '</head><body>' . AppChrome::header($translator)
             . '<main><nav><a href="/">'
             . Html::escape($translator->get('nav.dashboard'))
             . '</a><a href="/admin/operations/">'
