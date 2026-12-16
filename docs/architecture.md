@@ -2,9 +2,9 @@
 
 ## Goal
 
-Open Phonebook is a self-hosted multi-user contact hub for IP phones, call events, and notifications.
+Open Phonebook is a self-hosted, local-first phonebook, device-management, telephony-integration, and provisioning platform for IP phones and intercoms.
 
-The product must stay universal. Initial development is driven by real-world requirements, but no core concept may depend on a specific community, building, PBX, or phone vendor.
+The product must stay universal. Initial development is driven by real-world requirements, but no core concept may depend on a specific community, building, PBX, or phone vendor. The v0.2 architecture treats the DietPi/Debian local appliance as a first-class deployment target while retaining shared-hosting support.
 
 ## Core domains
 
@@ -20,7 +20,11 @@ The core understands:
 - contacts
 - phone numbers
 - contact sources
-- devices
+- sites, buildings, and units
+- devices and immutable device identity
+- expected network placement references
+- telephony endpoints and modes
+- provisioning profiles and revisions
 - exports
 - call sessions and events
 - notification channels and rules
@@ -78,30 +82,59 @@ See [Authentication](authentication.md), [Permissions](permissions.md), [User Ma
 
 ## Deployment
 
-First-class target: conventional PHP shared hosting with MariaDB/MySQL.
+Open Phonebook uses one codebase with deployment profiles rather than permanent deployment-specific branches.
 
-Future-compatible targets:
+First-class targets:
 
-- Docker
-- VM/VPS
-- NAS
-- environment-variable based deployment
+- local appliance on DietPi/Debian with nginx, PHP-FPM, MariaDB, and systemd
+- conventional PHP shared hosting with MariaDB/MySQL and cron-compatible scheduled jobs
+
+The local appliance is local-first and must not require Internet access for core phonebook, device, direct-SIP, provisioning, administration, or monitoring-integration functions.
+
+See [Local Appliance Architecture](local-appliance.md) and [DietPi Local Appliance Deployment](deployment-dietpi.md).
 
 ## Background work
 
-The initial architecture must not require a continuously running worker. Scheduled work must be executable through cron-compatible entry points. Queue workers may be added later.
+The architecture must not require a continuously running worker by default.
 
-## Non-goal: PBX
+Shared hosting uses cron-compatible entry points. The local appliance prefers systemd timers and bounded oneshot services that execute the same application services.
+
+A continuously running worker may be introduced only when a specific capability requires it and the operational/security trade-off is documented.
+
+## Telephony boundary and PBX non-goal
 
 Open Phonebook does not provide:
 
 - SIP registration
 - SIP routing
 - RTP/media handling
+- media proxying
 - PBX functions
+
+Open Phonebook may configure vendor-neutral telephony intent, including direct SIP/direct IP targets without a PBX. A later external PBX or SIP registrar can be integrated through adapters without changing device identity.
 
 It may consume and normalize call events emitted by phones, intercoms, PBXs, or other adapters.
 
+See [Direct SIP and Future PBX Integration](direct-sip.md).
+
+
+## Module boundaries
+
+The v0.2 architecture makes module ownership explicit. Identity/access, phonebook, property/location, devices, telephony, provisioning, notifications, operations, and monitoring integration have documented responsibilities and forbidden coupling.
+
+See [Module Boundaries](module-boundaries.md).
+
+## UI architecture
+
+The authenticated UI uses one centrally styled application shell and reusable components. The visual language follows the WEG/Status family while operational information density follows the Network Monitor. Page-local CSS and broad selectors that accidentally style unrelated components are discouraged.
+
+See [UI Design System](ui-design-system.md).
+
+## Network Monitor integration
+
+Open Phonebook owns desired inventory/provisioning state. The Network Monitor owns observed switch/port/link/MAC/IP state. Integration uses a versioned API contract and stable device identifiers; direct database coupling is forbidden.
+
+See [Network Monitor Integration](monitor-integration.md).
 
 ## Operations diagnostics
 

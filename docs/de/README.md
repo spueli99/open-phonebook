@@ -9,6 +9,7 @@ Open Phonebook befindet sich in der Foundation-Phase. Es gibt noch keine stabile
 ## Dokumentation
 
 - [Einrichtung](setup.md)
+- [DietPi – lokale Appliance](deployment-dietpi.md)
 - [Anmeldung und Sitzungen](authentication.md)
 - [Benutzerverwaltung](user-management.md)
 - [Adressbücher und Kontakte](contacts.md)
@@ -33,6 +34,10 @@ Open Phonebook befindet sich in der Foundation-Phase. Es gibt noch keine stabile
 - SIP-/Call-Events ohne PBX-Zwang
 - Benachrichtigungen als austauschbare Provider
 - MariaDB/MySQL und PHP 8.3+
-- Web-Installer für Shared Hosting
+- eine Codebasis für Shared Hosting und lokale Appliance
+- lokale Appliance mit nginx, PHP-FPM, MariaDB und systemd
+- Direkt-SIP ohne PBX-Zwang; spätere PBX-Integration bleibt optional
+- modulare Provisionierung für 2N, Fanvil, Yealink und weitere Adapter
+- dokumentierte Integration mit dem Network Monitor
 - Deutsch und Englisch für UI/Anwenderdokumentation
 - strikte Trennung von Secrets und öffentlichem Webroot

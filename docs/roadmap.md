@@ -2,6 +2,26 @@
 
 The roadmap is capability-driven. Version numbers are provisional until development begins.
 
+## v0.2 local-appliance transition
+
+The existing 0.1 foundation remains the reusable security and application baseline. v0.2 reorganizes the product around a local-first appliance without discarding proven components.
+
+Planned sequence:
+
+1. architecture, module, UI, direct-SIP, DietPi, and monitor-integration contracts
+2. explicit deployment-profile and module-capability foundation
+3. site/building/unit model and immutable device UUID/network-placement metadata
+4. new central application shell and reusable UI component system
+5. phonebook restructuring for local building/community administration
+6. vendor-neutral telephony endpoint model with direct SIP as the initial mode
+7. provisioning core with profiles, desired/applied revisions, and secure credentials
+8. 2N, Fanvil, and Yealink provisioning adapters
+9. versioned read-only Network Monitor inventory/provisioning API
+10. tested DietPi/nginx/PHP-FPM/MariaDB/systemd installation and update runbook
+11. migration/compatibility path for existing 0.1 installations
+
+Google Contacts and other cloud-backed sources remain optional modules and are not part of the default appliance workflow.
+
 ## Foundation
 
 Completed or in active foundation work:
@@ -47,6 +67,8 @@ Completed or in active work:
 Still planned:
 
 - organization-owned/shared address books
+- site/building/unit contact assignments
+- local shared phonebook optimized for administrator-maintained appliance deployments
 
 ## Contact sources and imports
 
@@ -63,6 +85,8 @@ Completed or in active work:
 - Google Contacts read-only OAuth connection
 - Google Contacts full + incremental sync-token synchronization
 - cron-compatible scheduled Google Contacts synchronization
+
+For the local appliance, Google Contacts is optional and disabled from the default product flow unless explicitly enabled.
 
 Still planned:
 
@@ -85,7 +109,13 @@ Completed or in active work:
 
 Still planned:
 
-- future Snom, Grandstream, Fanvil and other adapters
+- immutable device UUID and normalized MAC identity
+- unit/location and expected network-placement metadata
+- provisioning profile assignment and revision tracking
+- 2N provisioning adapter
+- Fanvil provisioning adapter
+- expanded Yealink provisioning adapter
+- future Snom, Grandstream and other adapters
 
 ## Call events
 
@@ -101,6 +131,10 @@ Completed or in active work:
 
 Still planned:
 
+- provider-neutral telephony endpoint model
+- direct SIP/direct IP target configuration
+- vendor-local direct-call mode where supported
+- future external PBX/SIP-account adapter
 - generic endpoint aliases for intercoms and other known callers
 
 ## Notifications
@@ -150,8 +184,12 @@ Completed or in active work:
 - public device HTTP API reference in English and German
 
 Still planned:
-- Docker deployment option
-- optional external monitoring integration
+
+- DietPi local-appliance installer/runtime layout
+- nginx/PHP-FPM reference configuration
+- systemd timer/oneshot integration
+- versioned read-only Network Monitor inventory/provisioning API
+- optional Docker deployment option
 
 ## Explicit non-goals
 
