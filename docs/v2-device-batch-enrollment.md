@@ -1,6 +1,6 @@
 # v0.2 — Trusted bulk device inventory registration
 
-This feature addresses repetitive manual inventory work for apartment indoor stations. An authenticated system administrator may register **up to 100 pre-known devices in one transaction** by selecting one active building and one exact manufacturer/model/firmware entry, then pasting a semicolon-separated list.
+This feature addresses repetitive manual inventory work for apartment indoor stations. An authenticated system administrator may register **up to 100 pre-known devices in one transaction** by selecting one active building and one exact manufacturer/model/firmware entry, then pasting a semicolon-separated list or tab-separated rows pasted directly from Excel.
 
 ## Input and workflow
 
