@@ -1,5 +1,7 @@
 # Open Phonebook Documentation
 
+- [v0.2 greenfield foundation (in development)](v2-foundation.md)
+
 - [Architecture](architecture.md)
 - [Local appliance architecture](local-appliance.md)
 - [Module boundaries](module-boundaries.md)
