@@ -47,6 +47,7 @@ final class LocalV2DistributionBuilder
         'standalone/weg/public/provision/.htaccess',
         'standalone/weg/src/V2/Admin/SqliteLocalAdminView.php',
         'public/v2/assets/admin.css',
+        'public/v2/assets/weg-theme.js',
         'public/v2/assets/.htaccess',
         'docs/v2-standalone-installation.md',
         'docs/de/v2-standalone-installation.md',
@@ -114,6 +115,7 @@ final class LocalV2DistributionBuilder
                 'standalone/weg/src/V2/Admin/SqliteLocalAdminView.php'
                     => 'src/V2/Admin/SqliteLocalAdminView.php',
                 'public/v2/assets/admin.css' => 'public/assets/admin.css',
+                'public/v2/assets/weg-theme.js' => 'public/assets/weg-theme.js',
                 'public/v2/assets/.htaccess' => 'public/assets/.htaccess',
                 default => $path,
             };
