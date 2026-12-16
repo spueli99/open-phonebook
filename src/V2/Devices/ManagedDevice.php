@@ -15,7 +15,8 @@ final readonly class ManagedDevice
         public string $displayName,
         public bool $isActive = true
     ) {
-        if (trim($deviceModelId) === '' || trim($displayName) === ''
+        if (
+            trim($deviceModelId) === '' || trim($displayName) === ''
             || mb_strlen($displayName) > 160 || ($unitId !== null && $unitId < 1)
         ) {
             throw new InvalidArgumentException('Invalid managed device assignment.');
