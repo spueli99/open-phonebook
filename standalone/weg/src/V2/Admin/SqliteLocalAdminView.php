@@ -54,21 +54,7 @@ final class SqliteLocalAdminView
 
         $body .= LocalAdminDevicesView::render($overview, $csrf);
 
-        $body .= '<section id="call-targets" class="panel"><h2>Wohnungs-SIP-Rufziele</h2>'
-            . '<p>Pro Wohnung ein bis vier direkte SIP-Zieladressen, '
-            . 'jeweils eine pro Zeile. Keine Zugangsdaten eingeben.</p>'
-            . LocalAdminFormView::start($csrf, 'call_targets')
-            . '<label>Wohnung <select name="unit_id" required>';
-
-        foreach ($overview->units as $unit) {
-            $body .= '<option value="' . $unit->id . '">'
-                . $esc($unit->code ?? $unit->name) . '</option>';
-        }
-
-        $body .= '</select></label>'
-            . '<label>SIP-Ziele <textarea name="targets" rows="4" '
-            . 'maxlength="1400" placeholder="sip:we08@10.30.8.20" required></textarea></label>'
-            . '<button>Rufplan speichern</button></form></section>';
+        $body .= LocalAdminCallTargetsView::render($overview, $csrf);
 
         $body .= TwoNBuildingPlanView::render($twoNPlans);
         $body .= FanvilI506wAdminView::render($fanvilI506w);
