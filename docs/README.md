@@ -1,6 +1,12 @@
 # Open Phonebook Documentation
 
 - [Architecture](architecture.md)
+- [Local appliance architecture](local-appliance.md)
+- [Module boundaries](module-boundaries.md)
+- [UI design system](ui-design-system.md)
+- [Direct SIP and future PBX integration](direct-sip.md)
+- [Network Monitor integration](monitor-integration.md)
+- [DietPi local appliance deployment](deployment-dietpi.md)
 - [Authentication](authentication.md)
 - [User management](user-management.md)
 - [Address books and contacts](contacts.md)
