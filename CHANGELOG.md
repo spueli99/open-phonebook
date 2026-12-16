@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Added FK-validated, ordered MariaDB persistence for unit direct SIP destinations, atomic plan replacement and clearing, integration smoke and EN/DE docs. No new UI, SIP calls or device configuration.
+
 - Added bounded, validated direct-SIP destination and unit call-target contracts with adapter and tests; no active calling, PBX, or database changes. Bilingual docs shipped.
 
 - Added independently styled, opt-in HTTPS-only v0.2 administrator AppShell for real site/building/unit/device/model inventory, registration and lifecycle approval/suspension; domain-validated actions, tests and bilingual release documentation.
