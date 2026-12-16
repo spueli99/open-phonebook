@@ -14,6 +14,8 @@ The project is currently in the pre-release architecture and foundation phase.
 
 ### Added
 
+- Added typed `shared_hosting` and `appliance` deployment profiles plus an immutable profile-based module capability catalog; existing installations remain on the backward-compatible shared-hosting default
+
 - Documented the v0.2 local-appliance architecture with explicit module boundaries, direct-SIP/PBX evolution, DietPi/nginx/PHP-FPM/MariaDB deployment direction, reusable UI design-system rules, and a versioned Network Monitor integration boundary
 - Defined local-first provisioning principles with stable device identity, desired/applied configuration revisions, 2N/Fanvil/Yealink adapter targets, and separate provisioning-security requirements
 - Reframed Google Contacts and other cloud-backed integrations as optional modules rather than default appliance dependencies

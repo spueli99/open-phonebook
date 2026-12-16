@@ -25,6 +25,9 @@ Configuration precedence is:
 
 Environment variables currently reserved include:
 
+The deployment profile defaults to `shared_hosting` for backward compatibility. The local appliance explicitly selects `appliance`. Profile parsing is typed and rejects unsupported values.
+
+- `OPENPHONEBOOK_DEPLOYMENT_PROFILE` (`shared_hosting` or `appliance`)
 - `OPENPHONEBOOK_BASE_URL`
 - `OPENPHONEBOOK_TIMEZONE`
 - `OPENPHONEBOOK_LOCALE`
@@ -55,3 +58,17 @@ CI currently targets PHP 8.3 and 8.4 and runs:
 ## Next implementation step
 
 The next foundation milestone is the secure web installer and versioned migration runner. Product features such as contacts, Google synchronization, device exporters, call events, and notifications will be layered on top rather than mixed into installation code.
+
+
+## Deployment profiles and module capabilities
+
+The v0.2 foundation defines two deployment profiles:
+
+- `shared_hosting`
+- `appliance`
+
+`ModuleCatalog` maps each profile to a default set of application capabilities. The catalog is immutable; validated per-module overrides return a new catalog rather than mutating global state.
+
+The shared-hosting profile preserves existing cloud-capable behavior by default. The appliance profile enables local-first location/provisioning/monitoring capabilities and leaves Google Contacts/Web Push disabled unless explicitly enabled later.
+
+This foundation does not yet gate routes or change runtime behavior. Route, scheduler, and navigation gating will be introduced incrementally with dedicated tests.
