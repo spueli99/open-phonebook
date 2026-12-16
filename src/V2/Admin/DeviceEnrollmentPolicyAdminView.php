@@ -9,7 +9,6 @@ final class DeviceEnrollmentPolicyAdminView
     public static function render(
         AdminOverview $overview,
         string $csrf,
-        int $buildingId,
         string $modelId,
         bool $enabled,
         string $message
@@ -21,7 +20,7 @@ final class DeviceEnrollmentPolicyAdminView
         );
         $body = '<h1>Zentrale Gerätefreigabe</h1>'
             . '<p><a href="/v2/admin/enrollment/batch/">Geräte gemeinsam erfassen</a></p>'
-            . '<p>Eine Richtlinie pro Gebäude und Gerätemodell. '
+            . '<p>Eine zentrale Freigabe pro Modell und Firmwareprofil – für alle Gebäude. '
             . 'Nach vertrauenswürdiger Registrierung durch einen Administrator '
             . 'werden passende Geräte ohne zusätzlichen Freigabeklick aktiviert, '
             . 'sofern die Provisionierung des konkreten Firmwareprofils am Gerät getestet wurde.</p>'
@@ -33,20 +32,7 @@ final class DeviceEnrollmentPolicyAdminView
         }
 
         $body .= '<form method="get" action="/v2/admin/enrollment/">'
-            . '<label>Gebäude<select name="building_id" required>'
-            . '<option value="">Bitte wählen</option>';
-
-        foreach ($overview->buildings as $building) {
-            if (!$building->isActive) {
-                continue;
-            }
-
-            $selected = $buildingId === $building->id ? ' selected' : '';
-            $body .= '<option value="' . $building->id . '"' . $selected . '>'
-                . $escape($building->name) . '</option>';
-        }
-
-        $body .= '</select></label><label>Gerätemodell<select name="model_id" required>'
+            . '<label>Gerätemodell<select name="model_id" required>'
             . '<option value="">Bitte wählen</option>';
 
         foreach ($overview->models as $model) {
@@ -59,14 +45,14 @@ final class DeviceEnrollmentPolicyAdminView
 
         $body .= '</select></label><button type="submit">Richtlinie anzeigen</button></form>';
 
-        if ($buildingId > 0 && $modelId !== '') {
+        if ($modelId !== '') {
             $body .= '<section><h2>Richtlinie bearbeiten</h2>'
                 . '<p>Aktuell: <strong>'
                 . ($enabled ? 'Automatische Freigabe bei vertrauenswürdiger Registrierung' : 'Manuelle Freigabe')
                 . '</strong></p>'
                 . '<form method="post" action="/v2/admin/enrollment/">'
                 . '<input type="hidden" name="csrf" value="' . $escape($csrf) . '">'
-                . '<input type="hidden" name="building_id" value="' . $buildingId . '">'
+
                 . '<input type="hidden" name="model_id" value="' . $escape($modelId) . '">'
                 . '<label>Freigabeverfahren<select name="mode">'
                 . '<option value="manual"' . ($enabled ? '' : ' selected') . '>Manuell (Standard)</option>'
