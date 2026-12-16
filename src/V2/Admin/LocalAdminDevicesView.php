@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OpenPhonebook\V2\Admin;
 
-/** Renders inventory and batch enrollment without changing backend actions. */
+/** Inventory is read-only here: devices are added at their house/apartment. */
 final class LocalAdminDevicesView
 {
     public static function render(AdminOverview $overview, string $csrf): string
@@ -14,41 +14,22 @@ final class LocalAdminDevicesView
             ENT_QUOTES | ENT_SUBSTITUTE,
             'UTF-8'
         );
-        $html = '';
+        $html = '<section id="devices" class="panel"><h2>Geräteübersicht</h2>'
+            . '<p>Neue Geräte werden direkt im jeweiligen Haus oder in der Wohnung '
+            . '<a href="#buildings">hinzugefügt</a>. Die MAC-Adresse ordnet das'
+            . ' Gerät bei der Provisionierung zu; ein Hardwaretest bleibt erforderlich.</p>'
+            . '<table><thead><tr><th>Gerät</th><th>Modell</th>'
+            . '<th>Zuordnung</th><th>Status</th></tr></thead><tbody>';
 
-        $html .= '<section id="devices" class="panel"><h2>Geräte erfassen</h2>'
-            . '<p>Bekannte MAC-Adressen aus einer Tabelle einfügen, maximal 100. '
-            . 'Für Außensprechstellen ohne Wohnung ist der Code „-“ vorgesehen.</p>'
-            . LocalAdminFormView::start($csrf, 'batch')
-            . '<label>Gebäude <select name="building_id" required>';
-
-        foreach ($overview->buildings as $building) {
-            $html .= '<option value="' . $building->id . '">'
-                . $esc($building->name) . '</option>';
+        if ($overview->devices === []) {
+            $html .= '<tr><td colspan="4">Noch keine Geräte erfasst.</td></tr>';
         }
-
-        $html .= '</select></label><label>Modell <select name="model_id" required>';
-
-        foreach ($overview->models as $model) {
-            $html .= '<option value="' . $esc($model->id) . '">'
-                . $esc($model->manufacturer . ' / ' . $model->model
-                    . ' / ' . $model->firmwareProfile) . '</option>';
-        }
-
-        $html .= '</select></label>'
-            . '<label>Wohnungscode;MAC;Gerätename'
-            . '<textarea name="entries" maxlength="24576" rows="6" required '
-            . 'placeholder="WE08;02:00:00:00:00:08;Innenstation WE08"></textarea></label>'
-            . '<button>Geräte gesammelt erfassen</button></form>'
-            . '<h3>Inventar</h3><table><thead><tr>'
-            . '<th>Gerät</th><th>Modell</th><th>Zuordnung</th><th>Status</th>'
-            . '</tr></thead><tbody>';
 
         foreach ($overview->devices as $device) {
             $assignment = 'Türstation / Gebäude';
 
             foreach ($overview->units as $unit) {
-                if ($unit->id === $device->unitId) {
+                if ($unit->id === $device->unitId && $unit->buildingId === $device->buildingId) {
                     $assignment = $unit->code ?? $unit->name;
                     break;
                 }
@@ -57,20 +38,17 @@ final class LocalAdminDevicesView
             $html .= '<tr><td>' . $esc($device->displayName) . '</td>'
                 . '<td>' . $esc($device->identity->manufacturer . ' / '
                     . $device->identity->model) . '</td>'
-                . '<td>' . $esc($assignment) . '</td><td>'
-                . $esc($device->status->value) . '</td></tr>';
+                . '<td>' . $esc($assignment) . '</td>'
+                . '<td>' . $esc($device->status->value) . '</td></tr>';
         }
 
-        $html .= '</tbody></table>'
-            . '<h3>Neue Gerätezugänge bereitstellen</h3>'
-            . '<p>Einmalig für alle neu freigegebenen Geräte. Jeder Gerätezugang '
-            . 'erhält ein eigenes zufälliges Passwort. Bestehende Passwörter '
-            . 'werden nicht verändert. Das ist noch keine automatische '
-            . 'Herstellerkonfiguration.</p>'
+        return $html . '</tbody></table><h3>Neue Gerätezugänge bereitstellen</h3>'
+            . '<p>Nur für bereits geprüfte und freigegebene Geräte. '
+            . 'Bestehende Passwörter werden nicht verändert. '
+            . 'Das Erzeugen eines Zugangs bestätigt noch keine funktionierende'
+            . ' automatische Herstellerkonfiguration.</p>'
             . LocalAdminFormView::start($csrf, 'issue_new_credentials')
-            . '<button>Alle neuen Gerätezugänge erzeugen</button></form></section>';
-
-        return $html;
+            . '<button>Fehlende Gerätezugänge erzeugen</button></form></section>';
     }
 
     private function __construct()
