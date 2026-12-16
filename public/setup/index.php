@@ -14,7 +14,6 @@ use OpenPhonebook\Setup\LocalConfigWriter;
 use OpenPhonebook\Setup\SetupRequest;
 use OpenPhonebook\Setup\SetupSession;
 use OpenPhonebook\Setup\SetupView;
-use OpenPhonebook\Setup\SqliteV2Installer;
 use RuntimeException;
 use Throwable;
 
@@ -67,9 +66,6 @@ if ($installation->isInstalled()) {
         $step === 'complete'
         && $setupSession->consumeCompletionNotice()
     ) {
-        $completed = Config::load($projectRoot);
-        $destination = $completed->get('v2.sqlite.enabled') === true
-            ? '/v2/local/' : '../';
         echo SetupView::page(
             'Installation complete',
             '<p class="ok"><strong>'
@@ -77,7 +73,7 @@ if ($installation->isInstalled()) {
             . '</strong></p>'
             . '<p>The setup endpoint is now locked. '
             . 'Continue to the application.</p>'
-            . '<p><a href="' . $destination . '">Open Phonebook öffnen</a></p>'
+            . '<p><a href="../">Open Open Phonebook</a></p>'
         );
         exit;
     }
@@ -127,89 +123,59 @@ if ($step === 'database') {
             $errors[] = 'The setup form expired. Please try again.';
         }
 
-        $driver = SetupRequest::postString('db_driver');
+        $database = [
+            'driver' => 'mysql',
+            'host' => SetupRequest::postString('db_host'),
+            'port' => (int) SetupRequest::postString('db_port'),
+            'name' => SetupRequest::postString('db_name'),
+            'user' => SetupRequest::postString('db_user'),
+            'password' => SetupRequest::postPassword('db_password'),
+            'charset' => 'utf8mb4',
+        ];
 
-        if ($driver === 'sqlite') {
-            if (!extension_loaded('pdo_sqlite')) {
-                $errors[] = 'PDO SQLite extension is unavailable.';
-            }
+        if ($database['port'] < 1 || $database['port'] > 65535) {
+            $errors[] = 'The database port is invalid.';
+        }
 
-            $storage = realpath($projectRoot . '/storage');
+        if ($errors === []) {
+            $connectionError = (new DatabaseTester())->test($database);
 
-            if ($storage === false || !is_writable($storage)) {
-                $errors[] = 'Private SQLite storage directory is unavailable.';
-            }
-
-            if (file_exists($projectRoot . '/storage/v2.sqlite')) {
-                $errors[] = 'An existing v0.2 database cannot be overwritten.';
-            }
-
-            if ($errors === []) {
-                $setupSession->setDatabase(['driver' => 'sqlite']);
+            if ($connectionError !== null) {
+                $errors[] = $connectionError;
+            } else {
+                $setupSession->setDatabase($database);
                 CsrfToken::rotate();
                 header('Location: ?step=application', true, 303);
                 exit;
             }
-        } elseif ($driver === 'mysql') {
-            if (!extension_loaded('pdo_mysql')) {
-                $errors[] = 'PDO MySQL extension is unavailable.';
-            }
-
-            $database = [
-                'driver' => 'mysql',
-                'host' => SetupRequest::postString('db_host'),
-                'port' => (int) SetupRequest::postString('db_port'),
-                'name' => SetupRequest::postString('db_name'),
-                'user' => SetupRequest::postString('db_user'),
-                'password' => SetupRequest::postPassword('db_password'),
-                'charset' => 'utf8mb4',
-            ];
-
-            if ($database['port'] < 1 || $database['port'] > 65535) {
-                $errors[] = 'The database port is invalid.';
-            }
-
-            if ($errors === []) {
-                $connectionError = (new DatabaseTester())->test($database);
-
-                if ($connectionError !== null) {
-                    $errors[] = $connectionError;
-                } else {
-                    $setupSession->setDatabase($database);
-                    CsrfToken::rotate();
-                    header('Location: ?step=application', true, 303);
-                    exit;
-                }
-            }
-        } else {
-            $errors[] = 'Select SQLite or MariaDB.';
         }
     }
 
-    $body = '<p>Datenbank wählen: SQLite für die eigenständige lokale '
-        . 'v0.2-Türsprechverwaltung ohne Datenbankserver, oder MariaDB/MySQL '
-        . 'für die bisherige komplette Anwendung einschließlich v0.1-Funktionen.</p>'
-        . '<p class="muted"><strong>SQLite:</strong> Häuser, Wohnungen, Modelle, '
-        . 'Geräte-Sammelerfassung und SIP-Rufpläne. Legacy-Kontakte, Google-Sync '
-        . 'und bestehende Benachrichtigungen gehören noch nicht dazu.</p>'
+    $body = '<p>Enter the MariaDB/MySQL database credentials. '
+        . 'The password is kept only in the temporary server-side setup '
+        . 'session until installation completes.</p>'
         . '<form method="post" autocomplete="off">'
         . '<input type="hidden" name="_csrf" value="'
-        . SetupView::escape(CsrfToken::issue()) . '">'
-        . '<label>Datenbanktyp<select name="db_driver">'
-        . '<option value="sqlite">SQLite (lokale v0.2-Anlage)</option>'
-        . '<option value="mysql">MariaDB / MySQL (vollständige bisherige Anwendung)</option>'
-        . '</select></label>'
-        . '<p>SQLite erzeugt automatisch eine private Datenbankdatei unter '
-        . '<code>storage/v2.sqlite</code>. Kein Datenbankbenutzer erforderlich.</p>'
-        . '<fieldset><legend>Nur für MariaDB / MySQL</legend>'
-        . '<label>Host<input name="db_host" value="127.0.0.1" autocomplete="off"></label>'
-        . '<label>Port<input name="db_port" inputmode="numeric" '
-        . 'value="3306" autocomplete="off"></label>'
-        . '<label>Datenbank<input name="db_name" autocomplete="off"></label>'
-        . '<label>Benutzer<input name="db_user" autocomplete="off"></label>'
-        . '<label>Passwort<input type="password" name="db_password" '
-        . 'autocomplete="new-password"></label></fieldset>'
-        . '<button type="submit">Prüfen und weiter</button></form>';
+        . SetupView::escape(CsrfToken::issue())
+        . '">'
+        . '<label>Database host'
+        . '<input name="db_host" required value="127.0.0.1" autocomplete="off">'
+        . '</label>'
+        . '<label>Database port'
+        . '<input name="db_port" required inputmode="numeric" '
+        . 'value="3306" autocomplete="off">'
+        . '</label>'
+        . '<label>Database name'
+        . '<input name="db_name" required autocomplete="off">'
+        . '</label>'
+        . '<label>Database user'
+        . '<input name="db_user" required autocomplete="off">'
+        . '</label>'
+        . '<label>Database password'
+        . '<input type="password" name="db_password" autocomplete="new-password">'
+        . '</label>'
+        . '<button type="submit">Test and continue</button>'
+        . '</form>';
 
     echo SetupView::page('Database', $body, $errors);
     exit;
@@ -239,8 +205,6 @@ if ($step === 'application') {
         $adminPasswordConfirm = SetupRequest::postPassword(
             'admin_password_confirm'
         );
-        $selectedDatabase = $setupSession->database();
-        $isSqlite = ($selectedDatabase['driver'] ?? null) === 'sqlite';
 
         if (
             !filter_var($baseUrl, FILTER_VALIDATE_URL)
@@ -268,12 +232,8 @@ if ($step === 'application') {
             $errors[] = 'Enter a valid ISO country code for phone numbers.';
         }
 
-        if (!$isSqlite && !filter_var($mailFrom, FILTER_VALIDATE_EMAIL)) {
+        if (!filter_var($mailFrom, FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'System mail sender must be a valid email address.';
-        }
-
-        if ($isSqlite && strlen($adminPassword) < 16) {
-            $errors[] = 'SQLite admin passwords must be at least 16 characters.';
         }
 
         if ($adminPassword !== $adminPasswordConfirm) {
@@ -290,30 +250,26 @@ if ($step === 'application') {
                     );
                 }
 
-                $writer = new LocalConfigWriter($projectRoot . '/config/local.php');
+                $installer = new Installer(
+                    new LocalConfigWriter(
+                        $projectRoot . '/config/local.php'
+                    ),
+                    $installation
+                );
 
-                if (($database['driver'] ?? null) === 'sqlite') {
-                    (new SqliteV2Installer($writer, $installation))->install(
-                        $projectRoot,
-                        $baseUrl,
-                        $timezone,
-                        $locale,
-                        $adminName,
-                        $adminPassword
-                    );
-                } else {
-                    (new Installer($writer, $installation))->install(
-                        $database,
-                        $baseUrl,
-                        $timezone,
-                        $locale,
-                        $defaultPhoneRegion === '' ? null : $defaultPhoneRegion,
-                        $mailFrom,
-                        $adminEmail,
-                        $adminName,
-                        $adminPassword
-                    );
-                }
+                $installer->install(
+                    $database,
+                    $baseUrl,
+                    $timezone,
+                    $locale,
+                    $defaultPhoneRegion === ''
+                        ? null
+                        : $defaultPhoneRegion,
+                    $mailFrom,
+                    $adminEmail,
+                    $adminName,
+                    $adminPassword
+                );
 
                 $setupSession->clear();
                 $setupSession->markCompletionNotice();
@@ -356,83 +312,53 @@ if ($step === 'application') {
             . '</option>';
     }
 
-    $selectedDatabase = $setupSession->database();
-    $isSqlite = ($selectedDatabase['driver'] ?? null) === 'sqlite';
-
-    if ($isSqlite) {
-        $body = '<p>SQLite: eigenständige lokale v0.2-Verwaltung einrichten. '
-            . 'Es wird kein MariaDB-Server benötigt. '
-            . 'Der Administrator meldet sich später unter /v2/local/ an.</p>'
-            . '<form method="post" autocomplete="off">'
-            . '<input type="hidden" name="_csrf" value="'
-            . SetupView::escape(CsrfToken::issue()) . '">'
-            . '<label>HTTPS-Adresse<input name="base_url" required value="'
-            . SetupView::escape($suggestedBaseUrl) . '"></label>'
-            . '<label>Zeitzone<select name="timezone">' . $timezoneOptions
-            . '</select></label>'
-            . '<label>Sprache<select name="locale">'
-            . '<option value="de">Deutsch</option><option value="en">English</option>'
-            . '</select></label>'
-            . '<label>Administrator-Benutzername'
-            . '<input name="admin_name" value="admin" required '
-            . 'pattern="[a-zA-Z][a-zA-Z0-9._-]{2,63}" autocomplete="username"></label>'
-            . '<label>Administratorpasswort (mind. 16 Zeichen)'
-            . '<input type="password" name="admin_password" required '
-            . 'minlength="16" autocomplete="new-password"></label>'
-            . '<label>Passwort wiederholen<input type="password" '
-            . 'name="admin_password_confirm" required minlength="16" '
-            . 'autocomplete="new-password"></label>'
-            . '<button type="submit">SQLite v0.2 installieren</button></form>';
-    } else {
     $body = '<p>Configure the application and create the first '
-            . 'system administrator.</p>'
-            . '<form method="post" autocomplete="off">'
-            . '<input type="hidden" name="_csrf" value="'
-            . SetupView::escape(CsrfToken::issue())
-            . '">'
-            . '<label>Base URL'
-            . '<input name="base_url" required value="'
-            . SetupView::escape($suggestedBaseUrl)
-            . '"></label>'
-            . '<label>Timezone<select name="timezone">'
-            . $timezoneOptions
-            . '</select></label>'
-            . '<label>Language<select name="locale">'
-            . '<option value="en">English</option>'
-            . '<option value="de">Deutsch</option>'
-            . '</select></label>'
-            . '<label>Default phone region (optional ISO country code)'
-            . '<input name="default_phone_region" maxlength="2" '
-            . 'placeholder="DE" autocomplete="country"></label>'
-            . '<p class="muted">Leave empty to avoid interpreting local '
-            . 'phone numbers without an explicit country context.</p>'
-            . '<label>System mail sender'
-            . '<input type="email" name="mail_from" required '
-            . 'placeholder="phonebook@example.com" autocomplete="email">'
-            . '</label>'
-            . '<p class="muted">Used for password-reset and other '
-            . 'system-generated email.</p>'
-            . '<label>Administrator name'
-            . '<input name="admin_name" required autocomplete="name">'
-            . '</label>'
-            . '<label>Administrator email'
-            . '<input type="email" name="admin_email" required '
-            . 'autocomplete="email">'
-            . '</label>'
-            . '<label>Administrator password'
-            . '<input type="password" name="admin_password" required '
-            . 'minlength="12" autocomplete="new-password">'
-            . '</label>'
-            . '<label>Repeat password'
-            . '<input type="password" name="admin_password_confirm" required '
-            . 'minlength="12" autocomplete="new-password">'
-            . '</label>'
-            . '<p class="muted">Use at least 12 characters. '
-            . 'A password manager is recommended.</p>'
-            . '<button type="submit">Install Open Phonebook</button>'
-            . '</form>';
-
-    }
+        . 'system administrator.</p>'
+        . '<form method="post" autocomplete="off">'
+        . '<input type="hidden" name="_csrf" value="'
+        . SetupView::escape(CsrfToken::issue())
+        . '">'
+        . '<label>Base URL'
+        . '<input name="base_url" required value="'
+        . SetupView::escape($suggestedBaseUrl)
+        . '"></label>'
+        . '<label>Timezone<select name="timezone">'
+        . $timezoneOptions
+        . '</select></label>'
+        . '<label>Language<select name="locale">'
+        . '<option value="en">English</option>'
+        . '<option value="de">Deutsch</option>'
+        . '</select></label>'
+        . '<label>Default phone region (optional ISO country code)'
+        . '<input name="default_phone_region" maxlength="2" '
+        . 'placeholder="DE" autocomplete="country"></label>'
+        . '<p class="muted">Leave empty to avoid interpreting local '
+        . 'phone numbers without an explicit country context.</p>'
+        . '<label>System mail sender'
+        . '<input type="email" name="mail_from" required '
+        . 'placeholder="phonebook@example.com" autocomplete="email">'
+        . '</label>'
+        . '<p class="muted">Used for password-reset and other '
+        . 'system-generated email.</p>'
+        . '<label>Administrator name'
+        . '<input name="admin_name" required autocomplete="name">'
+        . '</label>'
+        . '<label>Administrator email'
+        . '<input type="email" name="admin_email" required '
+        . 'autocomplete="email">'
+        . '</label>'
+        . '<label>Administrator password'
+        . '<input type="password" name="admin_password" required '
+        . 'minlength="12" autocomplete="new-password">'
+        . '</label>'
+        . '<label>Repeat password'
+        . '<input type="password" name="admin_password_confirm" required '
+        . 'minlength="12" autocomplete="new-password">'
+        . '</label>'
+        . '<p class="muted">Use at least 12 characters. '
+        . 'A password manager is recommended.</p>'
+        . '<button type="submit">Install Open Phonebook</button>'
+        . '</form>';
 
     echo SetupView::page(
         'Application and administrator',
