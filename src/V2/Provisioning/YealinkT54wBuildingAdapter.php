@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace OpenPhonebook\V2\Provisioning;
 
 use OpenPhonebook\V2\Devices\DeviceCatalogRepositoryInterface;
+use OpenPhonebook\V2\Devices\DeviceCapability;
+use OpenPhonebook\V2\Devices\CapabilityVerification;
 use OpenPhonebook\V2\Devices\DeviceIdentity;
 use RuntimeException;
 
@@ -45,6 +47,17 @@ final readonly class YealinkT54wBuildingAdapter implements VendorProvisioningAda
         }
 
         $door = $this->doors->forBuilding($managed->buildingId);
+        $capabilities = $this->catalog->capabilities($model->id);
+
+        if (
+            ($capabilities[DeviceCapability::DirectSip->value] ?? null)
+                !== CapabilityVerification::DeviceTested
+            || ($capabilities[DeviceCapability::DoorUnlock->value] ?? null)
+                !== CapabilityVerification::DeviceTested
+        ) {
+            // Door functionality is never issued before an actual hardware test.
+            return $base;
+        }
 
         if ($door === null) {
             // Door settings are never guessed; provisioning only the label is safe.
