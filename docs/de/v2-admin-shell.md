@@ -34,6 +34,8 @@ Nur als Ausschnitt zur bestehenden PHP-Konfiguration hinzufügen, nicht die komp
 
 Das Dashboard ist eine neue v0.2-Komponente mit eigenem CSS und einer separaten MariaDB-Abfrageschicht. Der Anwendungsbereich nutzt für Änderungen weiterhin die validierten Geräte- und Standortdienste. Alle angezeigten Daten werden gegen HTML-Injektionen geschützt. Neue Tests prüfen die Darstellung, den Umgang mit problematischen Namen und die echten MariaDB-Zuordnungen.
 
+Der eigenständige Bereich [SIP-Rufziele](v2-unit-call-target-admin.md) erlaubt jetzt die HTTPS-geschützte Bearbeitung der Rufziele je Wohnung mit Audit-Protokoll. Dies ist weiterhin ein Entwicklungspilot ohne Gerätekonfiguration.
+
 ### Was noch fehlt
 
 Vollständige eigenständige v0.2-Authentifizierung und Benutzerverwaltung, Gerätebearbeitung und -ersatz, Rufziele und Profilvererbung, Hersteller-Konfigurationsgeneratoren für den Produktiveinsatz, umfassendes Audit und ein fertiger DietPi-Installer.
