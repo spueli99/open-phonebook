@@ -10,6 +10,11 @@ interface DeviceCatalogRepositoryInterface
 
     public function findModel(string $id): ?DeviceModel;
 
+    /**
+     * @return list<DeviceModel>
+     */
+    public function allModels(): array;
+
     public function setCapability(
         string $modelId,
         DeviceCapability $capability,
@@ -24,6 +29,11 @@ interface DeviceCatalogRepositoryInterface
     public function addDevice(ManagedDevice $device): void;
 
     public function findDevice(string $id): ?ManagedDevice;
+
+    /**
+     * @return list<ManagedDevice>
+     */
+    public function allDevices(): array;
 
     public function changeDeviceStatus(
         string $id,
