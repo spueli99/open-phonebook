@@ -32,6 +32,8 @@ final class LocalV2DistributionBuilder
         'src/V2/Admin/FanvilI506wAdminView.php',
         'src/V2/Admin/YealinkT54wAdminView.php',
         'src/V2/Admin/IntercomTopologyView.php',
+        'src/V2/Admin/LocalAdminFormView.php',
+        'src/V2/Admin/LocalAdminLocationsView.php',
         'bin/weg-yealink-t54w-export-diff.php',
         'bin/weg-fanvil-i506w-export-diff.php',
         'bin/weg-2n-export-diff.php',
