@@ -29,13 +29,13 @@ Die normale Einrichtung erfolgt **nicht über eine Sammelerfassung**:
 4. Eine automatische Freigabe erfolgt **nur** bei WEG-weit freigegebenem Modell und nachgewiesenem Firmware-/Provisionierungstest. Andernfalls bleibt das Gerät registriert, aber gesperrt.
 5. Nach Freigabe wird ein geräteindividueller Provisionierungszugang erzeugt; das spätere automatische Herunterladen einer funktionsfähigen Herstellerkonfiguration ist weiter an den realen Hardwaretest gebunden. **Ein bloßer Neustart des Geräts garantiert keine Konfiguration**, solange die gerätespezifische Provisioning-URL, Authentisierung und Firmwarekompatibilität nicht eingerichtet bzw. geprüft sind.
 
-Die bisherige Batch-Aktion wird für Altkompatibilität vorerst serverseitig beibehalten, ist aber **nicht** mehr Bestandteil der regulären Admin-Oberfläche. Vor einer produktiven Freigabe ist ihre weitere Notwendigkeit und Abschaltung zu prüfen.
+Die frühere Sammelerfassung samt Backend-Aktion, öffentlichem Alt-Endpunkt, Parser, Services, Tests und Anleitungen wurde entfernt. Der reguläre Weg ist ausschließlich die Einzelgeräte-Erfassung am Haus beziehungsweise an der Wohnung.
 
 ## Noch offen
 
 - Pixelgenaue, über alle Seiten einheitliche Übernahme der Original-Monitor-Assets mit Browser-Screenshots in beiden Themes.
 - Eine eigene, vollständige Topologieseite mit Zoom, Filter, Suchfunktion und erkennbaren Kantenarten, zunächst als read-only Sollansicht.
-- Die Standort-/Wohnungsverwaltung (`LocalAdminLocationsView`), die WEG-weiten Modell-/Firmwarefreigaben (`LocalAdminModelsView`), die Geräte-Sammelerfassung mit Inventar und Gerätezugängen (`LocalAdminDevicesView`) sowie die Wohnungs-SIP-Rufzielverwaltung (`LocalAdminCallTargetsView`) sind eigene Komponenten. `LocalAdminFormView` stellt gemeinsame HTML-escaped CSRF-Formularstarttags bereit. Auch die Monitor-ähnliche Seitenhülle mit Navigation, Kacheln, Topologie und Footer ist jetzt als `LocalAdminShellView` modularisiert. Die eigenständige Login-Sicht, Audit und weitere Fachbereiche müssen noch weiter modularisiert werden.
+- Die Standort-/Wohnungsverwaltung (`LocalAdminLocationsView`), die WEG-weiten Modell-/Firmwarefreigaben (`LocalAdminModelsView`), die Geräteübersicht mit Inventar und Gerätezugängen (`LocalAdminDevicesView`) sowie die Wohnungs-SIP-Rufzielverwaltung (`LocalAdminCallTargetsView`) sind eigene Komponenten. `LocalAdminFormView` stellt gemeinsame HTML-escaped CSRF-Formularstarttags bereit. Auch die Monitor-ähnliche Seitenhülle mit Navigation, Kacheln, Topologie und Footer ist jetzt als `LocalAdminShellView` modularisiert. Die eigenständige Login-Sicht, Audit und weitere Fachbereiche müssen noch weiter modularisiert werden.
 - Firmwareabhängige 2N-/Fanvil-/Yealink-Export- und Provisionierungsprüfung auf realer Hardware.
 - Restore-/Upgrade- und Testmigration vom Pi 3 auf Pi 4 mit unabhängigen Diensten und Ports.
 
