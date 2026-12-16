@@ -13,4 +13,6 @@ enum AuditEventType: string
     case InvitationAccepted = 'invitation.accepted';
     case InvitationRenewed = 'invitation.renewed';
     case InvitationRevoked = 'invitation.revoked';
+    case UnitCallPlanSaved = 'unit.call_plan_saved';
+    case UnitCallPlanCleared = 'unit.call_plan_cleared';
 }
