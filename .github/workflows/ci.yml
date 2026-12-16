@@ -161,3 +161,24 @@ jobs:
           output="$(php bin/migrate.php)"
           printf '%s\n' "$output"
           test "$output" = "No pending migrations."
+
+  sqlite-v2-smoke:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP with SQLite
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: curl, dom, json, mbstring, openssl, pdo, pdo_sqlite, xmlreader, xmlwriter
+          coverage: none
+          tools: composer:v2
+
+      - name: Install locked dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Exercise standalone SQLite v0.2 engine
+        run: php tests/Integration/V2SqliteSmoke.php
