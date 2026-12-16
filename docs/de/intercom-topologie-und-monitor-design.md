@@ -31,6 +31,20 @@ Die normale Einrichtung erfolgt **nicht über eine Sammelerfassung**:
 
 Die frühere Sammelerfassung samt Backend-Aktion, öffentlichem Alt-Endpunkt, Parser, Services, Tests und Anleitungen wurde entfernt. Der reguläre Weg ist ausschließlich die Einzelgeräte-Erfassung am Haus beziehungsweise an der Wohnung.
 
+## Hausgebundene Türöffnung und T54W WE20
+
+Die Administration bildet den gewünschten Normalablauf direkt ab:
+
+1. Haus 13 öffnen und die **2N IP Verso 2.0** als Haus-/Türgerät mit bekannter MAC anlegen. Im Haus werden anschließend die **SIP-Adresse der Haustür** und ein **4–12-stelliger numerischer DTMF-Türcode** hinterlegt. Die 2N muss auf denselben Aktivierungscode und das richtige Relais eingerichtet sein.
+2. WE20 anlegen beziehungsweise öffnen und das **Yealink SIP-T54W mit Firmware 96.87.0.20** und bekannter MAC zuordnen. Bei bereits hardwaregeprüftem und freigegebenem Modell wird das minimale T54W-Profil samt Gerätezugang unmittelbar erstellt. Ist das Modell noch nicht freigegeben, bleibt zunächst nur das Gerät registriert.
+3. Der T54W-Adapter liest **beim tatsächlichen Geräteabruf** die Hauszuordnung und das verschlüsselt gespeicherte Türprofil. Nach dokumentiertem Hardwaretest für Direct SIP und Türöffnung erstellt er die Yealink-DSS-Tasten `linekey.1.type = 13` mit der Haus-SIP-Adresse und `linekey.2.type = 11` mit der passenden hausbezogenen DTMF-Sequenz. Der Code steht **nicht** in globalen Herstellerprofilen.
+4. Eine andere Wohnung im selben Haus darf das Hausprofil verwenden; ein Gerät aus Haus 5 erhält **niemals** das Haus-13-Türprofil. Unbekannte MAC-Adressen dürfen sich nicht registrieren oder Konfigurationsdateien abrufen.
+5. Die Türöffnertaste ist nur zur **manuellen Betätigung während eines verbundenen Gesprächs** gedacht. Weder der Server noch die 2N öffnen die Tür automatisch beim Klingeln.
+
+**Erstmaliger Geräteabruf:** Eine bekannte MAC allein teilt dem Telefon noch nicht die Provisionierungsserver-Adresse und die geräteindividuellen HTTP-Basic-Zugangsdaten mit. Diese müssen beim ersten Hardwaretest am T54W bzw. über eine gesondert eingerichtete, sichere Bootstrap-Option zugeführt werden. Dafür wird **keine Router-/DHCP-Konfiguration automatisch verändert**. HTTP ist für das isolierte Labor vorgesehen; bei Türöffnungscodes ist ein abgeschirmter Netzwerkzugriff beziehungsweise nach Kompatibilitätstest HTTPS vorzuziehen.
+
+**Noch kein Hardware-Nachweis:** Die Tastenparameter sind vom Hersteller dokumentiert, aber ihre Funktion mit T54W-Firmware 96.87.0.20 und 2N IP Verso 2.0 ist noch nicht praktisch bestätigt. Bis zum Test weder produktive Türfreigabe noch garantierten Zero-Touch-Betrieb behaupten.
+
 ## Noch offen
 
 - Pixelgenaue, über alle Seiten einheitliche Übernahme der Original-Monitor-Assets mit Browser-Screenshots in beiden Themes.
