@@ -194,7 +194,7 @@ final readonly class SqliteLocalAdminActions
                 $filename = (new VendorProvisioningFilenameResolver())->forDevice($device->identity);
 
                 if (
-                    $model === null || $model->firmwareProfile === ''
+                    $model === null || $model->firmwareProfile !== '96.87.0.20'
                     || $filename === null
                     || $model->manufacturer !== 'Yealink'
                     || $model->model !== 'SIP-T54W'
@@ -223,7 +223,8 @@ final readonly class SqliteLocalAdminActions
                     . 'Benutzerkennung ' . $issued->username
                     . ', CFG ' . $filename->fileName
                     . ', Einmalpasswort ' . $issued->password
-                    . '. Zugangsdaten sicher speichern; nicht erneut abrufbar.';
+                    . '. Nur T54W-Laborprofil ohne SIP-Zugangsdaten; Zugangsdaten'
+                    . ' sicher speichern, nicht erneut abrufbar.';
 
             case 'call_targets':
                 $unitId = Request::postPositiveInt('unit_id');
