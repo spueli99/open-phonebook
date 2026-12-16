@@ -85,8 +85,10 @@ final readonly class LocalV2Installer
             'key' => $key,
             'database' => $settings,
             'provisioning' => [
-                'enabled' => false,
-                'allow_http' => false,
+                // Local device HTTP bootstrap was explicitly selected for the WEG pilot.
+                // Delivery still requires a verified model, approved device,
+                // per-device credentials, profile and compatible adapter.
+                'allow_http' => true,
                 'yealink_label_lab' => false,
             ],
         ]);
