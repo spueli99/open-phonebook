@@ -51,7 +51,7 @@ final class SqliteUnitCallTargetRepository implements UnitCallTargetRepositoryIn
      */
     public function save(UnitCallTargets $targets, ?int $actorUserId = null): void
     {
-        $this->database->exec('BEGIN IMMEDIATE');
+        $this->database->beginTransaction();
 
         try {
             // Lock the parent unit so concurrent writers serialize, even for an empty plan.
@@ -107,7 +107,7 @@ final class SqliteUnitCallTargetRepository implements UnitCallTargetRepositoryIn
             throw new \InvalidArgumentException('Invalid unit ID.');
         }
 
-        $this->database->exec('BEGIN IMMEDIATE');
+        $this->database->beginTransaction();
 
         try {
             $unit = $this->database->prepare('SELECT id FROM units WHERE id = :id');
