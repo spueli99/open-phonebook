@@ -13,6 +13,7 @@ final class SqliteLocalAdminView
      * @param array<string, array{approved: bool, tested: list<string>}> $releaseStates
      * @param list<TwoNBuildingCallPlan> $twoNPlans
      * @param list<array{name: string, mac: string, unit: string, firmware: string, call_plan: string, destinations: int, approved: bool, credentials: bool}> $fanvilI506w
+     * @param list<array{name: string, mac: string, unit: string, firmware: string, call_plan: string, destinations: int, approved: bool, credentials: bool}> $yealinkT54w
      */
     public static function render(
         AdminOverview $overview,
@@ -20,7 +21,8 @@ final class SqliteLocalAdminView
         string $notice,
         array $releaseStates = [],
         array $twoNPlans = [],
-        array $fanvilI506w = []
+        array $fanvilI506w = [],
+        array $yealinkT54w = []
     ): string
     {
         $esc = static fn (string $value): string => htmlspecialchars(
@@ -243,6 +245,7 @@ final class SqliteLocalAdminView
 
         $body .= TwoNBuildingPlanView::render($twoNPlans);
         $body .= FanvilI506wAdminView::render($fanvilI506w);
+        $body .= YealinkT54wAdminView::render($yealinkT54w);
 
         return '<!doctype html><html lang="de"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'

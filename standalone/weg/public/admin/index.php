@@ -167,16 +167,22 @@ try {
         $catalog
     );
     $fanvil = [];
+    $yealink = [];
 
     foreach ($overview->devices as $device) {
-        if ($device->identity->manufacturer !== 'Fanvil' || $device->identity->model !== 'i506W') {
+        $isFanvil = $device->identity->manufacturer === 'Fanvil'
+            && $device->identity->model === 'i506W';
+        $isYealink = $device->identity->manufacturer === 'Yealink'
+            && $device->identity->model === 'SIP-T54W';
+
+        if (!$isFanvil && !$isYealink) {
             continue;
         }
 
         $model = $catalog->findModel($device->deviceModelId);
         $unit = $device->unitId === null ? null : $locations->findUnit($device->unitId);
         $status = $readiness->inspect($device->identity->deviceId);
-        $fanvil[] = [
+        $details = [
             'name' => $device->displayName,
             'mac' => $device->identity->macAddress,
             'unit' => $unit?->code ?? $unit?->name ?? 'Keine Wohnung',
@@ -186,6 +192,12 @@ try {
             'approved' => $policies->allowsAutoApproval($device->deviceModelId),
             'credentials' => $provisioning->credentialHash($device->identity->deviceId) !== null,
         ];
+
+        if ($isFanvil) {
+            $fanvil[] = $details;
+        } else {
+            $yealink[] = $details;
+        }
     }
 
     echo SqliteLocalAdminView::render(
@@ -194,7 +206,8 @@ try {
         is_string($flash) ? $flash : '',
         $states,
         $twoNPlans,
-        $fanvil
+        $fanvil,
+        $yealink
     );
 } catch (Throwable) {
     http_response_code(503);

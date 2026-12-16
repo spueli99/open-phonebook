@@ -73,6 +73,7 @@ jobs:
           php -l bin/v2-call-plan-readiness.php
           php -l bin/v2-yealink-cfg-preview.php
           php -l bin/weg-fanvil-i506w-export-diff.php
+          php -l bin/weg-yealink-t54w-export-diff.php
 
       - name: Static analysis
         run: composer analyse
@@ -194,6 +195,8 @@ jobs:
           test -f "$parent/weg/public/install/index.php"
           test -f "$parent/weg/public/admin/index.php"
           test -f "$parent/weg/bin/weg-fanvil-i506w-export-diff.php"
+          test -f "$parent/weg/bin/weg-yealink-t54w-export-diff.php"
+          test -f "$parent/weg/docs/de/weg-yealink-t54w-vorbereitung.md"
           test -f "$parent/weg/docs/de/weg-fanvil-i506w-vorbereitung.md"
           test ! -e "$parent/weg/public/setup"
           test ! -e "$parent/weg/public/v2"
@@ -220,6 +223,7 @@ jobs:
           php tests/Integration/V2PolicyGatedProvisioningSmoke.php
           php tests/Integration/V2TwoNExportReadinessSmoke.php
           php tests/Integration/V2FanvilI506wReadinessSmoke.php
+          php tests/Integration/V2YealinkT54wReadinessSmoke.php
 
   weg-standalone-package:
     needs:
