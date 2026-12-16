@@ -49,7 +49,7 @@ WEG_MIGRATION_PASSPHRASE_FILE=/root/weg-migration.key \
 ```
 
 4. Die Anwendung erzeugt `storage/v2-private/openphonebook.sqlite`, schreibt die Konfiguration **mit neuem lokalen Datenbankpfad** und aktiviert erst nach erfolgreicher Integritätskontrolle den Installationsmarker.
-5. **Aus Sicherheitsgründen bleiben Provisionierung, Geräte-HTTP und Yealink-Laborbetrieb nach dem Restore deaktiviert**, auch wenn sie auf der Quelle eingeschaltet waren. Nach dem Umzug Gerätezugriffe, Netzwerkregeln, HTTPS, Modelle und Firmware gezielt neu abnehmen.
+5. Die bisherigen **HTTP-/HTTPS-Provisionierungsregeln und optionalen Adaptereinstellungen bleiben beim Restore erhalten**. Registrierte MACs, Gerätestatus und WEG-weite Modellfreigaben bleiben ebenfalls erhalten. Auf dem Ziel einmalig Erreichbarkeit, neue Serveradresse und Firewall prüfen; keine erneute Freigabe sämtlicher Geräte erforderlich.
 6. Mit dem **bestehenden Admin-Konto** anmelden, alle 4 Häuser, 24 WE, Geräte, Rufziele, Freigaben und Auditprotokolle abgleichen; separaten Testabruf durchführen, erst danach Quellbetrieb geordnet abschalten.
 7. Temporäre Passphrasedatei auf beiden Systemen entfernen. Das verschlüsselte Archiv im gesicherten Backup aufbewahren.
 
@@ -60,7 +60,7 @@ Eine **bereits installierte** Zielinstanz wird ausdrücklich abgewiesen. Es gibt
 - **Nur SQLite → SQLite**. MariaDB → MariaDB oder SQLite ↔ MariaDB ist **noch nicht implementiert oder freigegeben**.
 - Die Anwendungsdateien, nginx, PHP-FPM, Systemdienste, Zertifikate, DNS, Firewall und Netzwerkadressen müssen separat bereitgestellt werden. Sie gehören bewusst nicht in das Datenarchiv.
 - Das Archiv enthält die Anwendungsidentität/Anmeldedaten und darf nur vertrauenswürdig übertragen werden. Der Umzug muss auf einem isolierten Testziel erprobt werden.
-- Ein erfolgreiches Restore bestätigt keine 2N-/Fanvil-/Yealink-Provisionierung oder Türöffnungsfunktion.
+- Ein erfolgreiches Restore bestätigt keine 2N-/Fanvil-/Yealink-Provisionierung oder Türöffnungsfunktion. Unbekannte, nicht angelegte MAC-Adressen dürfen niemals allein durch einen Geräteabruf in die Datenbank übernommen werden.
 
 ## Test- und Freigabegrenzen
 
