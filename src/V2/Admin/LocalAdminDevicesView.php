@@ -19,10 +19,10 @@ final class LocalAdminDevicesView
             . '<a href="#buildings">hinzugefügt</a>. Die MAC-Adresse ordnet das'
             . ' Gerät bei der Provisionierung zu; ein Hardwaretest bleibt erforderlich.</p>'
             . '<table><thead><tr><th>Gerät</th><th>Modell</th>'
-            . '<th>Zuordnung</th><th>Status</th></tr></thead><tbody>';
+            . '<th>Zuordnung</th><th>Status</th><th>Provisionierung</th></tr></thead><tbody>';
 
         if ($overview->devices === []) {
-            $html .= '<tr><td colspan="4">Noch keine Geräte erfasst.</td></tr>';
+            $html .= '<tr><td colspan="5">Noch keine Geräte erfasst.</td></tr>';
         }
 
         foreach ($overview->devices as $device) {
@@ -39,16 +39,29 @@ final class LocalAdminDevicesView
                 . '<td>' . $esc($device->identity->manufacturer . ' / '
                     . $device->identity->model) . '</td>'
                 . '<td>' . $esc($assignment) . '</td>'
-                . '<td>' . $esc($device->status->value) . '</td></tr>';
+                . '<td>' . $esc($device->status->value) . '</td><td>';
+
+            if (
+                $device->isActive
+                && $device->status->value === 'approved'
+                && $device->identity->manufacturer === 'Yealink'
+                && $device->identity->model === 'SIP-T54W'
+            ) {
+                $html .= LocalAdminFormView::start($csrf, 'issue_device_credentials')
+                    . '<input type="hidden" name="device_id" value="'
+                    . $esc($device->identity->deviceId) . '">'
+                    . '<button type="submit">T54W-Testzugang anfordern</button></form>';
+            } else {
+                $html .= 'Kein freigegebenes Herstellerprofil';
+            }
+
+            $html .= '</td></tr>';
         }
 
-        return $html . '</tbody></table><h3>Neue Gerätezugänge bereitstellen</h3>'
-            . '<p>Nur für bereits geprüfte und freigegebene Geräte. '
-            . 'Bestehende Passwörter werden nicht verändert. '
-            . 'Das Erzeugen eines Zugangs bestätigt noch keine funktionierende'
-            . ' automatische Herstellerkonfiguration.</p>'
-            . LocalAdminFormView::start($csrf, 'issue_new_credentials')
-            . '<button>Fehlende Gerätezugänge erzeugen</button></form></section>';
+        return $html . '</tbody></table>'
+            . '<p>Der T54W-Testzugang wird ausschließlich für das ausgewählte Gerät'
+            . ' einmalig erzeugt. Eine produktive SIP- oder Türkonfiguration'
+            . ' ist damit noch nicht freigegeben.</p></section>';
     }
 
     private function __construct()
