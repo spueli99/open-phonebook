@@ -32,7 +32,9 @@ final readonly class MariaDbDeviceEnrollmentPolicyRepository implements DeviceEn
         );
         $statement->execute(['building_id' => $buildingId, 'model_id' => $modelId]);
 
-        return $statement->fetchColumn() === 1 || $statement->fetchColumn() === '1';
+        $enabled = $statement->fetchColumn();
+
+        return $enabled === 1 || $enabled === '1';
     }
 
     public function setAutoApproval(
