@@ -77,8 +77,11 @@ final readonly class SqliteLocalAdminActions
                 $evidence = Request::postString('evidence');
                 $confirmation = Request::postString('confirmed');
 
+                $testedModel = $catalog->findModel($modelId);
+
                 if (
-                    $catalog->findModel($modelId) === null || $capability === null
+                    $testedModel === null || $testedModel->firmwareProfile === ''
+                    || $capability === null
                     || $confirmation !== 'yes'
                     || strlen($evidence) < 12 || strlen($evidence) > 240
                     || preg_match('/[\\x00-\\x1F\\x7F]/', $evidence) === 1
