@@ -107,7 +107,8 @@ for ($i = 0; $i < 5; $i++) {
     $limiter->fail('198.51.100.15');
 }
 
-if (!$limiter->isBlocked('198.51.100.15')
+if (
+    !$limiter->isBlocked('198.51.100.15')
     || $limiter->isBlocked('198.51.100.16')
 ) {
     throw new RuntimeException('Per-IP provisioning brute-force limit failed.');
