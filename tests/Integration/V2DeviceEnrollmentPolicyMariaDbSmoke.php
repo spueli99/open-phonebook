@@ -186,7 +186,9 @@ if (
     throw new RuntimeException('Batch enrollment audit missing or incorrect.');
 }
 
-$before = (int) $database->query('SELECT COUNT(*) FROM v2_managed_devices')->fetchColumn();
+$countStatement = $database->prepare('SELECT COUNT(*) FROM v2_managed_devices');
+$countStatement->execute();
+$before = (int) $countStatement->fetchColumn();
 $rejected = false;
 
 try {
@@ -202,7 +204,8 @@ try {
     $rejected = $exception->getCode() === '23000';
 }
 
-$after = (int) $database->query('SELECT COUNT(*) FROM v2_managed_devices')->fetchColumn();
+$countStatement->execute();
+$after = (int) $countStatement->fetchColumn();
 
 if (!$rejected || $after !== $before) {
     throw new RuntimeException('Failed bulk import must roll back every record.');
