@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace OpenPhonebook\Web;
 
+use OpenPhonebook\I18n\Translator;
+
 final class AppChrome
 {
-    public static function header(): string
+    public static function header(Translator $translator): string
     {
         return '<header class="app-header">'
             . '<div class="app-header-inner">'
@@ -15,11 +17,8 @@ final class AppChrome
             . self::phoneIcon()
             . '</span><span class="app-brand-text">Open Phonebook</span>'
             . '</a>'
+            . self::primaryNavigation($translator)
             . '<div class="app-header-actions">'
-            . '<a class="app-utility-button" href="/" '
-            . 'aria-label="Dashboard" title="Dashboard">'
-            . self::homeIcon()
-            . '</a>'
             . '<button class="app-utility-button app-theme-toggle" '
             . 'type="button" aria-label="Change appearance" '
             . 'title="Change appearance">'
@@ -44,6 +43,28 @@ final class AppChrome
             . '</div></footer>';
     }
 
+    private static function primaryNavigation(Translator $translator): string
+    {
+        $items = [
+            ['/', $translator->get('nav.dashboard')],
+            ['/address-books/', $translator->get('nav.contacts')],
+            ['/devices/', $translator->get('nav.devices')],
+            ['/calls/', $translator->get('nav.calls')],
+            ['/notifications/', $translator->get('nav.notifications')],
+        ];
+
+        $links = '';
+
+        foreach ($items as [$href, $label]) {
+            $links .= '<a href="' . Html::escape($href) . '">'
+                . Html::escape($label) . '</a>';
+        }
+
+        return '<nav class="app-primary-nav" aria-label="'
+            . Html::escape($translator->get('nav.dashboard'))
+            . '">' . $links . '</nav>';
+    }
+
     private static function phoneIcon(): string
     {
         return '<svg viewBox="0 0 24 24" focusable="false">'
@@ -52,14 +73,6 @@ final class AppChrome
             . 'l4.2 2.4c.6.3.9 1 .7 1.7l-.7 2.6c-.2.7-.8 1.1-1.5 1.1'
             . 'C9.6 22 2 14.4 2 5c0-.7.4-1.3 1.1-1.5l2.6-.7'
             . 'c.7-.2 1.4.1 1.7.7Z"></path></svg>';
-    }
-
-    private static function homeIcon(): string
-    {
-        return '<svg viewBox="0 0 24 24" focusable="false">'
-            . '<path d="m3 11 9-8 9 8"></path>'
-            . '<path d="M5 10v10h14V10"></path>'
-            . '<path d="M9 20v-6h6v6"></path></svg>';
     }
 
     private static function sunIcon(): string

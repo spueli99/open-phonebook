@@ -256,18 +256,7 @@ final class NotificationManagementView
             . '<title>'
             . Html::escape($translator->get('notifications.title'))
             . ' · Open Phonebook</title>'
-            . '<style>'
-            . 'body{font-family:system-ui,sans-serif;max-width:1000px;'
-            . 'margin:5vh auto;padding:20px}'
-            . 'nav{display:flex;gap:16px;margin-bottom:24px}'
-            . '.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}'
-            . '.card,form.panel{border:1px solid #bbb;border-radius:8px;'
-            . 'padding:16px;margin:12px 0}'
-            . 'label{display:block;margin:8px 0}'
-            . 'input,select,button{padding:8px}'
-            . '.inline{display:inline-block;margin-right:8px}'
-            . '.notice,.error{padding:10px;border:1px solid currentColor}'
-            . '</style><link rel="stylesheet" href="/assets/app.css"></head><body>' . AppChrome::header() . '<main>'
+            . '<link rel="stylesheet" href="/assets/app.css"></head><body>' . AppChrome::header($translator) . '<main>'
             . '<nav><a href="/">'
             . Html::escape($translator->get('nav.dashboard'))
             . '</a><a href="/devices/">'
@@ -516,7 +505,7 @@ final class NotificationManagementView
                     )
                 )
                 . '</p>'
-            : '<div style="overflow-x:auto"><table>'
+            : '<div class="table-scroll"><table>'
                 . '<thead><tr><th>'
                 . Html::escape(
                     $translator->get('notifications.channel')

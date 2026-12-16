@@ -36,16 +36,7 @@ final class OperationsHealthView
             . '<title>'
             . Html::escape($translator->get('operations.title'))
             . ' · Open Phonebook</title>'
-            . '<style>'
-            . 'body{font-family:system-ui,sans-serif;max-width:1100px;'
-            . 'margin:5vh auto;padding:20px}'
-            . 'nav{display:flex;gap:16px;margin-bottom:24px}'
-            . '.card{border:1px solid #bbb;border-radius:8px;'
-            . 'padding:16px;margin:16px 0}'
-            . 'table{border-collapse:collapse;width:100%}'
-            . 'th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}'
-            . 'code{white-space:nowrap}'
-            . '</style><link rel="stylesheet" href="/assets/app.css"></head><body>' . AppChrome::header() . '<main>'
+            . '<link rel="stylesheet" href="/assets/app.css"></head><body>' . AppChrome::header($translator) . '<main>'
             . '<nav><a href="/">'
             . Html::escape($translator->get('nav.dashboard'))
             . '</a></nav><h1>'
@@ -64,7 +55,7 @@ final class OperationsHealthView
             )
             . '</p></section><section class="card"><h2>'
             . Html::escape($translator->get('operations.schedulers'))
-            . '</h2><div style="overflow-x:auto"><table><thead><tr><th>'
+            . '</h2><div class="table-scroll"><table><thead><tr><th>'
             . Html::escape($translator->get('operations.task'))
             . '</th><th>'
             . Html::escape($translator->get('devices.status'))

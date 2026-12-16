@@ -37,16 +37,8 @@ final class AuditLogView
             . '<meta name="viewport" content="width=device-width,initial-scale=1">'
             . '<title>'
             . Html::escape($translator->get('audit.title'))
-            . ' · Open Phonebook</title><style>'
-            . 'body{font-family:system-ui,sans-serif;max-width:1200px;'
-            . 'margin:5vh auto;padding:20px}'
-            . 'nav{display:flex;gap:16px;margin-bottom:24px}'
-            . 'table{border-collapse:collapse;width:100%}'
-            . 'th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd;'
-            . 'vertical-align:top}'
-            . 'code{white-space:nowrap}'
-            . '</style><link rel="stylesheet" href="/assets/app.css">'
-            . '</head><body>' . AppChrome::header()
+            . ' · Open Phonebook</title><link rel="stylesheet" href="/assets/app.css">'
+            . '</head><body>' . AppChrome::header($translator)
             . '<main><nav><a href="/">'
             . Html::escape($translator->get('nav.dashboard'))
             . '</a><a href="/admin/operations/">'
@@ -55,7 +47,7 @@ final class AuditLogView
             . Html::escape($translator->get('audit.title'))
             . '</h1><p>'
             . Html::escape($translator->get('audit.help'))
-            . '</p><div style="overflow-x:auto"><table><thead><tr><th>'
+            . '</p><div class="table-scroll"><table><thead><tr><th>'
             . Html::escape($translator->get('audit.time'))
             . '</th><th>'
             . Html::escape($translator->get('audit.event'))

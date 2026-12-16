@@ -101,13 +101,10 @@ final class ContactListView
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<title>' . Html::escape($addressBook->name)
             . ' · Open Phonebook</title>'
-            . '<style>'
-            . 'body{font-family:system-ui,sans-serif;max-width:1000px;margin:5vh auto;padding:20px}'
-            . 'table{width:100%;border-collapse:collapse}'
-            . 'th,td{padding:10px;border-bottom:1px solid #bbb;text-align:left;vertical-align:top}'
-            . 'button,a.button{padding:8px 12px}'
-            . 'nav{display:flex;gap:16px}</style>'
-            . '<link rel="stylesheet" href="/assets/app.css"></head><body>' . AppChrome::header() . '<main><nav>'
+            . '<link rel="stylesheet" href="/assets/app.css">'
+            . '</head><body>'
+            . AppChrome::header($translator)
+            . '<main><nav>'
             . '<a href="/address-books/">'
             . Html::escape(
                 $translator->get('contacts.address_books.title')

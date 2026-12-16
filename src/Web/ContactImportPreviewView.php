@@ -33,7 +33,7 @@ final class ContactImportPreviewView
             . $errorHtml
             . '<p>' . Html::escape($translator->get('imports.help'))
             . '</p>'
-            . '<form method="post" enctype="multipart/form-data">'
+            . '<form class="import-form" method="post" enctype="multipart/form-data">'
             . '<input type="hidden" name="_csrf" value="'
             . Html::escape($csrfToken) . '">'
             . '<input type="hidden" name="address_book_id" value="'
@@ -159,7 +159,7 @@ final class ContactImportPreviewView
             )
             . '</p>'
             . $warningBlock
-            . '<form method="post" action="/address-books/import/confirm/">'
+            . '<form class="import-confirm-form" method="post" action="/address-books/import/confirm/">'
             . '<input type="hidden" name="_csrf" value="'
             . Html::escape($csrfToken) . '">'
             . '<input type="hidden" name="address_book_id" value="'
@@ -240,13 +240,7 @@ final class ContactImportPreviewView
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<title>' . Html::escape($title)
             . ' · Open Phonebook</title>'
-            . '<style>'
-            . 'body{font-family:system-ui,sans-serif;max-width:1000px;margin:5vh auto;padding:20px}'
-            . 'form{display:grid;gap:12px;max-width:650px}'
-            . 'input,button{padding:8px}'
-            . 'table{width:100%;border-collapse:collapse}'
-            . 'th,td{padding:10px;border-bottom:1px solid #bbb;text-align:left;vertical-align:top}'
-            . '</style><link rel="stylesheet" href="/assets/app.css"></head><body>' . AppChrome::header() . '<main>';
+            . '<link rel="stylesheet" href="/assets/app.css"></head><body>' . AppChrome::header($translator) . '<main>';
     }
 
     private static function pageEnd(): string
