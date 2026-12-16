@@ -44,7 +44,10 @@ final class PilotProbeAdapterTest extends TestCase
     public function testProbeIsNonSecretAndCarriesCurrentRevision(): void
     {
         $identity = new DeviceIdentity(
-            'probe', 'Open Phonebook Test', 'Provisioning Probe', 'aabbccddeeff'
+            'probe',
+            'Open Phonebook Test',
+            'Provisioning Probe',
+            'aabbccddeeff'
         );
         $result = (new PilotProbeAdapter())->render(
             $identity,
