@@ -36,11 +36,7 @@ final readonly class LocalV2AdminAuthentication
         }
 
         $hash = password_hash($password, PASSWORD_DEFAULT);
-        if ($this->database->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
-            $this->database->exec('BEGIN IMMEDIATE');
-        } else {
-            $this->database->beginTransaction();
-        }
+        $this->database->beginTransaction();
 
         try {
             $count = $this->database->query('SELECT COUNT(*) FROM v2_local_admins');
