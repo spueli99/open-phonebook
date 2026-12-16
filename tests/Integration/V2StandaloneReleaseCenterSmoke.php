@@ -39,7 +39,7 @@ foreach ($catalog->allModels() as $model) {
     }
 }
 
-$profile = new DeviceModel(UuidV4::generate(), 'Yealink', 'SIP-T54W', 'T54W-bench-1');
+$profile = new DeviceModel(UuidV4::generate(), 'Yealink', 'SIP-T54W', '96.87.0.20');
 $catalog->addModel($profile);
 $actions = new SqliteLocalAdminActions($database);
 $_POST = ['model_id' => $profile->id, 'mode' => 'trusted'];
@@ -59,7 +59,7 @@ $_POST = [
     'model_id' => $profile->id,
     'capability' => DeviceCapability::HttpProvisioning->value,
     'confirmed' => 'no',
-    'evidence' => 'Firmware T54W-bench-1, laboratory HTTP download',
+    'evidence' => 'Firmware 96.87.0.20, laboratory HTTP download',
 ];
 
 try {
