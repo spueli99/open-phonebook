@@ -28,7 +28,6 @@ final class LocalV2DistributionBuilder
         'src/V2/Admin/MariaDbAdminOverviewRepository.php',
         'src/V2/Admin/SqliteAdminOverviewRepository.php',
         'src/V2/Admin/SqliteLocalAdminActions.php',
-        'src/V2/Admin/SqliteLocalAdminView.php',
         'src/Application/UuidV4.php',
         'src/Database/ConnectionFactory.php',
         'src/Setup/LocalConfigWriter.php',
@@ -36,8 +35,9 @@ final class LocalV2DistributionBuilder
         'src/Security/CsrfToken.php',
         'src/Web/Request.php',
         'src/Web/SecurityHeaders.php',
-        'public/v2/install/index.php',
-        'public/v2/local/index.php',
+        'standalone/weg/public/install/index.php',
+        'standalone/weg/public/admin/index.php',
+        'standalone/weg/src/V2/Admin/SqliteLocalAdminView.php',
         'public/v2/assets/admin.css',
         'public/v2/assets/.htaccess',
         'docs/v2-standalone-installation.md',
@@ -91,8 +91,16 @@ final class LocalV2DistributionBuilder
                 throw new RuntimeException('Required standalone source file is missing.');
             }
 
-            $relative = $path === 'standalone/weg/composer.json'
-                ? 'composer.json' : $path;
+            $relative = match ($path) {
+                'standalone/weg/composer.json' => 'composer.json',
+                'standalone/weg/public/install/index.php' => 'public/install/index.php',
+                'standalone/weg/public/admin/index.php' => 'public/admin/index.php',
+                'standalone/weg/src/V2/Admin/SqliteLocalAdminView.php'
+                    => 'src/V2/Admin/SqliteLocalAdminView.php',
+                'public/v2/assets/admin.css' => 'public/assets/admin.css',
+                'public/v2/assets/.htaccess' => 'public/assets/.htaccess',
+                default => $path,
+            };
             $destination = $outputRoot . '/' . $relative;
             $parent = dirname($destination);
 
@@ -117,7 +125,7 @@ final class LocalV2DistributionBuilder
 declare(strict_types=1);
 
 $installed = is_file(dirname(__DIR__) . '/storage/v2-local.installed');
-header('Location: ' . ($installed ? '/v2/local/' : '/v2/install/'), true, 302);
+header('Location: ' . ($installed ? '/admin/' : '/install/'), true, 302);
 exit;
 PHP;
         if (file_put_contents($outputRoot . '/public/index.php', $redirect . "\n") === false) {
