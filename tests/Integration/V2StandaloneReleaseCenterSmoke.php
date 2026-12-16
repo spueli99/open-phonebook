@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use OpenPhonebook\Application\UuidV4;
 use OpenPhonebook\V2\Admin\SqliteLocalAdminActions;
+use OpenPhonebook\V2\Provisioning\BuildingDoorProfileRepository;
 use OpenPhonebook\V2\Admin\SqliteLocalAdminView;
 use OpenPhonebook\V2\Devices\DeviceCapability;
 use OpenPhonebook\V2\Devices\DeviceModel;
@@ -41,7 +42,7 @@ foreach ($catalog->allModels() as $model) {
 
 $profile = new DeviceModel(UuidV4::generate(), 'Yealink', 'SIP-T54W', '96.87.0.20');
 $catalog->addModel($profile);
-$actions = new SqliteLocalAdminActions($database);
+$actions = new SqliteLocalAdminActions($database, str_repeat('k', 64));
 $_POST = ['model_id' => $profile->id, 'mode' => 'trusted'];
 $denied = false;
 
@@ -168,6 +169,47 @@ if (!$unknownDenied) {
     throw new RuntimeException('Unknown device received provisioning credentials.');
 }
 
+$doorModel = null;
+
+foreach ($catalog->allModels() as $candidateModel) {
+    if ($candidateModel->manufacturer === '2N' && $candidateModel->model === 'IP Verso 2.0') {
+        $doorModel = $candidateModel;
+        break;
+    }
+}
+
+if ($doorModel === null) {
+    throw new RuntimeException('Default 2N model is missing.');
+}
+
+$_POST = [
+    'building_id' => (string) $building->id,
+    'unit_id' => '',
+    'model_id' => $doorModel->id,
+    'mac_address' => '02:aa:bb:cc:dd:13',
+    'display_name' => 'Tür Haus 5',
+];
+$actions->execute('register_device', 1);
+$_POST = [
+    'building_id' => (string) $building->id,
+    'door_sip_uri' => 'sip:door@10.30.30.5',
+    'dtmf_code' => '726483',
+];
+$message = $actions->execute('configure_house_door', 1);
+
+if (str_contains($message, '726483')) {
+    throw new RuntimeException('A house door secret leaked into the admin success notice.');
+}
+
+$storedDoor = (new BuildingDoorProfileRepository(
+    $database,
+    str_repeat('k', 64)
+))->forBuilding($building->id);
+
+if ($storedDoor === null || $storedDoor['dtmf_code'] !== '726483') {
+    throw new RuntimeException('Encrypted 2N house door profile was not saved.');
+}
+
 $overview = $factory->overview()->load();
 $states = [];
 
@@ -191,6 +233,7 @@ $page = SqliteLocalAdminView::render($overview, 'csrf-token', '', $states);
 $expectedLabels = [
     'IP Verso 2.0', 'i56A', 'i506W', 'i501', 'SIP-T54W',
     'Hardwareprüfung dokumentieren', 'Freigegeben', 'Gesperrt',
+    'Türstation konfigurieren', 'configure_house_door',
 ];
 
 foreach ($expectedLabels as $expected) {
