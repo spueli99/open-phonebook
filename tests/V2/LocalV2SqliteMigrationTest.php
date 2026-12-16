@@ -24,7 +24,7 @@ final class LocalV2SqliteMigrationTest extends TestCase
     /** @var list<string> */
     private array $archives = [];
 
-    public function testEncryptedRoundTripPreservesAllDataAndKeyWithDisabledProvisioning(): void
+    public function testEncryptedRoundTripPreservesDataKeyAndProvisioningSettings(): void
     {
         $source = $this->root();
         $target = $this->root();
@@ -87,8 +87,15 @@ final class LocalV2SqliteMigrationTest extends TestCase
             LocalV2Config::load($source)->key(),
             LocalV2Config::load($target)->key()
         );
-        self::assertFalse(LocalV2Config::load($target)->provisioningEnabled());
-        self::assertFalse(LocalV2Config::load($target)->allowHttpProvisioning());
+        self::assertTrue(LocalV2Config::load($source)->allowHttpProvisioning());
+        self::assertSame(
+            LocalV2Config::load($source)->allowHttpProvisioning(),
+            LocalV2Config::load($target)->allowHttpProvisioning()
+        );
+        self::assertSame(
+            LocalV2Config::load($source)->allowYealinkLab(),
+            LocalV2Config::load($target)->allowYealinkLab()
+        );
         self::assertNotNull($restored->authentication->authenticate(
             'admin',
             'correct-password-16plus',
