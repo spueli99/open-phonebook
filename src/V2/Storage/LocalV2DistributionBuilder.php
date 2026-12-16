@@ -1,0 +1,131 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OpenPhonebook\V2\Storage;
+
+use RuntimeException;
+
+/**
+ * Whitelist-only release builder: no v0.1 code, config or public endpoints.
+ */
+final class LocalV2DistributionBuilder
+{
+    /** @var list<string> */
+    private const SOURCE_DIRECTORIES = [
+        'src/V2/Storage',
+        'src/V2/Devices',
+        'src/V2/Telephony',
+        'src/V2/Provisioning',
+        'src/Locations',
+        'src/Audit',
+    ];
+
+    /** @var list<string> */
+    private const REQUIRED_FILES = [
+        'src/V2/Admin/AdminOverview.php',
+        'src/V2/Admin/AdminOverviewRepositoryInterface.php',
+        'src/V2/Admin/MariaDbAdminOverviewRepository.php',
+        'src/V2/Admin/SqliteAdminOverviewRepository.php',
+        'src/V2/Admin/SqliteLocalAdminActions.php',
+        'src/V2/Admin/SqliteLocalAdminView.php',
+        'src/Application/UuidV4.php',
+        'src/Database/ConnectionFactory.php',
+        'src/Setup/LocalConfigWriter.php',
+        'src/Security/Session.php',
+        'src/Security/CsrfToken.php',
+        'src/Web/Request.php',
+        'src/Web/SecurityHeaders.php',
+        'public/v2/install/index.php',
+        'public/v2/local/index.php',
+        'public/v2/assets/admin.css',
+        'public/v2/assets/.htaccess',
+        'docs/v2-standalone-installation.md',
+        'docs/de/v2-standalone-installation.md',
+    ];
+
+    public static function build(string $sourceRoot, string $outputRoot): void
+    {
+        $source = realpath($sourceRoot);
+
+        if ($source === false || !is_dir($source) || is_link($outputRoot)) {
+            throw new RuntimeException('Invalid distribution source or destination.');
+        }
+
+        $targetParent = realpath(dirname($outputRoot));
+
+        if (
+            $targetParent === false
+            || $targetParent === $source
+            || str_starts_with($targetParent . '/', $source . '/')
+            || is_file($outputRoot)
+            || is_dir($outputRoot)
+        ) {
+            throw new RuntimeException('Distribution target must be an empty new directory outside the source.');
+        }
+
+        if (!mkdir($outputRoot, 0755)) {
+            throw new RuntimeException('Cannot create distribution directory.');
+        }
+
+        $sourceFiles = self::REQUIRED_FILES;
+
+        foreach (self::SOURCE_DIRECTORIES as $directory) {
+            $files = glob($source . '/' . $directory . '/*.php');
+
+            if ($files === false || $files === []) {
+                throw new RuntimeException('Missing v0.2 source classes.');
+            }
+
+            foreach ($files as $file) {
+                $sourceFiles[] = substr($file, strlen($source) + 1);
+            }
+        }
+
+        $sourceFiles[] = 'standalone/weg/composer.json';
+
+        foreach (array_unique($sourceFiles) as $path) {
+            $input = $source . '/' . $path;
+
+            if (!is_file($input) || is_link($input)) {
+                throw new RuntimeException('Required standalone source file is missing.');
+            }
+
+            $relative = $path === 'standalone/weg/composer.json'
+                ? 'composer.json' : $path;
+            $destination = $outputRoot . '/' . $relative;
+            $parent = dirname($destination);
+
+            if (!is_dir($parent) && !mkdir($parent, 0755, true)) {
+                throw new RuntimeException('Cannot create distribution subdirectory.');
+            }
+
+            if (!copy($input, $destination)) {
+                throw new RuntimeException('Cannot copy standalone source file.');
+            }
+        }
+
+        foreach (['storage', 'config'] as $directory) {
+            if (!mkdir($outputRoot . '/' . $directory, 0700)) {
+                throw new RuntimeException('Cannot create private application directory.');
+            }
+        }
+
+        $redirect = <<<'PHP'
+<?php
+
+declare(strict_types=1);
+
+$installed = is_file(dirname(__DIR__) . '/storage/v2-local.installed');
+header('Location: ' . ($installed ? '/v2/local/' : '/v2/install/'), true, 302);
+exit;
+PHP;
+        if (file_put_contents($outputRoot . '/public/index.php', $redirect . "\n") === false) {
+            throw new RuntimeException('Cannot write standalone entry point.');
+        }
+    }
+
+    private function __construct()
+    {
+    }
+}
