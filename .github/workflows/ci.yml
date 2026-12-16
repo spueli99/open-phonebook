@@ -74,6 +74,7 @@ jobs:
           php -l bin/v2-yealink-cfg-preview.php
           php -l bin/weg-fanvil-i506w-export-diff.php
           php -l bin/weg-yealink-t54w-export-diff.php
+          php -l bin/weg-migrate.php
 
       - name: Static analysis
         run: composer analyse
@@ -198,6 +199,8 @@ jobs:
           test -f "$parent/weg/public/admin/index.php"
           test -f "$parent/weg/bin/weg-fanvil-i506w-export-diff.php"
           test -f "$parent/weg/bin/weg-yealink-t54w-export-diff.php"
+          test -f "$parent/weg/bin/weg-migrate.php"
+          php -l "$parent/weg/bin/weg-migrate.php"
           test -f "$parent/weg/docs/de/weg-yealink-t54w-vorbereitung.md"
           test -f "$parent/weg/docs/de/weg-fanvil-i506w-vorbereitung.md"
           test ! -e "$parent/weg/public/setup"
@@ -272,6 +275,8 @@ jobs:
             test -f public/provision/index.php
             test -f public/assets/weg-theme.js
             test -f src/V2/Admin/IntercomTopologyView.php
+            test -f bin/weg-migrate.php
+            test -f docs/de/weg-systemexport-und-umzug.md
             node --check public/assets/weg-theme.js
             test -f config/.nonexistent || test -d config
             test -d storage
