@@ -60,7 +60,10 @@ final class AddressBookSharingView
             . '<title>'
             . Html::escape($translator->get('contacts.sharing.title'))
             . ' · Open Phonebook</title>'
-            . '<link rel="stylesheet" href="/assets/app.css"></head><body>' . AppChrome::header($translator) . '<main><nav>'
+            . '<link rel="stylesheet" href="/assets/app.css">'
+            . '</head><body>'
+            . AppChrome::header($translator)
+            . '<main><nav>'
             . '<a href="/address-books/view/?id='
             . $addressBook->id . '">'
             . Html::escape($translator->get('contacts.back'))
