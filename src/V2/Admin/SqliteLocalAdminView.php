@@ -8,8 +8,15 @@ use OpenPhonebook\V2\Devices\DeviceLifecycleStatus;
 
 final class SqliteLocalAdminView
 {
-    public static function render(AdminOverview $overview, string $csrf, string $notice): string
-    {
+    /**
+     * @param array<string, array{approved: bool, tested: list<string>}> $releaseStates
+     */
+    public static function render(
+        AdminOverview $overview,
+        string $csrf,
+        string $notice,
+        array $releaseStates = []
+    ): string {
         $esc = static fn (string $value): string => htmlspecialchars(
             $value,
             ENT_QUOTES | ENT_SUBSTITUTE,

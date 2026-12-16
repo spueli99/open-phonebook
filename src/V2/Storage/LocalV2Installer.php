@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OpenPhonebook\V2\Storage;
 
 use OpenPhonebook\Database\ConnectionFactory;
+use OpenPhonebook\V2\Devices\SupportedDeviceModels;
 use OpenPhonebook\Setup\LocalConfigWriter;
 use PDO;
 use RuntimeException;
@@ -71,6 +72,8 @@ final readonly class LocalV2Installer
             MariaDbV2StandaloneSchema::initialize($database);
             $settings = $connection;
         }
+
+        SupportedDeviceModels::seed((new LocalV2RepositoryFactory($database))->catalog());
 
         (new LocalV2AdminAuthentication($database, $key))->createInitialAdmin(
             $username,

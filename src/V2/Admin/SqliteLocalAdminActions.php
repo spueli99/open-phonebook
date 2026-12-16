@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace OpenPhonebook\V2\Admin;
 
 use InvalidArgumentException;
+use OpenPhonebook\Audit\AuditEventRepository;
+use OpenPhonebook\Audit\AuditEventType;
+use OpenPhonebook\Audit\AuditTargetType;
 use OpenPhonebook\Application\UuidV4;
 use OpenPhonebook\Locations\LocationManagementService;
 use OpenPhonebook\Locations\LocationRepository;
@@ -19,6 +22,7 @@ use OpenPhonebook\V2\Telephony\DirectSipDestination;
 use OpenPhonebook\V2\Telephony\UnitCallTargets;
 use OpenPhonebook\Web\Request;
 use PDO;
+use Throwable;
 
 final readonly class SqliteLocalAdminActions
 {
@@ -66,6 +70,54 @@ final readonly class SqliteLocalAdminActions
                     Request::postString('firmware')
                 ));
                 return 'Gerätemodell angelegt.';
+
+            case 'verify_capability':
+                $modelId = Request::postString('model_id');
+                $capability = DeviceCapability::tryFrom(Request::postString('capability'));
+                $evidence = Request::postString('evidence');
+                $confirmation = Request::postString('confirmed');
+
+                $testedModel = $catalog->findModel($modelId);
+
+                if (
+                    $testedModel === null || $testedModel->firmwareProfile === ''
+                    || $capability === null
+                    || $confirmation !== 'yes'
+                    || strlen($evidence) < 12 || strlen($evidence) > 240
+                    || preg_match('/[\\x00-\\x1F\\x7F]/', $evidence) === 1
+                ) {
+                    throw new InvalidArgumentException('Actual physical test and evidence are required.');
+                }
+
+                if ($this->database->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+                    $this->database->exec('BEGIN IMMEDIATE');
+                } else {
+                    $this->database->beginTransaction();
+                }
+
+                try {
+                    $catalog->setCapability($modelId, $capability, CapabilityVerification::DeviceTested);
+                    (new AuditEventRepository($this->database))->record(
+                        AuditEventType::DeviceCapabilityVerified,
+                        $actorId,
+                        AuditTargetType::System,
+                        1,
+                        [
+                            'model_id' => $modelId,
+                            'capability' => $capability->value,
+                            'evidence_sha256' => hash('sha256', $evidence),
+                        ]
+                    );
+                    $this->database->commit();
+                } catch (Throwable $exception) {
+                    if ($this->database->inTransaction()) {
+                        $this->database->rollBack();
+                    }
+
+                    throw $exception;
+                }
+
+                return 'Hardwaretest für das Firmwareprofil vermerkt; Freigabe separat aktivieren.';
 
             case 'set_policy':
                 $modelId = Request::postString('model_id');

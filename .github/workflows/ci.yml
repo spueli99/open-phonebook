@@ -206,6 +206,7 @@ jobs:
           composer dump-autoload --no-interaction --working-dir="$parent/weg"
           php -r 'require $argv[1]; if (!class_exists("OpenPhonebook\\V2\\Storage\\LocalV2Installer")) exit(1);' "$parent/weg/vendor/autoload.php"
           find "$parent/weg/public" -name '*.php' -exec php -l {} \;
+          WEG_PACKAGE_ROOT="$parent/weg" php tests/Integration/V2StandaloneReleaseCenterSmoke.php
           rm -rf "$parent"
 
       - name: Exercise standalone SQLite v0.2 engine

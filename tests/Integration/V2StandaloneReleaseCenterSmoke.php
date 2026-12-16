@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+use OpenPhonebook\Application\UuidV4;
+use OpenPhonebook\V2\Admin\SqliteLocalAdminActions;
+use OpenPhonebook\V2\Admin\SqliteLocalAdminView;
+use OpenPhonebook\V2\Devices\DeviceCapability;
+use OpenPhonebook\V2\Devices\DeviceModel;
+use OpenPhonebook\V2\Devices\SupportedDeviceModels;
+use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
+use OpenPhonebook\V2\Storage\SqliteV2AdminSchema;
+use OpenPhonebook\V2\Storage\SqliteV2ConnectionFactory;
+use OpenPhonebook\V2\Storage\SqliteV2Schema;
+
+$root = getenv('WEG_PACKAGE_ROOT');
+
+if (!is_string($root) || $root === '') {
+    throw new RuntimeException('Run this smoke test against the clean standalone WEG package.');
+}
+
+require $root . '/vendor/autoload.php';
+
+$database = SqliteV2ConnectionFactory::memory();
+SqliteV2Schema::initialize($database);
+SqliteV2AdminSchema::initialize($database);
+$factory = new LocalV2RepositoryFactory($database);
+$catalog = $factory->catalog();
+$policies = $factory->policies();
+SupportedDeviceModels::seed($catalog);
+
+if (count($catalog->allModels()) !== 5) {
+    throw new RuntimeException('All five supported WEG models must be listed.');
+}
+
+foreach ($catalog->allModels() as $model) {
+    if ($policies->allowsAutoApproval($model->id) || $catalog->capabilities($model->id) !== []) {
+        throw new RuntimeException('New models must not have a testing/approval bypass.');
+    }
+}
+
+$profile = new DeviceModel(UuidV4::generate(), 'Yealink', 'SIP-T54W', 'T54W-bench-1');
+$catalog->addModel($profile);
+$actions = new SqliteLocalAdminActions($database);
+$_POST = ['model_id' => $profile->id, 'mode' => 'trusted'];
+$denied = false;
+
+try {
+    $actions->execute('set_policy', 1);
+} catch (InvalidArgumentException) {
+    $denied = true;
+}
+
+if (!$denied) {
+    throw new RuntimeException('Untested firmware was released.');
+}
+
+$_POST = [
+    'model_id' => $profile->id,
+    'capability' => DeviceCapability::HttpProvisioning->value,
+    'confirmed' => 'no',
+    'evidence' => 'Firmware T54W-bench-1, laboratory HTTP download',
+];
+
+try {
+    $actions->execute('verify_capability', 1);
+    throw new RuntimeException('Missing explicit confirmation was accepted.');
+} catch (InvalidArgumentException) {
+    // Expected.
+}
+
+$_POST['confirmed'] = 'yes';
+$actions->execute('verify_capability', 1);
+$_POST = ['model_id' => $profile->id, 'mode' => 'trusted'];
+$actions->execute('set_policy', 1);
+
+if (!$policies->allowsAutoApproval($profile->id)) {
+    throw new RuntimeException('Global WEG model grant was not persisted.');
+}
+
+$statement = $database->query(
+    "SELECT metadata_json FROM audit_events WHERE event_type = 'device.capability_verified'"
+);
+$metadata = $statement === false ? false : $statement->fetchColumn();
+
+if (
+    !is_string($metadata) || !str_contains($metadata, 'evidence_sha256')
+    || str_contains($metadata, 'laboratory HTTP download')
+) {
+    throw new RuntimeException('Evidence must be recorded only as a digest in the audit.');
+}
+
+$overview = $factory->overview()->load();
+$states = [];
+
+foreach ($overview->models as $model) {
+    $verified = [];
+
+    foreach ($catalog->capabilities($model->id) as $capability => $state) {
+        if ($state->value === 'device_tested') {
+            $verified[] = $capability;
+        }
+    }
+
+    $states[$model->id] = [
+        'approved' => $policies->allowsAutoApproval($model->id),
+        'tested' => $verified,
+    ];
+}
+
+$page = SqliteLocalAdminView::render($overview, 'csrf-token', '', $states);
+
+$expectedLabels = [
+    'IP Verso 2.0', 'i56A', 'i506W', 'i501', 'SIP-T54W',
+    'Hardwareprüfung dokumentieren', 'Freigegeben', 'Gesperrt',
+];
+
+foreach ($expectedLabels as $expected) {
+    if (!str_contains($page, $expected)) {
+        throw new RuntimeException('Incomplete model release center: ' . $expected);
+    }
+}
+
+if (str_contains($page, '/v2/') || !str_contains($page, 'action="/admin/"')) {
+    throw new RuntimeException('Standalone model release center contains legacy public routes.');
+}
+
+echo "Standalone WEG device model release center smoke passed.\n";

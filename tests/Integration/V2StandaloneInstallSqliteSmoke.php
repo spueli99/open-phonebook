@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use OpenPhonebook\V2\Storage\LocalV2Appliance;
 use OpenPhonebook\V2\Storage\LocalV2Installer;
+use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
@@ -33,6 +34,23 @@ try {
     }
 
     $app = LocalV2Appliance::boot($root);
+    $repositories = new LocalV2RepositoryFactory($app->database);
+    $models = $repositories->catalog()->allModels();
+
+    if (count($models) !== 5) {
+        throw new RuntimeException('All five WEG equipment models must be present on fresh install.');
+    }
+
+    foreach ($models as $model) {
+        if (
+            $model->firmwareProfile !== ''
+            || $repositories->policies()->allowsAutoApproval($model->id)
+            || $repositories->catalog()->capabilities($model->id) !== []
+        ) {
+            throw new RuntimeException('Default catalog templates must start untested and blocked.');
+        }
+    }
+
     $login = $app->authentication->authenticate(
         'admin',
         'test-password-strong-enough',
