@@ -24,6 +24,7 @@ final class AdminDashboardView
             . '<a href="#overview">Übersicht</a>'
             . '<a href="#locations">Standorte und Wohnungen</a>'
             . '<a href="#inventory">Geräte</a>'
+            . '<a href="/v2/admin/enrollment/">Automatische Freigabe</a>'
             . '<a href="#models">Gerätemodelle</a>'
             . '<a href="#provisioning">Provisionierung</a>'
             . '<a href="/v2/admin/call-targets/">SIP-Rufziele</a>'
@@ -113,6 +114,8 @@ final class AdminDashboardView
 
         $body .= '</tbody></table></div>'
             . '<div class="panel-footer"><h3>Neues Gerät erfassen</h3>'
+            . '<p class="hint">Automatische Freigabe für geprüfte Geräteprofile einmalig '
+            . '<a href="/v2/admin/enrollment/">pro Gebäude und Modell festlegen</a>.</p>'
             . '<p class="hint">Gebäude ist Pflicht; Wohnung optional. Ein vorhandenes Modell auswählen.</p>'
             . '<form class="fields" method="post" action="/v2/admin/">'
             . '<input type="hidden" name="csrf" value="' . self::escape($csrf) . '">'
