@@ -67,6 +67,42 @@ final readonly class SqliteLocalAdminActions
                 ));
                 return 'Gerätemodell angelegt.';
 
+            case 'verify_model':
+                if (Request::postString('confirmed') !== 'yes') {
+                    throw new InvalidArgumentException('Explicit test confirmation is required.');
+                }
+
+                $protocol = DeviceCapability::tryFrom(Request::postString('protocol'));
+                $verification = CapabilityVerification::tryFrom(
+                    Request::postString('verification')
+                );
+
+                if ($protocol === null || $verification === null) {
+                    throw new InvalidArgumentException('Invalid test evidence.');
+                }
+
+                (new GlobalModelApprovalConsole($this->database))->setVerification(
+                    Request::postString('model_id'),
+                    $protocol,
+                    $verification,
+                    $actorId
+                );
+                return 'Hardware-Prüfstatus gespeichert. Das ist keine automatische Prüfung.';
+
+            case 'approve_model':
+                $mode = Request::postString('mode');
+
+                if (!in_array($mode, ['trusted', 'disabled'], true)) {
+                    throw new InvalidArgumentException('Invalid model approval mode.');
+                }
+
+                (new GlobalModelApprovalConsole($this->database))->setApproval(
+                    Request::postString('model_id'),
+                    $mode === 'trusted',
+                    $actorId
+                );
+                return 'Zentrale WEG-Modellfreigabe aktualisiert.';
+
             case 'set_policy':
                 $modelId = Request::postString('model_id');
                 $mode = Request::postString('mode');
