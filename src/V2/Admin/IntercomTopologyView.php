@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OpenPhonebook\V2\Admin;
 
 use OpenPhonebook\V2\Devices\ManagedDevice;
+use OpenPhonebook\V2\Provisioning\TwoNBuildingCallPlan;
 
 /**
  * Read-only desired-state intercom topology.
@@ -14,7 +15,8 @@ use OpenPhonebook\V2\Devices\ManagedDevice;
  */
 final class IntercomTopologyView
 {
-    public static function render(AdminOverview $overview): string
+    /** @param list<TwoNBuildingCallPlan> $callPlans */
+    public static function render(AdminOverview $overview, array $callPlans = []): string
     {
         $esc = static fn (string $value): string => htmlspecialchars(
             $value,
@@ -33,9 +35,24 @@ final class IntercomTopologyView
             return $html . '<p class="muted">Noch keine Gebäude erfasst.</p></section>';
         }
 
+        $plansByBuilding = [];
+
+        foreach ($callPlans as $callPlan) {
+            $plansByBuilding[$callPlan->buildingId] = $callPlan;
+        }
+
         $html .= '<div class="topology-buildings">';
 
         foreach ($overview->buildings as $building) {
+            $targetsByUnit = [];
+            $buildingPlan = $plansByBuilding[$building->id] ?? null;
+
+            if ($buildingPlan !== null) {
+                foreach ($buildingPlan->entries as $entry) {
+                    $targetsByUnit[$entry['unit_id']] = $entry['destinations'];
+                }
+            }
+
             $doors = [];
             $apartments = [];
 
@@ -86,6 +103,10 @@ final class IntercomTopologyView
                     $html .= '<span class="topology-pending">Kein Gerät erfasst</span>';
                 }
 
+                if ($buildingPlan !== null) {
+                    $html .= self::callTargets($targetsByUnit[$unit->id] ?? [], $esc);
+                }
+
                 $html .= '</div>';
             }
 
@@ -99,6 +120,29 @@ final class IntercomTopologyView
         return $html . '</div><p class="muted">Die Gerätezuordnung'
             . ' ist gespeichert. Geräteerreichbarkeit und Rufbereitschaft'
             . ' sind nicht Bestandteil dieser Sollansicht.</p></section>';
+    }
+
+    /**
+     * @param list<string> $destinations
+     * @param callable(string): string $escape
+     */
+    private static function callTargets(array $destinations, callable $escape): string
+    {
+        if ($destinations === []) {
+            return '<div class="topology-callplan">'
+                . '<span class="topology-pending">Kein SIP-Rufziel hinterlegt</span></div>';
+        }
+
+        $html = '<details class="topology-callplan"><summary>'
+            . count($destinations) . ' gespeicherte SIP-Rufziele</summary>'
+            . '<ol>';
+
+        foreach ($destinations as $uri) {
+            $html .= '<li><code>' . $escape($uri) . '</code></li>';
+        }
+
+        return $html . '</ol><p>Nur gespeicherter Soll-Rufplan,'
+            . ' keine geprüfte Rufverbindung.</p></details>';
     }
 
     /**
