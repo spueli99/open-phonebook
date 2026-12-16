@@ -92,11 +92,7 @@ final readonly class SqliteLocalAdminActions
                     throw new InvalidArgumentException('Actual physical test and evidence are required.');
                 }
 
-                if ($this->database->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
-                    $this->database->exec('BEGIN IMMEDIATE');
-                } else {
-                    $this->database->beginTransaction();
-                }
+                $this->database->beginTransaction();
 
                 try {
                     $catalog->setCapability($modelId, $capability, CapabilityVerification::DeviceTested);
@@ -217,11 +213,7 @@ final readonly class SqliteLocalAdminActions
                     return 'Keine neuen Gerätezugänge erforderlich.';
                 }
 
-                if ($this->database->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
-                    $this->database->exec('BEGIN IMMEDIATE');
-                } else {
-                    $this->database->beginTransaction();
-                }
+                $this->database->beginTransaction();
 
                 try {
                     $lines = ['MAC;GERAETE_ID;DATEINAME;EINMALPASSWORT'];
