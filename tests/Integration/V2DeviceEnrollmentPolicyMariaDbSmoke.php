@@ -33,7 +33,7 @@ $building = $locations->createBuilding($site->id, 'Policy building', 'POL');
 $unit = $locations->createUnit($building->id, 'Policy unit', 'POL-01');
 $catalog = new MariaDbDeviceCatalogRepository($database);
 $policies = new MariaDbDeviceEnrollmentPolicyRepository($database);
-$model = new DeviceModel(UuidV4::generate(), 'Fanvil', 'i56A', 'test-firmware');
+$model = new DeviceModel(UuidV4::generate(), 'Fanvil', 'i56A', 'enrollment-' . bin2hex(random_bytes(6)));
 $catalog->addModel($model);
 
 $actor = $database->prepare(
