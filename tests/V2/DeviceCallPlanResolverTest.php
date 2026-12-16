@@ -17,6 +17,7 @@ use OpenPhonebook\V2\Telephony\DirectSipDestination;
 use OpenPhonebook\V2\Telephony\DirectSipTelephonyAdapter;
 use OpenPhonebook\V2\Telephony\UnitCallTargetRepositoryInterface;
 use OpenPhonebook\V2\Telephony\UnitCallTargets;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 final class DeviceCallPlanResolverTest extends TestCase
@@ -166,6 +167,9 @@ final class DeviceCallPlanResolverTest extends TestCase
         ]);
     }
 
+    /**
+     * @param LocationRepositoryInterface&MockObject $locations
+     */
     private function activeLocations(LocationRepositoryInterface $locations): void
     {
         $locations->method('findUnit')->willReturn(new Unit(8, 5, 'u8', 'Unit', 'WE08', true));
