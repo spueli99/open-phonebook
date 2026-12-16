@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Added default-off building+model/firmware trusted administrator device auto-approval policy, HTTPS-only policy page, audited transactional persistence, tests and EN/DE docs. No self-registration or automatic configuration delivery.
+
 - Added read-only device call-plan readiness assessment with tested-capability and exact firmware gates, explicit vendor opt-in contract, non-secret local CLI, negative PHPUnit cases and EN/DE docs. No new device-facing provisioning functionality.
 
 - Added read-only vendor-neutral device-to-unit SIP call-plan resolution for approved, active devices with validated site/building/unit linkage, deterministic change fingerprint, unit and MariaDB lifecycle smoke tests and bilingual documentation. No device-facing delivery.
