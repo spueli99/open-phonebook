@@ -132,6 +132,13 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
+                'CREATE TABLE IF NOT EXISTS v2_building_door_profiles (
+                    building_id INTEGER PRIMARY KEY REFERENCES buildings(id) ON DELETE RESTRICT,
+                    sip_uri TEXT NOT NULL,
+                    encrypted_dtmf TEXT NOT NULL
+                )'
+            );
+            $database->exec(
                 'CREATE TABLE IF NOT EXISTS v2_provisioning_credentials (
                     device_id TEXT PRIMARY KEY
                         REFERENCES v2_managed_devices(id) ON DELETE CASCADE,
