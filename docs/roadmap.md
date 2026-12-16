@@ -9,8 +9,8 @@ The existing 0.1 foundation remains the reusable security and application baseli
 Planned sequence:
 
 1. architecture, module, UI, direct-SIP, DietPi, and monitor-integration contracts
-2. explicit deployment-profile and module-capability foundation
-3. site/building/unit model and immutable device UUID/network-placement metadata
+2. explicit deployment-profile and module-capability foundation — implemented
+3. site/building/unit model — implemented; immutable device UUID/network-placement metadata follows separately
 4. new central application shell and reusable UI component system
 5. phonebook restructuring for local building/community administration
 6. vendor-neutral telephony endpoint model with direct SIP as the initial mode
@@ -45,8 +45,14 @@ Completed or in active foundation work:
 - persistent security/admin audit events
 - authenticated read-only audit log UI
 
+Completed or in active v0.2 foundation work:
+
+- generic site/building/unit persistence with immutable public UUIDs
+- MariaDB integration coverage for the location hierarchy
+
 Still planned in the foundation area:
 
+- device UUID and network-placement metadata
 - optional organizations
 - organization-scoped authorization policies
 

@@ -112,6 +112,8 @@ Site
 
 These concepts must remain generic. A deployment may choose to use only a subset.
 
+The first v0.2 persistence foundation implements `Site → Building → Unit` as generic records with immutable UUID v4 public identifiers. Deployment-specific names and numbering are stored as data rather than encoded in application logic.
+
 ## Device identity
 
 A device receives an immutable application identifier.
