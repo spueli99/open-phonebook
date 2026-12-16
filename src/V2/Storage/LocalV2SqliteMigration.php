@@ -220,7 +220,7 @@ final class LocalV2SqliteMigration
             self::verifySqlite($stage);
 
             if (
-                file_exists($databasePath) || is_link($databasePath)
+                file_exists($databasePath)
                 || !rename($stage, $databasePath)
             ) {
                 throw new RuntimeException('SQLite restore destination is unavailable.');
@@ -272,7 +272,9 @@ final class LocalV2SqliteMigration
         $database = new PDO('sqlite:' . $path);
         $database->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-        if ($database->query('PRAGMA integrity_check')?->fetchColumn() !== 'ok') {
+        $integrity = $database->query('PRAGMA integrity_check');
+
+        if ($integrity === false || $integrity->fetchColumn() !== 'ok') {
             throw new RuntimeException('Restored SQLite integrity check failed.');
         }
 
