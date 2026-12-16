@@ -25,10 +25,10 @@ final class VendorProvisioningFilenameResolver
                 'Fanvil',
                 $device->model
             ),
-            ['Yealink', 'SIP-T42U'] => new VendorProvisioningFile(
+            ['Yealink', 'SIP-T54W'] => new VendorProvisioningFile(
                 $mac . '.cfg',
                 'Yealink',
-                'SIP-T42U'
+                'SIP-T54W'
             ),
             default => null,
         };
