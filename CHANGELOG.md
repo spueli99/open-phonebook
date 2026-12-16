@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Prepared 2N IP Verso 2.0 without invented vendor fields: six-unit per-building direct-SIP readiness view in standalone `/admin/`, deterministic desired-state fingerprint and offline secret-free diff of two manufacturer `DeviceDatabase` XML exports with DTD/entity prevention and size limits. Ships EN/DE instructions and local CLI in clean lab ZIP; no unverified 2N XML delivery enabled.
+
 - GitHub CI now emits a checksum-verified, 30-day standalone WEG laboratory ZIP artifact only after PHP 8.3, PHP 8.4, SQLite and MariaDB tests pass; no historical application code is included. EN/DE setup documentation updated.
 
 - Added isolated WEG `/provision/` endpoint with SQLite/MariaDB backend selection, exact MAC filename checks, hashed device credentials, strict whole-site model/firmware/transport release revalidation on every fetch, per-IP HMAC-based rate limiting and default-off HTTP/Yealink label-only lab switches. No untested 2N/Fanvil/SIP/door config generator is enabled.
