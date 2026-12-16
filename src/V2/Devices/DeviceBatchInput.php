@@ -41,6 +41,10 @@ final class DeviceBatchInput
                 throw new InvalidArgumentException('Each row needs three columns.');
             }
 
+            if (!is_string($parts[0]) || !is_string($parts[1]) || !is_string($parts[2])) {
+                throw new InvalidArgumentException('Null fields are not allowed.');
+            }
+
             $unitCode = trim($parts[0]);
             $mac = strtolower(str_replace([':', '-'], '', trim($parts[1])));
             $name = trim($parts[2]);
