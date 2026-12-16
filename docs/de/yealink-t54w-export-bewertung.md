@@ -62,6 +62,21 @@ Der Server stellt eine gerätebezogene `<mac>.cfg` erst bereit, wenn **alle** Be
 
 **Keine vollständige SIP-Konfiguration:** Der initiale T54W-Testzugang übernimmt weder alte SIP-Konten, WLAN-Einstellungen, private Zugangsdaten noch eine Türöffnerfunktion. Der bestehende Offline-Speed-Dial-Renderer ist nicht mit der produktiven Auslieferung verbunden. Eine direkte Tür-SIP-Adresse ist getrennt von den SIP-Rufzielen **zur Wohnung** festzulegen, damit kein falsch gerichteter Direktwahl-Eintrag entsteht. Erst ein echter Test am T54W kann weitere Parameter rechtfertigen.
 
+## Türöffnung zur 2N IP Verso 2.0 – offizielle Herstellerdokumentation
+
+Die Türöffnung wird von der **2N IP Verso 2.0** gesteuert, nicht vom Open-Phonebook-Server: `Hardware → Schalter → Schalter 1 → Aktivierungscodes` legt den DTMF-Aktivierungscode, dessen Erreichbarkeit und optional ein Zeitprofil fest. Den korrekten physischen Ausgang, die Einschaltzeit und die sichere Relaisverdrahtung am Testgerät prüfen. 2N empfiehlt mindestens vier Stellen für Aktivierungscodes. Der Code ist ein **Türgeheimnis**, niemals ein allgemeiner statischer Herstellerparameter.
+
+Das **Yealink SIP-T54W** unterstützt DTMF als In-Band, RTP/RFC 2833 und SIP INFO sowie Direct-IP-SIP ohne PBX. Für den ersten Gegensprech-/Türöffnungstest beide Gesprächspartner auf **RTP/RFC 2833** abstimmen; falls inkompatibel, SIP INFO gezielt testen. Beim bestehenden Firmwareprofil `96.87.0.20` die tatsächlich wirksame DTMF-Methode und den Tastatur-Code am Telefon anhand eines Gesprächs mit der Test-2N verifizieren. Zunächst **manuelle Tastenfolge im laufenden Gespräch**, nicht automatisch beim Klingeln und nicht als öffentliches HTTP-Kommando.
+
+Die 2N-Interoperabilitätsanleitung für **Yealink T58W** beschreibt eine komfortable `Open Door`-Funktion mit hinterlegtem Code unter `Features → DoorPhone`. Das ist **kein Beleg**, dass das T54W dieselbe T58W-Benutzeroberfläche/Tastenfunktion bietet. Ein T54W-spezifischer Türöffner-Softkey wird erst nach realem Geräte-/Firmwaretest umgesetzt. Der mit 2N konfigurierbare Türcode wird **nicht** aus einem privaten Yealink-`all.cfg` übernommen und nicht in der allgemeinen Modellvorlage hinterlegt. Bei mehreren Häusern: Code pro Haus getrennt, Zugriffe auf berechtigte Geräte begrenzen.
+
+Herstellerquellen:
+
+- https://wiki.2n.com/hip/conf/latest/de/5-konfigurace-interkomu/5-5-hardware/5-5-1-spinace
+- https://wiki.2n.com/hip/conf/latest/en/5-konfigurace-interkomu/5-3-volani/5-3-4-sip
+- https://wiki.2n.com/hip/inte/latest/en/2-phones/yealink-t58w
+- https://support.yealink.com/docs/sip-t54w/dtmf/1b5689f73dba4aa48cb4177e351f8ea1
+
 ## Noch zur technischen Abnahme erforderlich
 
 - Firmwarestand **96.87.0.20** und Hardwarestand **96.0.33.0.2.1.2** sind anhand des Geräte-Webinterfaces bestätigt.
