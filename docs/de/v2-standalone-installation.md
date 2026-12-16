@@ -15,7 +15,7 @@ Neue Anwendungskonfiguration unter **`config/v2-local.php`**, neuer Installation
 
 ## Was bereits zur neuen Anwendung gehört
 
-Gebäude und Wohnungen anlegen, Modelle/Firmwareprofile erfassen, einmalige **WEG-weite** Modellfreigabe, bekannte MAC-Adressen gesammelt importieren, SIP-Rufziele pro Wohnung verwalten und vorhandene Geräte anzeigen. Eine globale Freigabe greift nur bei zuvor nachweislich am Gerät getesteter Provisionierungsfunktion. Die Freigabe ist bewusst nicht je Haus getrennt.
+Gebäude und Wohnungen anlegen, Modelle/Firmwareprofile erfassen, einmalige **WEG-weite** Modellfreigabe, einzelne Geräte direkt am jeweiligen Haus beziehungsweise der Wohnung mit ihrer MAC-Adresse anlegen, SIP-Rufziele pro Wohnung verwalten und vorhandene Geräte anzeigen. Eine globale Freigabe greift nur bei zuvor nachweislich am Gerät getesteter Provisionierungsfunktion. Die Freigabe ist bewusst nicht je Haus getrennt.
 
 Die SQLite-Variante benötigt keinen MariaDB-Dienst. Die MariaDB-Variante führt dieselben grundlegenden WEG-Funktionen aus, aber mit einer eigenen leeren Datenbank.
 
@@ -23,7 +23,7 @@ Die SQLite-Variante benötigt keinen MariaDB-Dienst. Die MariaDB-Variante führt
 
 **Die vollständige automatische Konfigurationsauslieferung an echte 2N-, Fanvil- und Yealink-Geräte ist noch offen.** Auch direkte SIP-Rufe, Videobild, Türöffnung und Provisoning-Verhalten müssen auf realer Hardware geprüft werden. Der Installer allein macht die Türsprechanlage noch nicht betriebsfähig.
 
-Sicherheitsmaßnahmen: HTTPS, CSRF-Schutz, Passwort-Hashes, sichere Sitzung mit Erneuerung, Login-Drosselung, private SQLite-WAL-/SHM-Dateien, atomare Sammelimporte. Für den Produktivbetrieb sind außerdem Backup-/Restore-Tests, Administratorpasswort-Wiederherstellung, Upgradeverfahren und Hardwaretests erforderlich.
+Sicherheitsmaßnahmen: HTTPS, CSRF-Schutz, Passwort-Hashes, sichere Sitzung mit Erneuerung, Login-Drosselung, private SQLite-WAL-/SHM-Dateien, transaktionale Einzelgeräte-Registrierung. Für den Produktivbetrieb sind außerdem Backup-/Restore-Tests, Administratorpasswort-Wiederherstellung, Upgradeverfahren und Hardwaretests erforderlich.
 
 **Keine Veränderungen** an Raspberry Pi, VLAN, Firewall, vorhandener Open-Phonebook-Installation oder echten SIP-Geräten.
 
