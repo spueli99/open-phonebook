@@ -61,7 +61,6 @@ final class LocalV2SqliteMigration
                 'key' => $config->key(),
                 'provisioning' => [
                     'allow_http' => $config->allowHttpProvisioning(),
-                    'yealink_label_lab' => $config->allowYealinkLab(),
                 ],
             ], JSON_THROW_ON_ERROR);
         } finally {
@@ -185,7 +184,6 @@ final class LocalV2SqliteMigration
         if (
             !is_array($sourceProvisioning)
             || !is_bool($sourceProvisioning['allow_http'] ?? null)
-            || !is_bool($sourceProvisioning['yealink_label_lab'] ?? null)
         ) {
             throw new RuntimeException('Invalid migration provisioning settings.');
         }
@@ -242,7 +240,6 @@ final class LocalV2SqliteMigration
                 'database' => ['path' => $databasePath],
                 'provisioning' => [
                     'allow_http' => $sourceProvisioning['allow_http'],
-                    'yealink_label_lab' => $sourceProvisioning['yealink_label_lab'],
                 ],
             ]);
 
