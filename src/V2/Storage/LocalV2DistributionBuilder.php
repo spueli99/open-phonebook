@@ -59,6 +59,7 @@ final class LocalV2DistributionBuilder
         'public/v2/assets/.htaccess',
         'docs/v2-standalone-installation.md',
         'docs/de/v2-standalone-installation.md',
+        'docs/de/intercom-topologie-und-monitor-design.md',
         'docs/weg-2n-export-preparation.md',
         'docs/de/weg-2n-exportvorbereitung.md',
         'docs/weg-fanvil-i506w-preparation.md',
