@@ -45,13 +45,7 @@ final class CallHistoryView
             . '<meta name="viewport" content="width=device-width,initial-scale=1">'
             . '<title>'
             . Html::escape($translator->get('calls.title'))
-            . ' · Open Phonebook</title><style>'
-            . 'body{font-family:system-ui,sans-serif;max-width:1100px;'
-            . 'margin:5vh auto;padding:20px}'
-            . 'table{border-collapse:collapse;width:100%}'
-            . 'th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd;'
-            . 'vertical-align:top}'
-            . '</style><link rel="stylesheet" href="/assets/app.css">'
+            . ' · Open Phonebook</title><link rel="stylesheet" href="/assets/app.css">'
             . '</head><body>' . AppChrome::header($translator)
             . '<main><p><a href="/">'
             . Html::escape($translator->get('nav.dashboard'))
@@ -59,7 +53,7 @@ final class CallHistoryView
             . Html::escape($translator->get('calls.title'))
             . '</h1><p>'
             . Html::escape($translator->get('calls.help'))
-            . '</p><div style="overflow-x:auto"><table><thead><tr><th>'
+            . '</p><div class="table-scroll"><table><thead><tr><th>'
             . Html::escape($translator->get('calls.time'))
             . '</th><th>'
             . Html::escape($translator->get('calls.direction'))
