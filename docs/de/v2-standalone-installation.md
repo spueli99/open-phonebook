@@ -15,7 +15,7 @@ Neue Anwendungskonfiguration unter **`config/v2-local.php`**, neuer Installation
 
 ## Was bereits zur neuen Anwendung gehört
 
-Gebäude und Wohnungen anlegen, Modelle/Firmwareprofile erfassen, einmalige **WEG-weite** Modellfreigabe, einzelne Geräte direkt am jeweiligen Haus beziehungsweise der Wohnung mit ihrer MAC-Adresse anlegen, SIP-Rufziele pro Wohnung verwalten und vorhandene Geräte anzeigen. Eine globale Freigabe greift nur bei zuvor nachweislich am Gerät getesteter Provisionierungsfunktion. Die Freigabe ist bewusst nicht je Haus getrennt.
+Gebäude und Wohnungen anlegen, Modelle/Firmwareprofile erfassen, einmalige **WEG-weite** Modellfreigabe, einzelne Geräte direkt am jeweiligen Haus beziehungsweise der Wohnung mit ihrer MAC-Adresse anlegen, SIP-Rufziele pro Wohnung verwalten und vorhandene Geräte anzeigen. Eine globale Freigabe greift nur bei zuvor nachweislich am Gerät getesteter Provisionierungsfunktion. Die Freigabe ist bewusst nicht je Haus getrennt. Es gibt keinen zusätzlichen globalen Ein-/Aus-Schalter für die Provisionierung: Abrufe sind ausschließlich für vorab angelegte und freigegebene Geräte mit gültigen Zugangsdaten, vorhandenem Profil und passendem Herstelleradapter möglich. Für das isolierte Labor ist Geräte-HTTP anfangs erlaubt; der Adminbereich bleibt HTTPS-pflichtig.
 
 Die SQLite-Variante benötigt keinen MariaDB-Dienst. Die MariaDB-Variante führt dieselben grundlegenden WEG-Funktionen aus, aber mit einer eigenen leeren Datenbank.
 
