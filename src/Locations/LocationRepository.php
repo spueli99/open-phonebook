@@ -104,6 +104,22 @@ final class LocationRepository implements LocationRepositoryInterface
         return $units;
     }
 
+    public function findUnit(int $unitId): ?Unit
+    {
+        $statement = $this->database->prepare(
+            'SELECT id, building_id, public_id, name, code, is_active
+             FROM units
+             WHERE id = :id
+             LIMIT 1'
+        );
+        $statement->execute(['id' => $unitId]);
+        $row = $statement->fetch();
+
+        return $row === false
+            ? null
+            : $this->hydrateUnit($this->row($row));
+    }
+
     public function createSite(string $publicId, string $name): int
     {
         $statement = $this->database->prepare(
