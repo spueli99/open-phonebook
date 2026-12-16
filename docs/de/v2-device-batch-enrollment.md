@@ -4,7 +4,7 @@ Für die WEG muss nicht jede Innenstation einzeln im Inventar angelegt und danac
 
 ## Vorgehen
 
-Die Seite `/v2/admin/enrollment/batch/` in der HTTPS-geschützten Appliance-Administration öffnen, einmal **Gebäude und Geräte-/Firmwareprofil** wählen und die Liste ohne Überschriftszeile aus Excel oder einer Textdatei einfügen:
+Die Seite `/v2/admin/enrollment/batch/` in der HTTPS-geschützten Appliance-Administration öffnen, einmal **Gebäude und Geräte-/Firmwareprofil** wählen und die Liste ohne Überschriftszeile direkt aus Excel (Tabulatoren) oder als Semikolon-Liste aus einer Textdatei einfügen:
 
 ```text
 WE08;AA:BB:CC:DD:EE:01;Innenstation WE08
