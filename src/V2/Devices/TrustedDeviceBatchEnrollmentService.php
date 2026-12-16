@@ -47,7 +47,8 @@ final readonly class TrustedDeviceBatchEnrollmentService
         $building = $this->locations->findBuilding($buildingId);
         $site = $building === null ? null : $this->locations->findSite($building->siteId);
 
-        if ($model === null || $building === null || !$building->isActive
+        if (
+            $model === null || $building === null || !$building->isActive
             || $site === null || !$site->isActive
         ) {
             throw new InvalidArgumentException('Inactive or unknown batch scope.');
