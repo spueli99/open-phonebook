@@ -52,7 +52,7 @@ final class CallHistoryView
             . 'th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd;'
             . 'vertical-align:top}'
             . '</style><link rel="stylesheet" href="/assets/app.css">'
-            . '</head><body>' . AppChrome::header()
+            . '</head><body>' . AppChrome::header($translator)
             . '<main><p><a href="/">'
             . Html::escape($translator->get('nav.dashboard'))
             . '</a></p><h1>'
