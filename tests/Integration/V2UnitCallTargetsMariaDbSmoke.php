@@ -35,7 +35,8 @@ $repository->save(new UnitCallTargets($unit->id, [
 ]));
 $stored = $repository->findForUnit($unit->id);
 
-if ($stored === null || count($stored->destinations) !== 2
+if (
+    $stored === null || count($stored->destinations) !== 2
     || $stored->destinations[0]->uri !== 'sip:indoor1@10.30.8.20:5060'
     || $stored->destinations[1]->uri !== 'sip:indoor2@10.30.8.21'
 ) {
@@ -46,7 +47,8 @@ $repository->save(new UnitCallTargets($unit->id, [
     new DirectSipDestination('sip:replacement@10.30.8.22'),
 ]));
 $replaced = $repository->findForUnit($unit->id);
-if ($replaced === null || count($replaced->destinations) !== 1
+if (
+    $replaced === null || count($replaced->destinations) !== 1
     || $replaced->destinations[0]->uri !== 'sip:replacement@10.30.8.22'
 ) {
     throw new RuntimeException('Atomic replacement failed.');
