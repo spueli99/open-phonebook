@@ -174,7 +174,13 @@ if ($resolver->resolve($deviceId) !== null) {
 }
 
 $management->transition($deviceId, DeviceLifecycleStatus::Approved);
-$resolved = $resolver->resolve($deviceId);
+$approvedResolver = new DeviceCallPlanResolver(
+    $catalog,
+    $locationsRepository,
+    $repository,
+    new DirectSipTelephonyAdapter()
+);
+$resolved = $approvedResolver->resolve($deviceId);
 
 if (
     $resolved === null
@@ -185,8 +191,14 @@ if (
 }
 
 $management->transition($deviceId, DeviceLifecycleStatus::Suspended);
+$suspendedResolver = new DeviceCallPlanResolver(
+    $catalog,
+    $locationsRepository,
+    $repository,
+    new DirectSipTelephonyAdapter()
+);
 
-if ($resolver->resolve($deviceId) !== null) {
+if ($suspendedResolver->resolve($deviceId) !== null) {
     throw new RuntimeException('Suspended device unexpectedly received a plan.');
 }
 
