@@ -58,7 +58,12 @@ final class LocationManagementService
         string $name,
         ?string $code
     ): Building {
-        $this->requireSite($siteId);
+        $site = $this->requireSite($siteId);
+
+        if (!$site->isActive) {
+            throw new RuntimeException('Site is inactive.');
+        }
+
         $name = $this->name($name);
         $code = $this->code($code);
 
@@ -77,7 +82,12 @@ final class LocationManagementService
         string $name,
         ?string $code
     ): Unit {
-        $this->requireBuilding($buildingId);
+        $building = $this->requireBuilding($buildingId);
+
+        if (!$building->isActive) {
+            throw new RuntimeException('Building is inactive.');
+        }
+
         $name = $this->name($name);
         $code = $this->code($code);
 
@@ -88,7 +98,7 @@ final class LocationManagementService
             $code
         );
 
-        $unit = $this->findUnit($buildingId, $unitId);
+        $unit = $this->locations->findUnit($unitId);
 
         if ($unit === null) {
             throw new RuntimeException(
@@ -121,25 +131,13 @@ final class LocationManagementService
         return $building;
     }
 
-    private function findUnit(
-        int $buildingId,
-        int $unitId
-    ): ?Unit {
-        foreach ($this->locations->unitsForBuilding($buildingId) as $unit) {
-            if ($unit->id === $unitId) {
-                return $unit;
-            }
-        }
-
-        return null;
-    }
-
     private function name(string $value): string
     {
         $value = trim($value);
 
         if (
             $value === ''
+            || !mb_check_encoding($value, 'UTF-8')
             || mb_strlen($value) > 160
             || $this->hasControlCharacters($value)
         ) {
@@ -162,7 +160,8 @@ final class LocationManagementService
         }
 
         if (
-            mb_strlen($value) > 64
+            !mb_check_encoding($value, 'UTF-8')
+            || mb_strlen($value) > 64
             || $this->hasControlCharacters($value)
         ) {
             throw new RuntimeException('Invalid location code.');
