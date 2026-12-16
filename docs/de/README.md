@@ -1,5 +1,7 @@
 # Open Phonebook – deutsche Dokumentation
 
+- [v0.2 Neuentwicklung – Architekturgrundlage](v2-foundation.md)
+
 Die Entwicklungs- und Architektur-Dokumentation des Projekts wird grundsätzlich auf Englisch geführt. Die Benutzeroberfläche und die Anwenderdokumentation sollen mindestens Deutsch und Englisch unterstützen.
 
 ## Aktueller Stand
