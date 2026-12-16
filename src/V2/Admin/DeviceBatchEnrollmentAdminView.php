@@ -47,7 +47,7 @@ final class DeviceBatchEnrollmentAdminView
                 . $escape($name) . '</option>';
         }
 
-        $body .= '</select></label><label>Inventarliste (Semikolon-getrennt)'
+        $body .= '</select></label><label>Inventarliste (Excel-Tabelle mit Tabulatoren oder Semikolon-getrennt)'
             . '<textarea name="entries" rows="10" maxlength="24576" required'
             . ' placeholder="WE08;AA:BB:CC:DD:EE:01;Innenstation WE08&#10;'
             . 'WE09;AA:BB:CC:DD:EE:02;Innenstation WE09"></textarea></label>'
