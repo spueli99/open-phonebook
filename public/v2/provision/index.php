@@ -16,7 +16,7 @@ use OpenPhonebook\V2\Provisioning\PilotProbeAdapter;
 use OpenPhonebook\V2\Provisioning\ProvisioningDeliveryService;
 use OpenPhonebook\V2\Provisioning\ProvisioningTransportPolicy;
 use OpenPhonebook\V2\Provisioning\VendorProvisioningFilenameResolver;
-use OpenPhonebook\V2\Provisioning\YealinkT42uProvisioningAdapter;
+use OpenPhonebook\V2\Provisioning\YealinkT54wProvisioningAdapter;
 use OpenPhonebook\Web\Request;
 use OpenPhonebook\Web\SecurityHeaders;
 use Throwable;
@@ -119,8 +119,8 @@ try {
 
     $adapters = [new PilotProbeAdapter()];
 
-    if ($config->get('provisioning.allow_yealink_t42u_lab') === true) {
-        $adapters[] = new YealinkT42uProvisioningAdapter();
+    if ($config->get('provisioning.allow_yealink_t54w_lab') === true) {
+        $adapters[] = new YealinkT54wProvisioningAdapter();
     }
 
     $service = new ProvisioningDeliveryService(
