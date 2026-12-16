@@ -2,9 +2,14 @@
 
 ## Threat model
 
-Open Phonebook stores personal contacts and may store call metadata, provider tokens, device credentials, notification credentials, authentication metadata, and invitation metadata.
+Open Phonebook stores personal contacts and may store call metadata, provider tokens, device credentials, provisioning credentials, notification credentials, authentication metadata, invitation metadata, device inventory, and network-placement metadata.
 
-Assume the public web interface and device/export endpoints are internet-accessible.
+Security analysis must cover both deployment profiles:
+
+- Internet-reachable shared-hosting installations
+- local appliances reachable from trusted and device VLANs
+
+A local network is not considered inherently trusted. Compromised endpoints, misconfigured routing/firewall rules, and unauthorized devices are part of the threat model.
 
 ## Required controls
 
@@ -16,7 +21,10 @@ Assume the public web interface and device/export endpoints are internet-accessi
 - output escaping
 - prepared database statements
 - scoped device tokens
+- separate scoped provisioning credentials
 - credential rotation and revocation
+- least-privilege service identities
+- network exposure limited by endpoint purpose
 - OAuth state validation
 - no secrets in source control
 - no sensitive values in application logs
@@ -24,6 +32,69 @@ Assume the public web interface and device/export endpoints are internet-accessi
 - safe file upload parsing and size limits
 - import preview before persistence
 - database migrations executed explicitly and transactionally where possible
+
+## Local appliance and provisioning security
+
+The local appliance introduces network-adjacent provisioning capabilities and therefore requires explicit additional boundaries.
+
+### Management UI
+
+The management UI should be reachable only from trusted administrative networks or VPN paths where practical.
+
+Local deployment does not relax:
+
+- authentication
+- authorization
+- CSRF protection
+- secure cookies
+- output escaping
+- no-store handling
+- audit requirements
+
+### Provisioning endpoints
+
+Provisioning endpoints must use credentials separate from human authentication and separate from ordinary phonebook/call-event credentials.
+
+Provisioning credentials must be:
+
+- scoped to the minimum device/profile purpose
+- revocable
+- rotatable
+- stored only as a derived verifier or encrypted secret where protocol constraints require retrievable credentials
+- excluded from URLs where possible
+- excluded from logs
+- absent from Network Monitor inventory projections
+
+Provisioning endpoints should be exposed only to the device networks that require them.
+
+### Device discovery and network metadata
+
+Observed MAC/IP/network information must not be treated as proof of identity by itself.
+
+An observed MAC address may help correlate a known device but does not replace authentication for privileged operations.
+
+Expected switch/port/VLAN values are operational metadata and must not grant authorization.
+
+### Network Monitor integration
+
+The first monitor integration is read-only from Open Phonebook to the monitor and exposes only the minimum inventory/provisioning projection needed for correlation.
+
+The monitor API must not expose:
+
+- phonebook contents
+- resident phone numbers
+- human authentication material
+- SIP/provisioning passwords
+- provider credentials
+- application encryption keys
+
+Direct database sharing between Open Phonebook and Network Monitor is forbidden.
+
+### systemd/nginx/PHP-FPM deployment
+
+Local appliance services must follow least privilege.
+
+The web process must not require root privileges. Scheduled jobs should run with the minimum filesystem/database/network access necessary for their task. Application business logic remains in PHP application services rather than privileged shell scripts or systemd unit definitions.
 
 ## Secrets
 
