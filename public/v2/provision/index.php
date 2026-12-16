@@ -15,6 +15,8 @@ use OpenPhonebook\V2\Provisioning\MariaDbProvisioningRepository;
 use OpenPhonebook\V2\Provisioning\PilotProbeAdapter;
 use OpenPhonebook\V2\Provisioning\ProvisioningDeliveryService;
 use OpenPhonebook\V2\Provisioning\ProvisioningTransportPolicy;
+use OpenPhonebook\V2\Provisioning\VendorProvisioningFilenameResolver;
+use OpenPhonebook\V2\Provisioning\YealinkT42uProvisioningAdapter;
 use OpenPhonebook\Web\Request;
 use OpenPhonebook\Web\SecurityHeaders;
 use Throwable;
@@ -93,12 +95,34 @@ try {
         exit;
     }
 
+    $identity = $devices->findDevice($basic['username'])?->identity;
+    $uri = $_SERVER['REQUEST_URI'] ?? '';
+    $path = is_string($uri) ? parse_url($uri, PHP_URL_PATH) : null;
+
+    if ($identity === null || !is_string($path)) {
+        http_response_code(404);
+        exit;
+    }
+
+    $requestedFile = basename($path);
+    $probeRequest = $requestedFile === 'provision' || $requestedFile === 'index.php';
+
+    if (
+        $probeRequest
+            ? ($identity->manufacturer !== 'Open Phonebook Test'
+                || $identity->model !== 'Provisioning Probe')
+            : !(new VendorProvisioningFilenameResolver())->matches($identity, $requestedFile)
+    ) {
+        http_response_code(404);
+        exit;
+    }
+
     $service = new ProvisioningDeliveryService(
         $credentials,
         $devices,
         $repository,
         new ProvisioningTransportPolicy($config->get('provisioning.allow_http') === true),
-        [new PilotProbeAdapter()]
+        [new PilotProbeAdapter(), new YealinkT42uProvisioningAdapter()]
     );
 
     try {
