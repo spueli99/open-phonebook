@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Added bounded, validated direct-SIP destination and unit call-target contracts with adapter and tests; no active calling, PBX, or database changes. Bilingual docs shipped.
+
 - Added independently styled, opt-in HTTPS-only v0.2 administrator AppShell for real site/building/unit/device/model inventory, registration and lifecycle approval/suspension; domain-validated actions, tests and bilingual release documentation.
 
 - Switched Yealink target model and lab-only provisioning adapter from SIP-T42U to SIP-T54W; updated filenames, tests, configuration flag and EN/DE hardware documentation. Existing T42U inventory is not converted automatically.
