@@ -11,6 +11,8 @@ if (PHP_SAPI !== 'cli' || $argc !== 6) {
     exit(2);
 }
 
+umask(0077);
+
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 [, $mac, $firmware, $doorUri, $codeFile, $output] = $argv;
