@@ -60,7 +60,6 @@ final class LocalV2SqliteMigration
                 'sha256' => hash('sha256', $bytes),
                 'key' => $config->key(),
                 'provisioning' => [
-                    'enabled' => $config->provisioningEnabled(),
                     'allow_http' => $config->allowHttpProvisioning(),
                     'yealink_label_lab' => $config->allowYealinkLab(),
                 ],
@@ -181,6 +180,15 @@ final class LocalV2SqliteMigration
         $encodedDatabase = $payload['database'] ?? null;
         $digest = $payload['sha256'] ?? null;
         $applicationKey = $payload['key'] ?? null;
+        $sourceProvisioning = $payload['provisioning'] ?? null;
+
+        if (
+            !is_array($sourceProvisioning)
+            || !is_bool($sourceProvisioning['allow_http'] ?? null)
+            || !is_bool($sourceProvisioning['yealink_label_lab'] ?? null)
+        ) {
+            throw new RuntimeException('Invalid migration provisioning settings.');
+        }
 
         if (
             !is_string($encodedDatabase) || !is_string($digest)
@@ -226,15 +234,15 @@ final class LocalV2SqliteMigration
                 throw new RuntimeException('SQLite restore destination is unavailable.');
             }
 
-            // Do not automatically resume HTTP or unattended device delivery on a new host.
+            // Preserve the reviewed transport/adapter policy from the source.
+            // Model release, device approval and credentials are checked per request.
             (new LocalConfigWriter($configPath))->write([
                 'driver' => 'sqlite',
                 'key' => $applicationKey,
                 'database' => ['path' => $databasePath],
                 'provisioning' => [
-                    'enabled' => false,
-                    'allow_http' => false,
-                    'yealink_label_lab' => false,
+                    'allow_http' => $sourceProvisioning['allow_http'],
+                    'yealink_label_lab' => $sourceProvisioning['yealink_label_lab'],
                 ],
             ]);
 
