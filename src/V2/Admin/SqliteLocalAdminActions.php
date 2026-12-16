@@ -214,60 +214,29 @@ final readonly class SqliteLocalAdminActions
                     $actorId
                 );
 
+                $registeredModel = $catalog->findModel($registered->deviceModelId);
+
+                if (
+                    $registered->status === DeviceLifecycleStatus::Approved
+                    && $registered->identity->manufacturer === 'Yealink'
+                    && $registered->identity->model === 'SIP-T54W'
+                    && $registeredModel?->firmwareProfile === '96.87.0.20'
+                ) {
+                    return $this->issueT54wCredentials(
+                        $registered->identity->deviceId,
+                        $repositories
+                    );
+                }
+
                 return $registered->status === DeviceLifecycleStatus::Approved
                     ? 'Gerät erfasst und gemäß geprüfter WEG-Richtlinie freigegeben.'
                     : 'Gerät erfasst; automatische Freigabe und Provisionierung sind noch gesperrt.';
 
             case 'issue_device_credentials':
-                $deviceId = Request::postString('device_id');
-                $device = $catalog->findDevice($deviceId);
-                $provisioning = $repositories->provisioning();
-
-                if (
-                    $device === null
-                    || !$device->isActive
-                    || $device->status !== DeviceLifecycleStatus::Approved
-                    || !$policies->allowsAutoApproval($device->deviceModelId)
-                    || $provisioning->credentialHash($deviceId) !== null
-                ) {
-                    throw new InvalidArgumentException('Device is not eligible for new credentials.');
-                }
-
-                $model = $catalog->findModel($device->deviceModelId);
-                $filename = (new VendorProvisioningFilenameResolver())->forDevice($device->identity);
-
-                if (
-                    $model === null || $model->firmwareProfile !== '96.87.0.20'
-                    || $filename === null
-                    || $model->manufacturer !== 'Yealink'
-                    || $model->model !== 'SIP-T54W'
-                ) {
-                    throw new InvalidArgumentException('No supported device profile is available.');
-                }
-
-                // Initial lab profile is deliberately limited to a display label.
-                // No private SIP, Wi-Fi or door release configuration is copied.
-                if (preg_match('/^[a-zA-Z0-9 ._()-]{1,48}$/D', $device->displayName) !== 1) {
-                    throw new InvalidArgumentException('T54W display name is not CFG safe.');
-                }
-
-                if ($provisioning->currentProfile($deviceId) === null) {
-                    $provisioning->publishProfile(new ProvisioningProfile(
-                        $deviceId,
-                        'initial-' . substr(hash('sha256', $deviceId), 0, 12),
-                        ['display_name' => $device->displayName]
-                    ));
-                }
-
-                $issued = (new DeviceCredentialService($provisioning, $catalog))->issue($deviceId);
-
-                return 'Neuer Gerätezugang für ' . $device->displayName
-                    . ' (MAC ' . $device->identity->macAddress . '): '
-                    . 'Benutzerkennung ' . $issued->username
-                    . ', CFG ' . $filename->fileName
-                    . ', Einmalpasswort ' . $issued->password
-                    . '. Nur T54W-Laborprofil ohne SIP-Zugangsdaten; Zugangsdaten'
-                    . ' sicher speichern, nicht erneut abrufbar.';
+                return $this->issueT54wCredentials(
+                    Request::postString('device_id'),
+                    $repositories
+                );
 
             case 'call_targets':
                 $unitId = Request::postPositiveInt('unit_id');
@@ -293,4 +262,60 @@ final readonly class SqliteLocalAdminActions
 
         throw new InvalidArgumentException('Unknown admin action.');
     }
+    private function issueT54wCredentials(
+        string $deviceId,
+        LocalV2RepositoryFactory $repositories
+    ): string {
+        $catalog = $repositories->catalog();
+        $policies = $repositories->policies();
+        $device = $catalog->findDevice($deviceId);
+        $provisioning = $repositories->provisioning();
+
+        if (
+            $device === null
+            || !$device->isActive
+            || $device->status !== DeviceLifecycleStatus::Approved
+            || !$policies->allowsAutoApproval($device->deviceModelId)
+            || $provisioning->credentialHash($deviceId) !== null
+        ) {
+            throw new InvalidArgumentException('Device is not eligible for new credentials.');
+        }
+
+        $model = $catalog->findModel($device->deviceModelId);
+        $filename = (new VendorProvisioningFilenameResolver())->forDevice($device->identity);
+
+        if (
+            $model === null || $model->firmwareProfile !== '96.87.0.20'
+            || $filename === null
+            || $model->manufacturer !== 'Yealink'
+            || $model->model !== 'SIP-T54W'
+        ) {
+            throw new InvalidArgumentException('No supported device profile is available.');
+        }
+
+        // Initial lab profile is deliberately limited to a display label.
+        // No private SIP, Wi-Fi or door release configuration is copied.
+        if (preg_match('/^[a-zA-Z0-9 ._()-]{1,48}$/D', $device->displayName) !== 1) {
+            throw new InvalidArgumentException('T54W display name is not CFG safe.');
+        }
+
+        if ($provisioning->currentProfile($deviceId) === null) {
+            $provisioning->publishProfile(new ProvisioningProfile(
+                $deviceId,
+                'initial-' . substr(hash('sha256', $deviceId), 0, 12),
+                ['display_name' => $device->displayName]
+            ));
+        }
+
+        $issued = (new DeviceCredentialService($provisioning, $catalog))->issue($deviceId);
+
+        return 'Neuer Gerätezugang für ' . $device->displayName
+            . ' (MAC ' . $device->identity->macAddress . '): '
+            . 'Benutzerkennung ' . $issued->username
+            . ', CFG ' . $filename->fileName
+            . ', Einmalpasswort ' . $issued->password
+            . '. Nur T54W-Laborprofil ohne SIP-Zugangsdaten; Zugangsdaten'
+            . ' sicher speichern, nicht erneut abrufbar.';
+    }
+
 }
