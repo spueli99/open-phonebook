@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Added explicit building/unit assignment validation and managed-device status transitions (registered/approved/suspended/retired), optimistic concurrency, additive MariaDB migration, tests and bilingual docs.
+
 - Added extensible v0.2 manufacturer/model catalog, capability evidence, unit-scoped device inventory, MariaDB persistence, integration tests and bilingual package docs.
 
 - Added independently testable v0.2 device identity and provisioning/telephony contracts; not deployable.
