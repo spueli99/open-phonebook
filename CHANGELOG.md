@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Added documented 2N Verso 2.0, Fanvil and Yealink device-specific filename matching, Apache filename routing and an opt-in lab-only Yealink SIP-T42U non-secret CFG renderer with tests. 2N/Fanvil content generation is pending verified model/firmware fixtures; bilingual docs included.
+
 - Added root-only, appliance-specific local provisioning administration CLI for HTTP test phases before the HTTPS admin UI can be used, with EN/DE usage documentation.
 
 - Added opt-in appliance-only HTTP Basic provisioning pilot with per-IP throttling, HTTPS-only system-admin credential/profiles page, synthetic probe adapter, tests, and packaged bilingual documentation. No real 2N/Fanvil/Yealink renderer yet.

@@ -5,6 +5,7 @@
 - [v0.2 device lifecycle and building assignment](v2-device-lifecycle.md)
 - [v0.2 secure provisioning core](v2-provisioning-core.md)
 - [v0.2 HTTP provisioning pilot](v2-provisioning-http-pilot.md)
+- [v0.2 vendor file formats and Yealink CFG prototype](v2-vendor-file-formats.md)
 
 - [Architecture](architecture.md)
 - [Local appliance architecture](local-appliance.md)
