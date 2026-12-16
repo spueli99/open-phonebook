@@ -204,6 +204,7 @@ jobs:
           test ! -e "$parent/weg/public/v2"
           test -f "$parent/weg/public/assets/admin.css"
           test -f "$parent/weg/public/assets/weg-theme.js"
+          test -f "$parent/weg/src/V2/Admin/IntercomTopologyView.php"
           node --check "$parent/weg/public/assets/weg-theme.js"
           grep -q "weg-sidebar" "$parent/weg/public/assets/admin.css"
           grep -q "topology-buildings" "$parent/weg/public/assets/admin.css"
@@ -270,6 +271,7 @@ jobs:
             test -f public/admin/index.php
             test -f public/provision/index.php
             test -f public/assets/weg-theme.js
+            test -f src/V2/Admin/IntercomTopologyView.php
             node --check public/assets/weg-theme.js
             test -f config/.nonexistent || test -d config
             test -d storage
