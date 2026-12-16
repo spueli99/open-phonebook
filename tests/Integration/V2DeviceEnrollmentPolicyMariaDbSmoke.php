@@ -16,6 +16,7 @@ use OpenPhonebook\V2\Devices\ManagedDevice;
 use OpenPhonebook\V2\Devices\MariaDbDeviceCatalogRepository;
 use OpenPhonebook\V2\Devices\MariaDbDeviceEnrollmentPolicyRepository;
 use OpenPhonebook\V2\Devices\TrustedDeviceEnrollmentService;
+use OpenPhonebook\V2\Devices\TrustedDeviceBatchEnrollmentService;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
@@ -142,6 +143,69 @@ $disabledDevice = new ManagedDevice(
 
 if ($enrollment->register($disabledDevice)->status !== DeviceLifecycleStatus::Registered) {
     throw new RuntimeException('Disabled policy unexpectedly approved a new device.');
+}
+
+
+$policies->setAutoApproval($building->id, $model->id, true, $actorId);
+$batch = new TrustedDeviceBatchEnrollmentService(
+    $database,
+    $catalog,
+    $locationsRepo,
+    $enrollment
+);
+$batchMac1 = '02:' . implode(':', str_split(bin2hex(random_bytes(5)), 2));
+$batchMac2 = '02:' . implode(':', str_split(bin2hex(random_bytes(5)), 2));
+$batchResult = $batch->register(
+    $building->id,
+    $model->id,
+    $unit->code . ';' . $batchMac1 . ";Phone 1\n"
+        . $unit->code . ';' . $batchMac2 . ';Phone 2',
+    $actorId
+);
+
+if ($batchResult->registered !== 2 || $batchResult->approved !== 2) {
+    throw new RuntimeException('Trusted batch did not approve both tested devices.');
+}
+
+$batchAudit = $database->prepare(
+    'SELECT event_type, metadata_json FROM audit_events
+     WHERE target_type = :target_type AND target_id = :target_id
+       AND event_type = :event_type ORDER BY id DESC LIMIT 1'
+);
+$batchAudit->execute([
+    'target_type' => 'building',
+    'target_id' => $building->id,
+    'event_type' => 'device.batch_enrolled',
+]);
+$batchEvent = $batchAudit->fetch(PDO::FETCH_ASSOC);
+
+if (
+    $batchEvent === false
+    || $batchEvent['metadata_json'] !== '{"registered_count":2,"approved_count":2}'
+) {
+    throw new RuntimeException('Batch enrollment audit missing or incorrect.');
+}
+
+$before = (int) $database->query('SELECT COUNT(*) FROM v2_managed_devices')->fetchColumn();
+$rejected = false;
+
+try {
+    $batch->register(
+        $building->id,
+        $model->id,
+        $unit->code . ';02:' . implode(':', str_split(bin2hex(random_bytes(5)), 2))
+            . ";Temporary\n"
+            . $unit->code . ';' . $batchMac1 . ';Duplicate existing MAC',
+        $actorId
+    );
+} catch (PDOException $exception) {
+    $rejected = $exception->getCode() === '23000';
+}
+
+$after = (int) $database->query('SELECT COUNT(*) FROM v2_managed_devices')->fetchColumn();
+
+if (!$rejected || $after !== $before) {
+    throw new RuntimeException('Failed bulk import must roll back every record.');
 }
 
 echo "MariaDB v2 device enrollment policy smoke passed.\n";
