@@ -65,8 +65,8 @@ final readonly class DeviceManagementService
 
     private function validateLocation(ManagedDevice $device): void
     {
-        if ($device->buildingId === null && $device->unitId === null) {
-            throw new InvalidArgumentException('A device must belong to a building or unit.');
+        if ($device->buildingId === null) {
+            throw new InvalidArgumentException('Building assignment is required.');
         }
 
         $buildingId = $device->buildingId;
@@ -78,16 +78,12 @@ final readonly class DeviceManagementService
                 throw new InvalidArgumentException('Unit not found or inactive.');
             }
 
-            if ($buildingId !== null && $buildingId !== $unit->buildingId) {
+            if ($buildingId !== $unit->buildingId) {
                 throw new InvalidArgumentException('Unit belongs to a different building.');
             }
 
-            $buildingId = $unit->buildingId;
         }
 
-        if ($buildingId === null) {
-            throw new InvalidArgumentException('Device building cannot be resolved.');
-        }
 
         $building = $this->locations->findBuilding($buildingId);
 
