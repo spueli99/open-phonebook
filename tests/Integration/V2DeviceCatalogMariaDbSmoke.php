@@ -97,7 +97,8 @@ if ($catalog->changeDeviceStatus(
 $suspended = $manager->transition($deviceId, DeviceLifecycleStatus::Suspended);
 $retired = $manager->transition($deviceId, DeviceLifecycleStatus::Retired);
 
-if ($suspended->status !== DeviceLifecycleStatus::Suspended
+if (
+    $suspended->status !== DeviceLifecycleStatus::Suspended
     || $retired->status !== DeviceLifecycleStatus::Retired
 ) {
     throw new RuntimeException('Lifecycle transitions were not persisted.');
