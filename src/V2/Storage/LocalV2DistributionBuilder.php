@@ -28,6 +28,8 @@ final class LocalV2DistributionBuilder
         'src/V2/Admin/MariaDbAdminOverviewRepository.php',
         'src/V2/Admin/SqliteAdminOverviewRepository.php',
         'src/V2/Admin/SqliteLocalAdminActions.php',
+        'src/V2/Admin/TwoNBuildingPlanView.php',
+        'bin/weg-2n-export-diff.php',
         'src/Application/UuidV4.php',
         'src/Database/ConnectionFactory.php',
         'src/Setup/LocalConfigWriter.php',
@@ -44,6 +46,8 @@ final class LocalV2DistributionBuilder
         'public/v2/assets/.htaccess',
         'docs/v2-standalone-installation.md',
         'docs/de/v2-standalone-installation.md',
+        'docs/weg-2n-export-preparation.md',
+        'docs/de/weg-2n-exportvorbereitung.md',
     ];
 
     public static function build(string $sourceRoot, string $outputRoot): void

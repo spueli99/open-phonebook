@@ -6,6 +6,8 @@ use OpenPhonebook\Security\CsrfToken;
 use OpenPhonebook\V2\Devices\CapabilityVerification;
 use OpenPhonebook\Security\Session;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
+use OpenPhonebook\Locations\LocationRepository;
+use OpenPhonebook\V2\Provisioning\TwoNBuildingCallPlanService;
 use OpenPhonebook\V2\Admin\SqliteLocalAdminActions;
 use OpenPhonebook\V2\Admin\SqliteLocalAdminView;
 use OpenPhonebook\V2\Storage\LocalV2Appliance;
@@ -138,11 +140,22 @@ try {
         ];
     }
 
+    $twoN = new TwoNBuildingCallPlanService(
+        new LocationRepository($app->database),
+        $repositories->callTargets()
+    );
+    $twoNPlans = [];
+
+    foreach ($overview->buildings as $building) {
+        $twoNPlans[] = $twoN->forBuilding($building->id);
+    }
+
     echo SqliteLocalAdminView::render(
         $overview,
         $token,
         is_string($flash) ? $flash : '',
-        $states
+        $states,
+        $twoNPlans
     );
 } catch (Throwable) {
     http_response_code(503);
