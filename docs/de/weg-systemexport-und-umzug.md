@@ -6,7 +6,7 @@
 
 Für den geplanten Umzug **Raspberry Pi 3 → Raspberry Pi 4** kann die vollständige eigenständige **SQLite-Installation** in ein verschlüsseltes Archiv exportiert und auf einem **noch nicht eingerichteten** Zielsystem wiederhergestellt werden.
 
-Das Archiv enthält einen transaktionskonsistenten SQLite-Snapshot einschließlich Standorten, Häusern, Wohnungen, Gerätemodellen, Firmwaretests, globalen Freigaben, Geräteinventar, SIP-Zielen, Provisionierungsprofilen, Passwort-Hashes, Auditprotokoll und Administratorkonten. Zusätzlich wird der **ursprüngliche Anwendungsschlüssel** gesichert, damit Anmeldungen und gespeicherte Zuordnungen erhalten bleiben. Das Archiv enthält **keinen Anwendungscode**, keine PHP-Dateien und keine alten Open-Phonebook-Daten.
+Das Archiv enthält einen transaktionskonsistenten SQLite-Snapshot einschließlich Standorten, Häusern, Wohnungen, Gerätemodellen, Firmwaretests, globalen Freigaben, Geräteinventar, SIP-Zielen, Provisionierungsprofilen, Passwort-Hashes, Auditprotokoll und Administratorkonten. Zusätzlich wird der **ursprüngliche Anwendungsschlüssel** gesichert, damit Anmeldungen und gespeicherte Zuordnungen erhalten bleiben. **Hausbezogene Türprofile einschließlich AES-256-GCM-verschlüsselter DTMF-Codes** werden vollständig in der SQLite-Datenbank übernommen und bleiben mit diesem Schlüssel entschlüsselbar. Das Archiv enthält **keinen Anwendungscode**, keine PHP-Dateien und keine alten Open-Phonebook-Daten.
 
 Die Verschlüsselung erfolgt lokal mit **AES-256-GCM**, zufälligem Salz/Nonce und **PBKDF2-HMAC-SHA256 (310.000 Iterationen)**. Datenbankinhalt und Format werden nach dem Entschlüsseln anhand von Checksummen und SQLite-Integritäts-/Fremdschlüsselprüfungen kontrolliert.
 
