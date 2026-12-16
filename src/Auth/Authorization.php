@@ -12,6 +12,7 @@ final class Authorization
 
         return match ($permission) {
             Permission::ManageUsers,
+            Permission::ManageProvisioning,
             Permission::InviteUsers,
             Permission::ViewOperations,
             Permission::ViewAudit => $role === Role::SystemAdmin,
