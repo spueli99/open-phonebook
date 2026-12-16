@@ -24,6 +24,13 @@ final class DeviceBatchInputTest extends TestCase
         self::assertSame('-', $entries[1]['unit_code']);
     }
 
+    public function testAcceptsTabSeparatedSpreadsheetPaste(): void
+    {
+        $entries = DeviceBatchInput::parse("WE08\tAA:BB:CC:DD:EE:01\tPhone 08");
+        self::assertSame('WE08', $entries[0]['unit_code']);
+        self::assertSame('aabbccddee01', $entries[0]['mac_address']);
+    }
+
     public function testRejectsDuplicateMacEvenWithDifferentNotation(): void
     {
         $this->expectException(InvalidArgumentException::class);
