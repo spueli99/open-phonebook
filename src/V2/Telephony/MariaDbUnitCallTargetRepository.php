@@ -16,7 +16,7 @@ use Throwable;
  *
  * No SIP traffic, password material, or device configuration is produced here.
  */
-final class MariaDbUnitCallTargetRepository
+final class MariaDbUnitCallTargetRepository implements UnitCallTargetRepositoryInterface
 {
     public function __construct(private readonly PDO $database)
     {
