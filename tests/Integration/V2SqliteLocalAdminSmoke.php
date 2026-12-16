@@ -114,10 +114,9 @@ $_POST = [
 ];
 $actions->execute('call_targets', $account['id']);
 
-if (
-    count((new SqliteUnitCallTargetRepository($database))->findForUnit($unitId)?->destinations ?? [])
-    !== 2
-) {
+$savedTargets = (new SqliteUnitCallTargetRepository($database))->findForUnit($unitId);
+
+if ($savedTargets === null || count($savedTargets->destinations) !== 2) {
     throw new RuntimeException('Local admin SIP target changes not saved.');
 }
 
