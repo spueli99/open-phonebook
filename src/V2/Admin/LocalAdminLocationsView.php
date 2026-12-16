@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OpenPhonebook\V2\Admin;
+
+/**
+ * Site, building and apartment inventory management; no device configuration.
+ */
+final class LocalAdminLocationsView
+{
+    public static function render(AdminOverview $overview, string $csrf): string
+    {
+        $esc = static fn (string $value): string => htmlspecialchars(
+            $value,
+            ENT_QUOTES | ENT_SUBSTITUTE,
+            'UTF-8'
+        );
+
+        $html = '<section id="buildings" class="panel"><h2>Gebäude &amp; Wohnungen</h2>';
+
+        if ($overview->sites === []) {
+            $html .= '<p class="muted">Noch keine Standorte erfasst.</p>';
+        }
+
+        foreach ($overview->sites as $site) {
+            $html .= '<h3>' . $esc($site->name) . '</h3>';
+
+            foreach ($overview->buildings as $building) {
+                if ($building->siteId !== $site->id) {
+                    continue;
+                }
+
+                $html .= '<p><strong>' . $esc($building->name) . '</strong>: ';
+
+                $foundUnit = false;
+
+                foreach ($overview->units as $unit) {
+                    if ($unit->buildingId === $building->id) {
+                        $foundUnit = true;
+                        $html .= '<span class="unit-label">'
+                            . $esc($unit->code ?? $unit->name) . '</span> ';
+                    }
+                }
+
+                if (!$foundUnit) {
+                    $html .= '<span class="muted">Keine Wohnungen erfasst</span>';
+                }
+
+                $html .= '</p>';
+            }
+        }
+
+        $html .= '</section><section id="locations" class="panel">'
+            . '<h2>Standort, Haus oder Wohnung ergänzen</h2>'
+            . LocalAdminFormView::start($csrf, 'create_site')
+            . '<label>Neuer Standort <input name="name" maxlength="160" required></label>'
+            . '<button>Standort anlegen</button></form>'
+            . LocalAdminFormView::start($csrf, 'create_building')
+            . '<label>Standort <select name="site_id" required>';
+
+        foreach ($overview->sites as $site) {
+            $html .= '<option value="' . $site->id . '">'
+                . $esc($site->name) . '</option>';
+        }
+
+        $html .= '</select></label>'
+            . '<label>Hausname <input name="name" maxlength="160" required></label>'
+            . '<label>Hauscode <input name="code" maxlength="64"></label>'
+            . '<button>Haus anlegen</button></form>'
+            . LocalAdminFormView::start($csrf, 'create_unit')
+            . '<label>Haus <select name="building_id" required>';
+
+        foreach ($overview->buildings as $building) {
+            $html .= '<option value="' . $building->id . '">'
+                . $esc($building->name) . '</option>';
+        }
+
+        return $html . '</select></label>'
+            . '<label>Wohnungsname <input name="name" maxlength="160" required></label>'
+            . '<label>Wohnungscode <input name="code" maxlength="64"></label>'
+            . '<button>Wohnung anlegen</button></form></section>';
+    }
+
+    private function __construct()
+    {
+    }
+}
