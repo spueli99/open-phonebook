@@ -71,6 +71,7 @@ final class TwoNXmlExportDiff
                 !$document->loadXML($xml, LIBXML_NONET | LIBXML_NOBLANKS)
                 || $document->doctype !== null
                 || $document->documentElement === null
+                || $document->documentElement->tagName !== 'DeviceDatabase'
             ) {
                 throw new InvalidArgumentException('Malformed or forbidden XML export.');
             }
