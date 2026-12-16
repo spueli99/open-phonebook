@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Added HTTPS-only, admin-authorized v0.2 unit direct-SIP target editor, CSRF protected changes and transactional sanitized audit events; new view security tests and EN/DE operational documentation. No live SIP or provisioning changes.
+
 - Added FK-validated, ordered MariaDB persistence for unit direct SIP destinations, atomic plan replacement and clearing, integration smoke and EN/DE docs. No new UI, SIP calls or device configuration.
 
 - Added bounded, validated direct-SIP destination and unit call-target contracts with adapter and tests; no active calling, PBX, or database changes. Bilingual docs shipped.

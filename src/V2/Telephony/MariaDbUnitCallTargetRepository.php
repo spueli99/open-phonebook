@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace OpenPhonebook\V2\Telephony;
 
+use OpenPhonebook\Audit\AuditEventRepository;
+use OpenPhonebook\Audit\AuditEventType;
+use OpenPhonebook\Audit\AuditTargetType;
 use PDO;
 use RuntimeException;
 use Throwable;
@@ -46,7 +49,7 @@ final class MariaDbUnitCallTargetRepository
      * Atomically replaces a unit's entire ordered call plan.
      * Foreign keys reject units that do not exist; callers must enforce authorization.
      */
-    public function save(UnitCallTargets $targets): void
+    public function save(UnitCallTargets $targets, ?int $actorUserId = null): void
     {
         $this->database->beginTransaction();
 
@@ -78,6 +81,16 @@ final class MariaDbUnitCallTargetRepository
                 ]);
             }
 
+            if ($actorUserId !== null) {
+                (new AuditEventRepository($this->database))->record(
+                    AuditEventType::UnitCallPlanSaved,
+                    $actorUserId,
+                    AuditTargetType::Unit,
+                    $targets->unitId,
+                    ['destination_count' => count($targets->destinations)]
+                );
+            }
+
             $this->database->commit();
         } catch (Throwable $exception) {
             if ($this->database->inTransaction()) {
@@ -88,15 +101,43 @@ final class MariaDbUnitCallTargetRepository
         }
     }
 
-    public function clearForUnit(int $unitId): void
+    public function clearForUnit(int $unitId, ?int $actorUserId = null): void
     {
         if ($unitId < 1) {
             throw new \InvalidArgumentException('Invalid unit ID.');
         }
 
-        $statement = $this->database->prepare(
-            'DELETE FROM v2_unit_direct_sip_targets WHERE unit_id = :unit_id'
-        );
-        $statement->execute(['unit_id' => $unitId]);
+        $this->database->beginTransaction();
+
+        try {
+            $unit = $this->database->prepare('SELECT id FROM units WHERE id = :id FOR UPDATE');
+            $unit->execute(['id' => $unitId]);
+
+            if ($unit->fetchColumn() === false) {
+                throw new \InvalidArgumentException('Unknown unit ID.');
+            }
+
+            $statement = $this->database->prepare(
+                'DELETE FROM v2_unit_direct_sip_targets WHERE unit_id = :unit_id'
+            );
+            $statement->execute(['unit_id' => $unitId]);
+
+            if ($actorUserId !== null) {
+                (new AuditEventRepository($this->database))->record(
+                    AuditEventType::UnitCallPlanCleared,
+                    $actorUserId,
+                    AuditTargetType::Unit,
+                    $unitId
+                );
+            }
+
+            $this->database->commit();
+        } catch (Throwable $exception) {
+            if ($this->database->inTransaction()) {
+                $this->database->rollBack();
+            }
+
+            throw $exception;
+        }
     }
 }

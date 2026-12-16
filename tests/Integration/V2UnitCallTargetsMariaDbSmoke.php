@@ -72,4 +72,61 @@ if ($repository->findForUnit($unit->id) !== null) {
     throw new RuntimeException('Call plan clearing failed.');
 }
 
+
+$createUser = $database->prepare(
+    'INSERT INTO users (email, display_name, password_hash, role, created_at, updated_at)
+     VALUES (:email, :display_name, :password_hash, :role, UTC_TIMESTAMP(), UTC_TIMESTAMP())'
+);
+$createUser->execute([
+    'email' => 'sip-smoke-' . bin2hex(random_bytes(8)) . '@example.invalid',
+    'display_name' => 'SIP smoke administrator',
+    'password_hash' => password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT),
+    'role' => 'system_admin',
+]);
+$actorId = (int) $database->lastInsertId();
+$repository->save(new UnitCallTargets($unit->id, [
+    new DirectSipDestination('sip:audited@10.30.8.23'),
+]), $actorId);
+
+$events = $database->prepare(
+    'SELECT event_type, actor_user_id, metadata_json FROM audit_events
+     WHERE target_type = :target_type AND target_id = :target_id ORDER BY id DESC'
+);
+$events->execute(['target_type' => 'unit', 'target_id' => $unit->id]);
+$event = $events->fetch(PDO::FETCH_ASSOC);
+if (
+    $event === false
+    || $event['event_type'] !== 'unit.call_plan_saved'
+    || (int) $event['actor_user_id'] !== $actorId
+    || $event['metadata_json'] !== '{"destination_count":1}'
+) {
+    throw new RuntimeException('Audited SIP update was not recorded correctly.');
+}
+
+$auditFailureRejected = false;
+try {
+    $repository->save(new UnitCallTargets($unit->id, [
+        new DirectSipDestination('sip:shouldrollback@10.30.8.24'),
+    ]), 999999999);
+} catch (PDOException $exception) {
+    $auditFailureRejected = $exception->getCode() === '23000';
+}
+$stillStored = $repository->findForUnit($unit->id);
+if (
+    !$auditFailureRejected || $stillStored === null
+    || $stillStored->destinations[0]->uri !== 'sip:audited@10.30.8.23'
+) {
+    throw new RuntimeException('Failed audit did not roll back SIP change.');
+}
+
+$repository->clearForUnit($unit->id, $actorId);
+$events->execute(['target_type' => 'unit', 'target_id' => $unit->id]);
+$event = $events->fetch(PDO::FETCH_ASSOC);
+if (
+    $event === false || $event['event_type'] !== 'unit.call_plan_cleared'
+    || $repository->findForUnit($unit->id) !== null
+) {
+    throw new RuntimeException('Audited SIP clear failed.');
+}
+
 echo "MariaDB v2 unit direct SIP call targets smoke passed.\n";
