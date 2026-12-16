@@ -215,3 +215,64 @@ jobs:
           php tests/Integration/V2SqliteLocalAdminSmoke.php
           php tests/Integration/V2StandaloneInstallSqliteSmoke.php
           php tests/Integration/V2PolicyGatedProvisioningSmoke.php
+
+  weg-standalone-package:
+    needs:
+      - quality
+      - database-smoke
+      - sqlite-v2-smoke
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out verified source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo, pdo_sqlite, mbstring, openssl
+          coverage: none
+          tools: composer:v2
+
+      - name: Install build dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Create clean WEG-only installation archive
+        run: |
+          build="$(mktemp -d)"
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          php bin/build-weg-v2.php "$build/open-phonebook-weg"
+          (
+            cd "$build/open-phonebook-weg"
+            composer validate --strict
+            composer dump-autoload --no-interaction
+            test ! -e public/v2
+            test ! -e public/setup
+            test ! -e src/Contacts
+            test ! -e src/Auth
+            test -f public/install/index.php
+            test -f public/admin/index.php
+            test -f public/provision/index.php
+            test -f config/.nonexistent || test -d config
+            test -d storage
+            find public -type f -name '*.php' -exec php -l {} \;
+          )
+          (
+            cd "$build"
+            zip -q -r "$GITHUB_WORKSPACE/dist/open-phonebook-weg-lab.zip" open-phonebook-weg
+          )
+          cd "$GITHUB_WORKSPACE/dist"
+          sha256sum open-phonebook-weg-lab.zip > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          rm -rf "$build"
+
+      - name: Attach checksum-verified lab installation package
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-phonebook-weg-standalone-lab
+          path: |
+            dist/open-phonebook-weg-lab.zip
+            dist/SHA256SUMS
+          retention-days: 30
+          if-no-files-found: error
