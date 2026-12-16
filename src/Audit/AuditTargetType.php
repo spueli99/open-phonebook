@@ -8,4 +8,5 @@ enum AuditTargetType: string
 {
     case User = 'user';
     case Invitation = 'invitation';
+    case Unit = 'unit';
 }
