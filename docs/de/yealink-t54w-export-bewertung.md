@@ -58,9 +58,9 @@ Die Provisionierung soll in dieser Firmware mit einem Boot-Datei-Abruf und ansch
 
 Die Geräteverwaltung erzeugt einen **Testzugang für genau ein ausgewähltes, bereits genehmigtes T54W** mit dem im Webinterface bestätigten Firmwareprofil `96.87.0.20`. Ein vorhandenes Gerätepasswort wird nicht überschrieben; ein zweiter Versuch wird abgewiesen. Mit dem Zugang wird bei Bedarf ein minimales Konfigurationsprofil veröffentlicht, das ausschließlich den geprüften Anzeigenamen (`account.1.label` und `account.1.display_name`) enthält. Ein Name mit ungeeigneten Zeichen wird abgewiesen, nicht stillschweigend geändert.
 
-Der Server stellt eine gerätebezogene `<mac>.cfg` erst bereit, wenn **alle** Bedingungen erfüllt sind: vorab angelegtes Gerät, korrekte Gerätekennung samt Passwort, aktiver genehmigter Gerätestatus, global freigegebenes Modell und für den Transport tatsächlich bestätigte Provisionierungsfunktion, vorhandenes Profil und passender Renderer. Die eingeschränkte Yealink-Auslieferung erfordert zusätzlich die ausdrückliche **Yealink-Laboradapter-Freigabe** in der privaten Konfiguration. Unbekannte MAC-Adressen dürfen sich nie selbst registrieren.
+Der Server stellt eine gerätebezogene `<mac>.cfg` erst bereit, wenn **alle** Bedingungen erfüllt sind: vorab angelegtes Gerät, korrekte Gerätekennung samt Passwort, aktiver genehmigter Gerätestatus, global freigegebenes Modell und für den Transport tatsächlich bestätigte Provisionierungsfunktion, vorhandenes Profil und passender Renderer. Es gibt **keinen zusätzlichen globalen Yealink-Laborschalter**; die Freigabe und Hardwaretests erfolgen am bekannten Modell und Gerät. Unbekannte MAC-Adressen dürfen sich nie selbst registrieren.
 
-**Keine vollständige SIP-Konfiguration:** Der initiale T54W-Testzugang übernimmt weder alte SIP-Konten, WLAN-Einstellungen, private Zugangsdaten noch eine Türöffnerfunktion. Der bestehende Offline-Speed-Dial-Renderer ist nicht mit der produktiven Auslieferung verbunden. Eine direkte Tür-SIP-Adresse ist getrennt von den SIP-Rufzielen **zur Wohnung** festzulegen, damit kein falsch gerichteter Direktwahl-Eintrag entsteht. Erst ein echter Test am T54W kann weitere Parameter rechtfertigen.
+**Keine vollständige SIP-Konfiguration:** Der initiale T54W-Testzugang übernimmt weder alte SIP-Konten, WLAN-Einstellungen, private Zugangsdaten noch eine Türöffnerfunktion. Die neue hausgebundene Yealink-Konfiguration erzeugt bei bekanntem und freigegebenem T54W zwei dokumentierte DSS-Tasten aus dem verschlüsselten Haus-Türprofil, jedoch **nur nach bestätigten Hardwaretests für Direct SIP und Türöffnung**. Der alte Offline-Speed-Dial-Renderer bleibt ein separat gekennzeichnetes Laborwerkzeug. Eine direkte Tür-SIP-Adresse ist getrennt von den SIP-Rufzielen **zur Wohnung** festzulegen, damit kein falsch gerichteter Direktwahl-Eintrag entsteht. Erst ein echter Test am T54W kann weitere Parameter rechtfertigen.
 
 ## Türöffnung zur 2N IP Verso 2.0 – offizielle Herstellerdokumentation
 
@@ -110,6 +110,23 @@ php bin/weg-yealink-t54w-door-lab.php \
 Die MAC und der SIP-Host im Beispiel sind Platzhalter. Das Ausgabefile wird nur neu erstellt (`0600`) und muss zusammen mit der Code-Datei **außerhalb des Webroots** liegen. Ein kurzer DTMF-Code darf nicht über einen einfachen SHA-256-Digest für Dritte erratbar werden; der Revisionsbezeichner ist deshalb zufällig.
 
 **Abnahmeschritte:** Erst das Labor-CFG mit der tatsächlichen Geräte-Firmware auf Funktionsfähigkeit prüfen, dann Direkt-IP-Anruf, RFC2833-Signalisierung, Tastenzuordnung und tatsächlichen Relaisimpuls kontrollieren. Danach erst über ein eigenes, zugriffsgeschütztes Haus-Geheimnis- und Geräteprofilmodell in die automatische Auslieferung integrieren. Ein funktionierendes Beispiel für T58W ist kein Hardwaretest für T54W.
+
+## Hausgebundene CFG-Erzeugung (WE20 / Haus 13)
+
+Ist die **2N IP Verso 2.0** als Hausgerät registriert, kann der Administrator bei Haus 13 einmalig dessen SIP-Adresse sowie den DTMF-Türcode hinterlegen. Der DTMF-Code wird **AES-256-GCM-verschlüsselt** in der SQLite-/MariaDB-Datenbank gespeichert und nicht auf der Admin-Seite zurück angezeigt. Der Schlüssel gehört zum lokalen Systemexport.
+
+Nach Freigabe des T54W-Modells für den zutreffenden Firmwarestand `96.87.0.20` wird beim Anlegen von WE20-T54W das individuelle Minimalprofil samt Geräte-Basic-Zugang automatisch erzeugt. Beim authentifizierten Konfigurationsabruf liest der `YealinkT54wBuildingAdapter` die tatsächliche Gebäudezuordnung. Erst wenn die **Direct-SIP- und Door-Unlock-Hardwaretests** dokumentiert sind, ergänzt er die Tasten:
+
+```ini
+linekey.1.type = 13
+linekey.1.value = sip:door@10.30.30.13
+linekey.1.label = Haustür
+linekey.2.type = 11
+linekey.2.value = <geheimer Haus-13-DTMF-Code>
+linekey.2.label = Tür öffnen
+```
+
+Der SIP-Wert ist ein **Beispiel**, keine bereits vergebene produktive Geräteadresse. Ein anderes Gebäude hat eigene Türdaten. Die vollständige SIP-Konto-/Klingelkonfiguration und das tatsächlich funktionierende Bootstrap-Verhalten sind weiterhin geräteseitig zu prüfen. Die erstmalige Übergabe der Provisionierungsserver-Adresse und der eindeutigen Zugangsdaten benötigt einen sicheren Bootstrap am Telefon beziehungsweise eine bewusst eingerichtete DHCP-Lösung; allein aus einer im Server gespeicherten MAC-Adresse kann ein Telefon diese nicht erfahren.
 
 ## Noch zur technischen Abnahme erforderlich
 
