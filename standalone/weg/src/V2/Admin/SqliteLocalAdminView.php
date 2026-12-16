@@ -8,7 +8,15 @@ use OpenPhonebook\V2\Devices\DeviceLifecycleStatus;
 
 final class SqliteLocalAdminView
 {
-    public static function render(AdminOverview $overview, string $csrf, string $notice): string
+    /**
+     * @param array<string, array{approved: bool, tested: list<string>}> $releaseStates
+     */
+    public static function render(
+        AdminOverview $overview,
+        string $csrf,
+        string $notice,
+        array $releaseStates = []
+    ): string
     {
         $esc = static fn (string $value): string => htmlspecialchars(
             $value,
@@ -85,12 +93,71 @@ final class SqliteLocalAdminView
             . '<label>Modell <input name="model" maxlength="100" required></label>'
             . '<label>Firmwareprofil <input name="firmware" maxlength="80" required></label>'
             . '<button>Modell erfassen</button></form>'
-            . self::formStart($csrf, 'set_policy')
-            . '<label>Geräteprofil <select name="model_id" required>';
+            . '<h3>Modellprofile</h3>';
+
+        $body .= '</select></label>'
+            . '<h3>Alle Gerätetypen – Freigabestatus</h3>'
+            . '<p>Eine Freigabe gilt für alle Häuser. Geräte sind erst nach tatsächlichem '
+            . 'Firmware-/Hardwaretest für automatische Erfassung freigabefähig. '
+            . 'Konfigurationsauslieferung bleibt bis zur Herstellerprüfung gesperrt.</p>'
+            . '<table><thead><tr><th>Hersteller</th><th>Modell</th>'
+            . '<th>Firmware</th><th>Prüfung</th><th>WEG-Freigabe</th>'
+            . '</tr></thead><tbody>';
 
         foreach ($overview->models as $model) {
-            $label = $model->manufacturer . ' / ' . $model->model . ' / ' . $model->firmwareProfile;
-            $body .= '<option value="' . $esc($model->id) . '">' . $esc($label) . '</option>';
+            $state = $releaseStates[$model->id] ?? ['approved' => false, 'tested' => []];
+            $tested = $state['tested'];
+            $body .= '<tr><td>' . $esc($model->manufacturer) . '</td><td>'
+                . $esc($model->model) . '</td><td>'
+                . $esc($model->firmwareProfile === '' ? 'Noch ohne Firmware' : $model->firmwareProfile)
+                . '</td><td>' . $esc($tested === []
+                    ? 'Nicht getestet'
+                    : implode(', ', $tested)) . '</td><td>'
+                . ($state['approved'] ? 'Freigegeben' : 'Gesperrt') . '</td></tr>';
+        }
+
+        $body .= '</tbody></table><h3>Hardwareprüfung dokumentieren</h3>'
+            . self::formStart($csrf, 'verify_capability')
+            . '<label>Firmwareprofil <select name="model_id" required>';
+
+        foreach ($overview->models as $model) {
+            if ($model->firmwareProfile === '') {
+                continue;
+            }
+
+            $body .= '<option value="' . $esc($model->id) . '">'
+                . $esc($model->manufacturer . ' / ' . $model->model
+                    . ' / ' . $model->firmwareProfile) . '</option>';
+        }
+
+        $body .= '</select></label><label>Geprüfte Funktion'
+            . '<select name="capability" required>'
+            . '<option value="http_provisioning">HTTP-Provisionierung</option>'
+            . '<option value="https_provisioning">HTTPS-Provisionierung</option>'
+            . '<option value="direct_sip">SIP-Direktruf</option>'
+            . '<option value="audio">Audio</option>'
+            . '<option value="video">Video</option>'
+            . '<option value="video_preview">Video vor Annahme</option>'
+            . '<option value="door_unlock">Türöffnung</option>'
+            . '<option value="multiple_call_targets">Mehrere SIP-Ziele</option>'
+            . '</select></label>'
+            . '<label>Hardware-/Firmware-Testnachweis '
+            . '<input name="evidence" minlength="12" maxlength="240" required '
+            . 'placeholder="Firmware, Gerät, Datum und Testfall dokumentieren"></label>'
+            . '<label><input type="checkbox" name="confirmed" value="yes" required>'
+            . ' Ich bestätige den tatsächlich durchgeführten Hardwaretest.</label>'
+            . '<button>Hardwaretest vermerken</button></form>'
+            . self::formStart($csrf, 'set_policy')
+            . '<label>Firmwareprofil für WEG-weite Freigabe <select name="model_id" required>';
+
+        foreach ($overview->models as $model) {
+            if ($model->firmwareProfile === '') {
+                continue;
+            }
+
+            $body .= '<option value="' . $esc($model->id) . '">'
+                . $esc($model->manufacturer . ' / ' . $model->model
+                    . ' / ' . $model->firmwareProfile) . '</option>';
         }
 
         $body .= '</select></label><label>Richtlinie <select name="mode">'
