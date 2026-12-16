@@ -45,8 +45,12 @@ final class LocalAdminDeviceRegistrationView
             . ' maxlength="17" placeholder="aa:bb:cc:dd:ee:ff"'
             . ' autocomplete="off"></label>'
             . '<button type="submit">Gerät erfassen</button></form>'
-            . '<p class="muted">Die Konfiguration wird erst nach geprüfter'
-            . ' Modellfreigabe und eingerichteter Provisionierung ausgeliefert.</p></details>';
+            . '<p class="muted">Nur vorab durch die Administration angelegte Geräte'
+            . ' können Konfigurationsdateien abrufen. Ist das Modell einmal'
+            . ' geprüft und WEG-weit freigegeben, gilt die Freigabe automatisch'
+            . ' für weitere Geräte desselben Modells und Firmwareprofils.'
+            . ' Unbekannte MAC-Adressen werden nicht automatisch angemeldet.'
+            . '</p></details>';
     }
 
     private function __construct()
