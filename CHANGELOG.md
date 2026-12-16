@@ -14,6 +14,8 @@ The project is currently in the pre-release architecture and foundation phase.
 
 ### Added
 
+- Added the generic v0.2 `Site → Building → Unit` location foundation with immutable UUID v4 public identifiers, repository/application boundaries, validation, versioned MariaDB schema, and dedicated MariaDB smoke coverage
+
 - Added typed `shared_hosting` and `appliance` deployment profiles plus an immutable profile-based module capability catalog; existing installations remain on the backward-compatible shared-hosting default
 
 - Documented the v0.2 local-appliance architecture with explicit module boundaries, direct-SIP/PBX evolution, DietPi/nginx/PHP-FPM/MariaDB deployment direction, reusable UI design-system rules, and a versioned Network Monitor integration boundary
