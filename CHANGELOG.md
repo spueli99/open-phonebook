@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Added Yealink SIP-T54W offline review CFG serializer from the approved device/unit direct SIP plan (1–4 DSS speed dial keys), firmware/capability-gated local CLI for MariaDB or isolated SQLite, exact-output PHPUnit tests and EN/DE manufacturer references; no live device download.
+
 - Implemented isolated SQLite v0.2 domain engine (not yet a complete SQLite web-app deployment): locations, catalog, global approval, audited batch enrollment, SIP targets and resolver, credentials, revisioned provisioning and read-only admin overview, with FK-checked schema, WAL and dedicated integration CI. MariaDB v0.1 runtime unaffected; EN/DE docs clarify limits.
 
 - Replaced per-building device auto-approval with one default-off, firmware-specific global model policy across all buildings; removed the redundant building selection from the approval UI, retained individual device/location assignment and independent firewall rules. Additive migration intentionally discards old building grants rather than widening them. Updated tests, audit and EN/DE docs.
