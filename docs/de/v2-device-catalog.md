@@ -6,7 +6,7 @@
 
 Die bestehenden zusätzlichen Tabellen `sites`, `buildings` und `units` speichern Standorte, Gebäude und Wohnungen mit stabilen öffentlichen UUIDs. Der neue Gerätekatalog verknüpft Innenstationen über einen Fremdschlüssel mit Wohnungen. Diese Anbindung an die bestehenden Standorttabellen ist ein erster Integrationsschritt; die eigenständige v0.2-Standortschicht und eine saubere Migrationsstrategie folgen noch.
 
-Beispiel WEG 13180: vier Häuser und 24 Wohnungen. Hausnummern und Wohnungsnetze werden nicht im Programmcode fest vorgegeben. Türstationen ohne Wohnungszuordnung können bereits inventarisiert werden; eine explizite Gebäudezuordnung wird in einem weiteren Entwicklungsschritt ergänzt.
+Beispiel WEG 13180: vier Häuser und 24 Wohnungen. Hausnummern und Wohnungsnetze werden nicht im Programmcode fest vorgegeben. Türstationen können jetzt ausdrücklich einem Gebäude ohne Wohnung zugeordnet werden; Innenstationen optional zusätzlich der richtigen Wohnung. Siehe [Gebäudezuordnung und Lebenszyklus](v2-device-lifecycle.md).
 
 ## Neue MariaDB-Tabellen
 
@@ -28,6 +28,6 @@ Die neuen Tabellen enthalten keine kontinuierlichen Messwerte. Für Link, PoE, P
 
 Unit-Tests prüfen die Modelle. Ein eigener MariaDB-Integrationstest prüft Speichern/Laden, Wohnungszuordnung, Fähigkeitsstatus und doppelte MAC-Adressen. Die CI prüft weiterhin beide PHP-Versionen und Datenbankmigrationen.
 
-Noch offen: eigene v0.2-Standortschicht, Gebäudezuordnung, vollständiger Gerätelebenszyklus, Benutzerrechte im Admin-UI, konkrete 2N-/Fanvil-/Yealink-Provisionierung, Geräteauthentifizierung, SQLite, Direkt-SIP-Praxistests sowie PBX.
+Noch offen: eigene v0.2-Standortschicht, Bearbeitung und Gerätewechsel, vollständige Verwaltungs-API, Benutzerrechte im Admin-UI, konkrete 2N-/Fanvil-/Yealink-Provisionierung, Geräteauthentifizierung, SQLite, Direkt-SIP-Praxistests sowie PBX.
 
 Siehe [v0.2-Architektur](v2-foundation.md) und die [ausführliche englische Spezifikation](../v2-device-catalog.md).
