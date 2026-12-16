@@ -37,7 +37,15 @@ final class LocalAdminLocationsView
                         $csrf,
                         $building->id,
                         null
-                    ) . '<div class="location-apartments">';
+                    );
+
+                foreach ($overview->devices as $device) {
+                    if ($device->buildingId === $building->id && $device->unitId === null) {
+                        $html .= self::device($device->displayName, $device->status->value, $esc);
+                    }
+                }
+
+                $html .= '<div class="location-apartments">';
 
                 $foundUnit = false;
 
@@ -51,7 +59,19 @@ final class LocalAdminLocationsView
                                 $csrf,
                                 $building->id,
                                 $unit->id
-                            ) . '</div>';
+                            );
+
+                        foreach ($overview->devices as $device) {
+                            if ($device->buildingId === $building->id && $device->unitId === $unit->id) {
+                                $html .= self::device(
+                                    $device->displayName,
+                                    $device->status->value,
+                                    $esc
+                                );
+                            }
+                        }
+
+                        $html .= '</div>';
                     }
                 }
 
@@ -92,6 +112,13 @@ final class LocalAdminLocationsView
             . '<label>Wohnungsname <input name="name" maxlength="160" required></label>'
             . '<label>Wohnungscode <input name="code" maxlength="64"></label>'
             . '<button>Wohnung anlegen</button></form></section>';
+    }
+
+    /** @param callable(string): string $escape */
+    private static function device(string $name, string $status, callable $escape): string
+    {
+        return '<div class="location-device"><strong>' . $escape($name)
+            . '</strong><span>' . $escape($status) . '</span></div>';
     }
 
     private function __construct()
