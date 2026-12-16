@@ -45,6 +45,26 @@ final class YealinkT54wProvisioningAdapterTest extends TestCase
         );
     }
 
+    public function testRejectsCrossDeviceRequest(): void
+    {
+        $device = new DeviceIdentity('device-01', 'Yealink', 'SIP-T54W', '00156574b150');
+        $request = new ProvisioningRequest('device-02', 'rev-01', 'https://phonebook.local/v2/provision/');
+        $this->expectException(InvalidArgumentException::class);
+        (new YealinkT54wProvisioningAdapter())->render($device, $request, ['display_name' => 'WE08']);
+    }
+
+    public function testRejectsUnreviewedSettings(): void
+    {
+        $device = new DeviceIdentity('device-01', 'Yealink', 'SIP-T54W', '00156574b150');
+        $request = new ProvisioningRequest('device-01', 'rev-01', 'https://phonebook.local/v2/provision/');
+        $this->expectException(InvalidArgumentException::class);
+        (new YealinkT54wProvisioningAdapter())->render(
+            $device,
+            $request,
+            ['display_name' => 'WE08', 'sip_uri' => 'sip:we08@10.30.8.20']
+        );
+    }
+
     public function testDoesNotSupportPreviousT42uModel(): void
     {
         $previous = new DeviceIdentity('device-02', 'Yealink', 'SIP-T42U', '00156574b152');
