@@ -38,11 +38,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
 try {
     $config = LocalV2Config::load($root);
 
-    if (!$config->provisioningEnabled()) {
-        http_response_code(404);
-        exit;
-    }
-
     $https = Request::isHttps();
 
     if (!$https && !$config->allowHttpProvisioning()) {
