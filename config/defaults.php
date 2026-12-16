@@ -51,6 +51,9 @@ return [
             'notification_history' => 90,
         ],
     ],
+    'v2' => [
+        'admin_enabled' => false,
+    ],
     'provisioning' => [
         'enabled' => false,
         'allow_http' => false,
