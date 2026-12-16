@@ -14,6 +14,10 @@ final class ConfigTest extends TestCase
         $config = Config::load(dirname(__DIR__, 2));
 
         self::assertSame('Open Phonebook', $config->get('app.name'));
+        self::assertSame(
+            DeploymentProfile::SharedHosting,
+            $config->deploymentProfile()
+        );
         self::assertSame('UTC', $config->get('app.timezone'));
         self::assertNull($config->get('contacts.default_region'));
         self::assertNull(
@@ -41,6 +45,29 @@ final class ConfigTest extends TestCase
         self::assertNull(
             $config->get('security.session_cookie_samesite')
         );
+    }
+
+    public function testDeploymentProfileCanBeOverriddenByEnvironment(): void
+    {
+        $name = 'OPENPHONEBOOK_DEPLOYMENT_PROFILE';
+        $previous = getenv($name);
+
+        putenv($name . '=appliance');
+
+        try {
+            $config = Config::load(dirname(__DIR__, 2));
+
+            self::assertSame(
+                DeploymentProfile::Appliance,
+                $config->deploymentProfile()
+            );
+        } finally {
+            if ($previous === false) {
+                putenv($name);
+            } else {
+                putenv($name . '=' . $previous);
+            }
+        }
     }
 
     public function testMissingKeyReturnsDefault(): void
