@@ -28,6 +28,8 @@ final class LocalV2DistributionBuilder
         'src/V2/Admin/MariaDbAdminOverviewRepository.php',
         'src/V2/Admin/SqliteAdminOverviewRepository.php',
         'src/V2/Admin/SqliteLocalAdminActions.php',
+        'src/V2/Admin/TwoNBuildingPlanView.php',
+        'bin/weg-2n-export-diff.php',
         'src/Application/UuidV4.php',
         'src/Database/ConnectionFactory.php',
         'src/Setup/LocalConfigWriter.php',
