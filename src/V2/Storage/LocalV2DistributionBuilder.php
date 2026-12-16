@@ -29,6 +29,8 @@ final class LocalV2DistributionBuilder
         'src/V2/Admin/SqliteAdminOverviewRepository.php',
         'src/V2/Admin/SqliteLocalAdminActions.php',
         'src/V2/Admin/TwoNBuildingPlanView.php',
+        'src/V2/Admin/FanvilI506wAdminView.php',
+        'bin/weg-fanvil-i506w-export-diff.php',
         'bin/weg-2n-export-diff.php',
         'src/Application/UuidV4.php',
         'src/Database/ConnectionFactory.php',
@@ -48,6 +50,8 @@ final class LocalV2DistributionBuilder
         'docs/de/v2-standalone-installation.md',
         'docs/weg-2n-export-preparation.md',
         'docs/de/weg-2n-exportvorbereitung.md',
+        'docs/weg-fanvil-i506w-preparation.md',
+        'docs/de/weg-fanvil-i506w-vorbereitung.md',
     ];
 
     public static function build(string $sourceRoot, string $outputRoot): void

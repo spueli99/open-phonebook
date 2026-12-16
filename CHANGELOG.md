@@ -1,4 +1,6 @@
 ## Unreleased — v0.2 development branch
+- Prepared Fanvil i506W for future physical acceptance: read-only WEG admin readiness for firmware, unit/direct-SIP plan and device credentials; local secret-free text CFG export diff with strict bounds; EN/DE device-test runbook and standalone package inclusion. No untested SIP, video or door-release renderer enabled.
+
 
 - Prepared 2N IP Verso 2.0 without invented vendor fields: six-unit per-building direct-SIP readiness view in standalone `/admin/`, deterministic desired-state fingerprint and offline secret-free diff of two manufacturer `DeviceDatabase` XML exports with DTD/entity prevention and size limits. Ships EN/DE instructions and local CLI in clean lab ZIP; no unverified 2N XML delivery enabled.
 
