@@ -23,7 +23,8 @@ final readonly class DeviceCredentialService
     {
         $device = $this->devices->findDevice($deviceId);
 
-        if ($device === null || !$device->isActive
+        if (
+            $device === null || !$device->isActive
             || $device->status !== DeviceLifecycleStatus::Approved
         ) {
             throw new RuntimeException('Only approved, active devices can receive credentials.');
@@ -46,7 +47,8 @@ final readonly class DeviceCredentialService
         $hash = $this->provisioning->credentialHash($deviceId);
         $device = $this->devices->findDevice($deviceId);
 
-        if ($device === null || !$device->isActive
+        if (
+            $device === null || !$device->isActive
             || $device->status !== DeviceLifecycleStatus::Approved
             || $hash === null || $secret === ''
         ) {
