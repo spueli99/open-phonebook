@@ -105,7 +105,11 @@ final class YealinkT54wDoorDtmfLabRendererTest extends TestCase
     public function testDoesNotExposePinThroughPredictableRevision(): void
     {
         $first = $this->renderer()->render(
-            $this->device(), '96.87.0.20', 'WE20', 'sip:door@10.30.30.13', '9876'
+            $this->device(),
+            '96.87.0.20',
+            'WE20',
+            'sip:door@10.30.30.13',
+            '9876'
         );
         $second = $this->renderer()->render(
             $this->device(), '96.87.0.20', 'WE20', 'sip:door@10.30.30.13', '9876'
