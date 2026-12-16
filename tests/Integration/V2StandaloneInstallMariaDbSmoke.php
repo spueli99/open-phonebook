@@ -28,7 +28,8 @@ $rootConnection->exec('CREATE DATABASE `' . $name . '` CHARACTER SET utf8mb4');
 
 $root = sys_get_temp_dir() . '/open-phonebook-v2-maria-' . bin2hex(random_bytes(6));
 
-if (!mkdir($root, 0700) || !mkdir($root . '/config', 0700)
+if (
+    !mkdir($root, 0700) || !mkdir($root . '/config', 0700)
     || !mkdir($root . '/storage', 0700) || !mkdir($root . '/public', 0700)
 ) {
     throw new RuntimeException('Cannot initialize MariaDB installer fixture.');
@@ -64,7 +65,8 @@ try {
     $queries = $app->database->query('SHOW TABLES');
     $tables = $queries === false ? [] : $queries->fetchAll(PDO::FETCH_COLUMN);
 
-    if (in_array('users', $tables, true)
+    if (
+        in_array('users', $tables, true)
         || in_array('contacts', $tables, true)
         || !in_array('v2_device_models', $tables, true)
     ) {
