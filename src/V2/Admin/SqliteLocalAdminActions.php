@@ -17,6 +17,8 @@ use OpenPhonebook\V2\Devices\DeviceManagementService;
 use OpenPhonebook\V2\Devices\DeviceLifecycleStatus;
 use OpenPhonebook\V2\Provisioning\DeviceCredentialService;
 use OpenPhonebook\V2\Provisioning\ProvisioningProfile;
+use OpenPhonebook\V2\Provisioning\BuildingDoorProfileRepository;
+use OpenPhonebook\V2\Storage\LocalV2Config;
 use OpenPhonebook\V2\Provisioning\VendorProvisioningFilenameResolver;
 use OpenPhonebook\V2\Devices\DeviceModel;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
@@ -146,6 +148,47 @@ final readonly class SqliteLocalAdminActions
 
                 $policies->setAutoApproval($modelId, $mode === 'trusted', $actorId);
                 return 'WEG-weite Modellrichtlinie aktualisiert.';
+
+            case 'configure_house_door':
+                $buildingId = Request::postPositiveInt('building_id');
+                $building = $locationsRepo->findBuilding($buildingId);
+                $site = $building === null ? null : $locationsRepo->findSite($building->siteId);
+
+                if ($building === null || !$building->isActive || $site === null || !$site->isActive) {
+                    throw new InvalidArgumentException('Unknown or inactive house.');
+                }
+
+                $doorRegistered = false;
+
+                foreach ($catalog->allDevices() as $candidate) {
+                    if (
+                        $candidate->isActive
+                        && $candidate->buildingId === $buildingId
+                        && $candidate->unitId === null
+                        && $candidate->identity->manufacturer === '2N'
+                        && $candidate->identity->model === 'IP Verso 2.0'
+                    ) {
+                        $doorRegistered = true;
+                        break;
+                    }
+                }
+
+                if (!$doorRegistered) {
+                    throw new InvalidArgumentException('Register the 2N door device at the house first.');
+                }
+
+                $root = dirname(__DIR__, 3);
+                $config = LocalV2Config::load($root);
+                (new BuildingDoorProfileRepository(
+                    $this->database,
+                    $config->key()
+                ))->save(
+                    $buildingId,
+                    Request::postString('door_sip_uri'),
+                    Request::postString('dtmf_code')
+                );
+
+                return 'Türstation-SIP und Türöffnercode für das Haus gespeichert.';
 
             case 'register_device':
                 $buildingId = Request::postPositiveInt('building_id');
