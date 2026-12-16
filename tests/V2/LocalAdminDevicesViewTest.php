@@ -20,9 +20,9 @@ final class LocalAdminDevicesViewTest extends TestCase
     {
         $building = new Building(5, 1, 'building-id', 'Haus 5', 'H05', true);
         $unit = new Unit(8, 5, 'unit-id', 'Wohnung 08', 'WE08', true);
-        $model = new DeviceModel('fanvil-i506w', 'Fanvil', 'i506W', '1.0');
+        $model = new DeviceModel('yealink-t54w', 'Yealink', 'SIP-T54W', '96.87.0.20');
         $device = new ManagedDevice(
-            new DeviceIdentity('device-id', 'Fanvil', 'i506W', '00:01:02:03:04:05'),
+            new DeviceIdentity('device-id', 'Yealink', 'SIP-T54W', '00:01:02:03:04:05'),
             $model->id,
             8,
             'Innenstation WE08',
@@ -36,15 +36,16 @@ final class LocalAdminDevicesViewTest extends TestCase
             'csrf-test'
         );
 
-        self::assertStringContainsString('Fanvil / i506W', $html);
+        self::assertStringContainsString('Yealink / SIP-T54W', $html);
         self::assertStringContainsString('Innenstation WE08', $html);
         self::assertStringContainsString('WE08', $html);
         self::assertStringContainsString('approved', $html);
         self::assertSame(1, substr_count($html, '<form method="post"'));
         self::assertStringNotContainsString('value="batch"', $html);
         self::assertSame(1, substr_count($html, 'name="csrf" value="csrf-test"'));
-        self::assertStringContainsString('value="issue_new_credentials"', $html);
+        self::assertStringContainsString('value="issue_device_credentials"', $html);
         self::assertStringContainsString('jeweiligen Haus', $html);
+        self::assertStringContainsString('name="device_id" value="device-id"', $html);
     }
 
     public function testEscapesUntrustedDeviceNamesAndModelNames(): void
@@ -72,12 +73,34 @@ final class LocalAdminDevicesViewTest extends TestCase
         self::assertStringContainsString('csrf&quot;&lt;', $html);
     }
 
+    public function testAlreadyIssuedDeviceDoesNotOfferNewPassword(): void
+    {
+        $device = new ManagedDevice(
+            new DeviceIdentity('device-id', 'Yealink', 'SIP-T54W', '00:01:02:03:04:05'),
+            'model-id',
+            8,
+            'WE08 T54W',
+            true,
+            5,
+            DeviceLifecycleStatus::Approved
+        );
+
+        $html = LocalAdminDevicesView::render(
+            new AdminOverview([], [], [], [], [$device]),
+            'csrf-test',
+            ['device-id' => true]
+        );
+
+        self::assertSame(0, substr_count($html, '<form method="post"'));
+        self::assertStringContainsString('Gerätezugang vorhanden', $html);
+    }
+
     public function testEmptyInventoryStillDisplaysEntryForms(): void
     {
         $html = LocalAdminDevicesView::render(new AdminOverview([], [], [], [], []), 'csrf');
 
-        self::assertSame(1, substr_count($html, '<form method="post"'));
+        self::assertSame(0, substr_count($html, '<form method="post"'));
         self::assertStringContainsString('Geräteübersicht', $html);
-        self::assertStringContainsString('Neue Gerätezugänge bereitstellen', $html);
+        self::assertStringContainsString('Noch keine Geräte erfasst.', $html);
     }
 }
