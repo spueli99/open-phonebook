@@ -39,6 +39,13 @@ final class Config
         return new self($values);
     }
 
+    public function deploymentProfile(): DeploymentProfile
+    {
+        return DeploymentProfile::fromValue(
+            $this->get('app.deployment_profile')
+        );
+    }
+
     public function get(string $key, mixed $default = null): mixed
     {
         $segments = explode('.', $key);
@@ -94,6 +101,11 @@ final class Config
     {
         $values = [];
 
+        self::assign(
+            $values,
+            ['app', 'deployment_profile'],
+            Environment::get('OPENPHONEBOOK_DEPLOYMENT_PROFILE')
+        );
         self::assign($values, ['app', 'base_url'], Environment::get('OPENPHONEBOOK_BASE_URL'));
         self::assign($values, ['app', 'timezone'], Environment::get('OPENPHONEBOOK_TIMEZONE'));
         self::assign($values, ['app', 'locale'], Environment::get('OPENPHONEBOOK_LOCALE'));
