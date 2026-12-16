@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use OpenPhonebook\Security\CsrfToken;
 use OpenPhonebook\Security\Session;
-use OpenPhonebook\V2\Admin\SqliteAdminOverviewRepository;
+use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
 use OpenPhonebook\V2\Admin\SqliteLocalAdminActions;
 use OpenPhonebook\V2\Admin\SqliteLocalAdminView;
-use OpenPhonebook\V2\Storage\SqliteV2Appliance;
+use OpenPhonebook\V2\Storage\LocalV2Appliance;
 use OpenPhonebook\Web\Request;
 use OpenPhonebook\Web\SecurityHeaders;
 
@@ -37,7 +37,7 @@ if (!in_array($method, ['GET', 'POST'], true)) {
 }
 
 try {
-    $app = SqliteV2Appliance::boot($root);
+    $app = LocalV2Appliance::boot($root);
     Session::start(true);
     $token = CsrfToken::issue();
 
@@ -119,7 +119,7 @@ try {
     unset($_SESSION['v2_sqlite_flash']);
 
     echo SqliteLocalAdminView::render(
-        (new SqliteAdminOverviewRepository($app->database))->load(),
+        (new LocalV2RepositoryFactory($app->database))->overview()->load(),
         $token,
         is_string($flash) ? $flash : ''
     );
