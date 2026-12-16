@@ -1,5 +1,15 @@
 # Open Phonebook – deutsche Dokumentation
 
+## Eigenständige WEG-Anwendung (neu, ohne Altlasten)
+
+- [Installation mit SQLite-/MariaDB-Auswahl](v2-standalone-installation.md)
+- [SQLite und MariaDB: Unterschiede und Prüfstand](v2-sqlite-engine.md)
+- [Yealink SIP-T54W – vorhandenes Testtelefon](weg-yealink-t54w-vorbereitung.md)
+- [Fanvil i506W – Vorbereitung](weg-fanvil-i506w-vorbereitung.md)
+
+**Achtung:** Die weiter unten aufgeführten alten Kontakt-/Google-/Setup-Anleitungen gelten für die separate historische Anwendung, nicht für das bereinigte WEG-Paket.
+
+
 - [v0.2 Neuentwicklung – Architekturgrundlage](v2-foundation.md)
 - [v0.2 Gerätekatalog und Datenmodell](v2-device-catalog.md)
 - [v0.2 Gebäudezuordnung und Gerätelebenszyklus](v2-device-lifecycle.md)
@@ -13,7 +23,7 @@ Die Entwicklungs- und Architektur-Dokumentation des Projekts wird grundsätzlich
 
 ## Aktueller Stand
 
-Open Phonebook befindet sich in der Foundation-Phase. Es gibt noch keine stabile Version für den Produktivbetrieb.
+Die bereinigte WEG-Neuentwicklung liegt als Labor-/Entwicklungsstand vor. Es gibt noch keine produktiv freigegebene Türsprechanlagen-Version.
 
 ## Dokumentation
 
@@ -42,9 +52,9 @@ Open Phonebook befindet sich in der Foundation-Phase. Es gibt noch keine stabile
 - Yealink zunächst als erster Geräteadapter
 - SIP-/Call-Events ohne PBX-Zwang
 - Benachrichtigungen als austauschbare Provider
-- MariaDB/MySQL und PHP 8.3+
+- Historische Kontaktanwendung: MariaDB/MySQL und PHP 8.3+; bereinigte WEG-App: SQLite oder MariaDB im Erstinstaller
 - eine Codebasis für Shared Hosting und lokale Appliance
-- lokale Appliance mit nginx, PHP-FPM, MariaDB und systemd
+- WEG-Appliance mit nginx, PHP-FPM, wahlweise SQLite oder MariaDB und systemd
 - Direkt-SIP ohne PBX-Zwang; spätere PBX-Integration bleibt optional
 - modulare Provisionierung für 2N, Fanvil, Yealink und weitere Adapter
 - dokumentierte Integration mit dem Network Monitor
