@@ -127,16 +127,7 @@ final class UserManagementView
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<title>' . Html::escape($translator->get('users.title'))
             . ' · Open Phonebook</title>'
-            . '<style>'
-            . 'body{font-family:system-ui,sans-serif;max-width:1100px;margin:5vh auto;padding:20px}'
-            . 'table{width:100%;border-collapse:collapse;margin:18px 0 32px}'
-            . 'th,td{text-align:left;padding:10px;border-bottom:1px solid #bbb;vertical-align:top}'
-            . 'nav{display:flex;gap:16px;margin-bottom:24px}'
-            . '.notice,.error{padding:10px;border:1px solid currentColor;border-radius:6px}'
-            . '.actions{display:flex;gap:8px;flex-wrap:wrap}'
-            . '.actions form{display:flex;gap:6px;margin:0}'
-            . 'button,a.button,select{padding:8px 12px}'
-            . '</style><link rel="stylesheet" href="/assets/app.css"></head><body>' . AppChrome::header($translator) . '<main>'
+            . '<link rel="stylesheet" href="/assets/app.css"></head><body>' . AppChrome::header($translator) . '<main>'
             . '<nav><a href="/">' . Html::escape($translator->get('nav.dashboard'))
             . '</a><a href="/admin/users/invite/">'
             . Html::escape($translator->get('users.invite.title')) . '</a></nav>'
