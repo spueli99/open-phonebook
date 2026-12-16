@@ -89,26 +89,47 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
     {
         $statement = $this->database->prepare(
             'INSERT INTO v2_managed_devices
-                (id, device_model_id, unit_id, mac_address, display_name,
-                 is_active, created_at, updated_at)
-             VALUES (:id, :device_model_id, :unit_id, :mac_address,
-                 :display_name, :is_active, UTC_TIMESTAMP(), UTC_TIMESTAMP())'
+                (id, device_model_id, building_id, unit_id, mac_address, display_name,
+                 is_active, lifecycle_status, created_at, updated_at)
+             VALUES (:id, :device_model_id, :building_id, :unit_id, :mac_address,
+                 :display_name, :is_active, :lifecycle_status, UTC_TIMESTAMP(), UTC_TIMESTAMP())'
         );
         $statement->execute([
             'id' => $device->identity->deviceId,
             'device_model_id' => $device->deviceModelId,
+            'building_id' => $device->buildingId,
             'unit_id' => $device->unitId,
             'mac_address' => $device->identity->macAddress,
             'display_name' => $device->displayName,
             'is_active' => (int) $device->isActive,
+            'lifecycle_status' => $device->status->value,
         ]);
+    }
+
+    public function changeDeviceStatus(
+        string $id,
+        DeviceLifecycleStatus $expected,
+        DeviceLifecycleStatus $next
+    ): bool {
+        $statement = $this->database->prepare(
+            'UPDATE v2_managed_devices
+             SET lifecycle_status = :next_status, updated_at = UTC_TIMESTAMP()
+             WHERE id = :id AND lifecycle_status = :expected_status'
+        );
+        $statement->execute([
+            'id' => $id,
+            'next_status' => $next->value,
+            'expected_status' => $expected->value,
+        ]);
+
+        return $statement->rowCount() === 1;
     }
 
     public function findDevice(string $id): ?ManagedDevice
     {
         $statement = $this->database->prepare(
-            'SELECT d.id, d.device_model_id, d.unit_id, d.mac_address,
-                    d.display_name, d.is_active, m.manufacturer, m.model
+            'SELECT d.id, d.device_model_id, d.building_id, d.unit_id, d.mac_address,
+                    d.display_name, d.is_active, d.lifecycle_status, m.manufacturer, m.model
              FROM v2_managed_devices d
              INNER JOIN v2_device_models m ON m.id = d.device_model_id
              WHERE d.id = :id LIMIT 1'
@@ -130,7 +151,9 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
             (string) $row['device_model_id'],
             $row['unit_id'] === null ? null : (int) $row['unit_id'],
             (string) $row['display_name'],
-            (bool) $row['is_active']
+            (bool) $row['is_active'],
+            $row['building_id'] === null ? null : (int) $row['building_id'],
+            DeviceLifecycleStatus::from((string) $row['lifecycle_status'])
         );
     }
 }
