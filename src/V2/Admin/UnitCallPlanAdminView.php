@@ -70,7 +70,7 @@ final class UnitCallPlanAdminView
 
             $body .= '<button name="action" value="save" type="submit">Speichern</button>'
                 . '<button name="action" value="clear" type="submit" class="danger"'
-                . ' onclick="return confirm(\'Rufziele dieser Wohnung löschen?\')">'
+                . '>'
                 . 'Alle Rufziele löschen</button></form></section>';
         }
 
