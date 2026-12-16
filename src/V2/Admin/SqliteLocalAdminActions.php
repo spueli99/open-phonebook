@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace OpenPhonebook\V2\Admin;
 
 use InvalidArgumentException;
+use OpenPhonebook\Audit\AuditEventRepository;
+use OpenPhonebook\Audit\AuditEventType;
+use OpenPhonebook\Audit\AuditTargetType;
 use OpenPhonebook\Application\UuidV4;
 use OpenPhonebook\Locations\LocationManagementService;
 use OpenPhonebook\Locations\LocationRepository;
@@ -66,6 +69,35 @@ final readonly class SqliteLocalAdminActions
                     Request::postString('firmware')
                 ));
                 return 'Gerätemodell angelegt.';
+
+            case 'verify_capability':
+                $modelId = Request::postString('model_id');
+                $capability = DeviceCapability::tryFrom(Request::postString('capability'));
+                $evidence = Request::postString('evidence');
+                $confirmation = Request::postString('confirmed');
+
+                if (
+                    $catalog->findModel($modelId) === null || $capability === null
+                    || $confirmation !== 'yes'
+                    || strlen($evidence) < 12 || strlen($evidence) > 240
+                    || preg_match('/[\\x00-\\x1F\\x7F]/', $evidence) === 1
+                ) {
+                    throw new InvalidArgumentException('Actual physical test and evidence are required.');
+                }
+
+                $catalog->setCapability($modelId, $capability, CapabilityVerification::DeviceTested);
+                (new AuditEventRepository($this->database))->record(
+                    AuditEventType::DeviceCapabilityVerified,
+                    $actorId,
+                    AuditTargetType::System,
+                    1,
+                    [
+                        'model_id' => $modelId,
+                        'capability' => $capability->value,
+                        'evidence_sha256' => hash('sha256', $evidence),
+                    ]
+                );
+                return 'Hardwaretest für das Firmwareprofil vermerkt; Freigabe separat aktivieren.';
 
             case 'set_policy':
                 $modelId = Request::postString('model_id');
