@@ -5,17 +5,20 @@ declare(strict_types=1);
 namespace OpenPhonebook\V2\Admin;
 
 use OpenPhonebook\V2\Devices\DeviceLifecycleStatus;
+use OpenPhonebook\V2\Provisioning\TwoNBuildingCallPlan;
 
 final class SqliteLocalAdminView
 {
     /**
      * @param array<string, array{approved: bool, tested: list<string>}> $releaseStates
+     * @param list<TwoNBuildingCallPlan> $twoNPlans
      */
     public static function render(
         AdminOverview $overview,
         string $csrf,
         string $notice,
-        array $releaseStates = []
+        array $releaseStates = [],
+        array $twoNPlans = []
     ): string
     {
         $esc = static fn (string $value): string => htmlspecialchars(
@@ -235,6 +238,8 @@ final class SqliteLocalAdminView
             . '<label>SIP-Ziele <textarea name="targets" rows="4" '
             . 'maxlength="1400" placeholder="sip:we08@10.30.8.20" required></textarea></label>'
             . '<button>Rufplan speichern</button></form></section>';
+
+        $body .= TwoNBuildingPlanView::render($twoNPlans);
 
         return '<!doctype html><html lang="de"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
