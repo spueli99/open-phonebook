@@ -111,7 +111,7 @@ try {
         }
 
         try {
-            $notice = (new SqliteLocalAdminActions($app->database))->execute(
+            $notice = (new SqliteLocalAdminActions($app->database, LocalV2Config::load($root)->key()))->execute(
                 Request::postString('action'),
                 $id
             );
