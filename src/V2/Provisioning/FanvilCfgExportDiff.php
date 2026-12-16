@@ -70,7 +70,8 @@ final class FanvilCfgExportDiff
         foreach ($lines as $line) {
             $trimmed = trim($line);
 
-            if ($trimmed === '' || str_starts_with($trimmed, '#')
+            if (
+                $trimmed === '' || str_starts_with($trimmed, '#')
                 || str_starts_with($trimmed, ';')
             ) {
                 continue;
