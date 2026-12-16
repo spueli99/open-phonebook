@@ -22,7 +22,7 @@ final class SqliteV2Schema
             throw new RuntimeException('SQLite connection required.');
         }
 
-        $database->exec('BEGIN IMMEDIATE');
+        $database->beginTransaction();
 
         try {
             $database->exec(
