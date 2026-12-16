@@ -154,6 +154,11 @@ jobs:
       - name: Verify MariaDB v0.2 unit SIP plans
         run: php tests/Integration/V2UnitCallTargetsMariaDbSmoke.php
 
+      - name: Verify clean standalone v0.2 MariaDB installation
+        env:
+          OPENPHONEBOOK_V2_TEST_ROOT_PASSWORD: root
+        run: php tests/Integration/V2StandaloneInstallMariaDbSmoke.php
+
       - name: Verify MariaDB call-session transitions
         run: php tests/Integration/CallSessionRepositoryMariaDbSmoke.php
 
@@ -185,3 +190,4 @@ jobs:
         run: |
           php tests/Integration/V2SqliteSmoke.php
           php tests/Integration/V2SqliteLocalAdminSmoke.php
+          php tests/Integration/V2StandaloneInstallSqliteSmoke.php
