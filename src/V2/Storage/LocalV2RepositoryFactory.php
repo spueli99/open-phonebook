@@ -15,7 +15,6 @@ use OpenPhonebook\V2\Devices\SqliteDeviceCatalogRepository;
 use OpenPhonebook\V2\Devices\SqliteDeviceEnrollmentPolicyRepository;
 use OpenPhonebook\V2\Telephony\MariaDbUnitCallTargetRepository;
 use OpenPhonebook\V2\Telephony\SqliteUnitCallTargetRepository;
-use OpenPhonebook\V2\Telephony\UnitCallTargetRepositoryInterface;
 use PDO;
 
 final readonly class LocalV2RepositoryFactory
@@ -38,7 +37,7 @@ final readonly class LocalV2RepositoryFactory
             : new MariaDbDeviceEnrollmentPolicyRepository($this->database);
     }
 
-    public function callTargets(): UnitCallTargetRepositoryInterface
+    public function callTargets(): MariaDbUnitCallTargetRepository|SqliteUnitCallTargetRepository
     {
         return $this->isSqlite()
             ? new SqliteUnitCallTargetRepository($this->database)
