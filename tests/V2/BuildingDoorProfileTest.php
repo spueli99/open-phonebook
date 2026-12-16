@@ -59,7 +59,9 @@ final class BuildingDoorProfileTest extends TestCase
         self::assertStringNotContainsString('731942', $cipher);
         self::assertTrue($doors->configured($house13->id));
         self::assertFalse($doors->configured($house5->id));
-        self::assertSame('731942', $doors->forBuilding($house13->id)['dtmf_code']);
+        $savedHouse = $doors->forBuilding($house13->id);
+        self::assertNotNull($savedHouse);
+        self::assertSame('731942', $savedHouse['dtmf_code']);
         self::assertNull($doors->forBuilding($house5->id));
 
         $adapter = new YealinkT54wBuildingAdapter($catalog, $doors);
