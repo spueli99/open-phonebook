@@ -2,10 +2,19 @@
 
 declare(strict_types=1);
 
+use OpenPhonebook\Application\UuidV4;
 use OpenPhonebook\Database\ConnectionFactory;
 use OpenPhonebook\Locations\LocationManagementService;
 use OpenPhonebook\Locations\LocationRepository;
+use OpenPhonebook\V2\Devices\DeviceIdentity;
+use OpenPhonebook\V2\Devices\DeviceLifecycleStatus;
+use OpenPhonebook\V2\Devices\DeviceManagementService;
+use OpenPhonebook\V2\Devices\DeviceModel;
+use OpenPhonebook\V2\Devices\ManagedDevice;
+use OpenPhonebook\V2\Devices\MariaDbDeviceCatalogRepository;
+use OpenPhonebook\V2\Telephony\DeviceCallPlanResolver;
 use OpenPhonebook\V2\Telephony\DirectSipDestination;
+use OpenPhonebook\V2\Telephony\DirectSipTelephonyAdapter;
 use OpenPhonebook\V2\Telephony\MariaDbUnitCallTargetRepository;
 use OpenPhonebook\V2\Telephony\UnitCallTargets;
 
@@ -127,6 +136,58 @@ if (
     || $repository->findForUnit($unit->id) !== null
 ) {
     throw new RuntimeException('Audited SIP clear failed.');
+}
+
+
+$locationsRepository = new LocationRepository($database);
+$catalog = new MariaDbDeviceCatalogRepository($database);
+$model = new DeviceModel(UuidV4::generate(), 'Fanvil', 'i56A');
+$catalog->addModel($model);
+$deviceId = UuidV4::generate();
+$device = new ManagedDevice(
+    new DeviceIdentity(
+        $deviceId,
+        'Fanvil',
+        'i56A',
+        '02:' . implode(':', str_split(bin2hex(random_bytes(5)), 2))
+    ),
+    $model->id,
+    $unit->id,
+    'Call-target integration phone',
+    true,
+    $building->id
+);
+$management = new DeviceManagementService($catalog, $locationsRepository);
+$management->register($device);
+$repository->save(new UnitCallTargets($unit->id, [
+    new DirectSipDestination('sip:resolved@10.30.8.25'),
+]));
+$resolver = new DeviceCallPlanResolver(
+    $catalog,
+    $locationsRepository,
+    $repository,
+    new DirectSipTelephonyAdapter()
+);
+
+if ($resolver->resolve($deviceId) !== null) {
+    throw new RuntimeException('Unapproved device unexpectedly received a plan.');
+}
+
+$management->transition($deviceId, DeviceLifecycleStatus::Approved);
+$resolved = $resolver->resolve($deviceId);
+
+if (
+    $resolved === null
+    || $resolved->unitId !== $unit->id
+    || $resolved->destinationUris !== ['sip:resolved@10.30.8.25']
+) {
+    throw new RuntimeException('Approved device call plan resolution failed.');
+}
+
+$management->transition($deviceId, DeviceLifecycleStatus::Suspended);
+
+if ($resolver->resolve($deviceId) !== null) {
+    throw new RuntimeException('Suspended device unexpectedly received a plan.');
 }
 
 echo "MariaDB v2 unit direct SIP call targets smoke passed.\n";
