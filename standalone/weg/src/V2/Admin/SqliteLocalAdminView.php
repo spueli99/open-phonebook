@@ -48,59 +48,12 @@ final class SqliteLocalAdminView
                 : '<p role="status">' . $esc($notice) . '</p>';
         }
 
-        $body .= '<section id="buildings" class="panel"><h2>Gebäude &amp; Wohnungen</h2>';
+        $body .= LocalAdminLocationsView::render($overview, $csrf);
 
-        foreach ($overview->sites as $site) {
-            $body .= '<h3>' . $esc($site->name) . '</h3>';
-
-            foreach ($overview->buildings as $building) {
-                if ($building->siteId !== $site->id) {
-                    continue;
-                }
-
-                $body .= '<p><strong>' . $esc($building->name) . '</strong>: ';
-
-                foreach ($overview->units as $unit) {
-                    if ($unit->buildingId === $building->id) {
-                        $body .= $esc($unit->code ?? $unit->name) . ' ';
-                    }
-                }
-
-                $body .= '</p>';
-            }
-        }
-
-        $body .= '</section><section id="locations" class="panel"><h2>Standort, Haus oder Wohnung ergänzen</h2>'
-            . self::formStart($csrf, 'create_site')
-            . '<label>Neuer Standort <input name="name" maxlength="160" required></label>'
-            . '<button>Standort anlegen</button></form>'
-            . self::formStart($csrf, 'create_building')
-            . '<label>Standort <select name="site_id" required>';
-
-        foreach ($overview->sites as $site) {
-            $body .= '<option value="' . $site->id . '">' . $esc($site->name) . '</option>';
-        }
-
-        $body .= '</select></label>'
-            . '<label>Hausname <input name="name" maxlength="160" required></label>'
-            . '<label>Hauscode <input name="code" maxlength="64"></label>'
-            . '<button>Haus anlegen</button></form>'
-            . self::formStart($csrf, 'create_unit')
-            . '<label>Haus <select name="building_id" required>';
-
-        foreach ($overview->buildings as $building) {
-            $body .= '<option value="' . $building->id . '">'
-                . $esc($building->name) . '</option>';
-        }
-
-        $body .= '</select></label>'
-            . '<label>Wohnungsname <input name="name" maxlength="160" required></label>'
-            . '<label>Wohnungscode <input name="code" maxlength="64"></label>'
-            . '<button>Wohnung anlegen</button></form></section>'
-            . '<section id="models" class="panel"><h2>Modelle, Firmware &amp; Freigaben</h2>'
+        $body .= '<section id="models" class="panel"><h2>Modelle, Firmware &amp; Freigaben</h2>'
             . '<p>Die automatische Freigabe erfordert einen tatsächlichen Hardwaretest '
             . 'der Provisionierung und ein passendes Firmwareprofil.</p>'
-            . self::formStart($csrf, 'create_model')
+            . LocalAdminFormView::start($csrf, 'create_model')
             . '<label>Hersteller <input name="manufacturer" maxlength="80" required></label>'
             . '<label>Modell <input name="model" maxlength="100" required></label>'
             . '<label>Firmwareprofil <input name="firmware" maxlength="80" required></label>'
@@ -127,7 +80,7 @@ final class SqliteLocalAdminView
         }
 
         $body .= '</tbody></table><h3>Hardwareprüfung dokumentieren</h3>'
-            . self::formStart($csrf, 'verify_capability')
+            . LocalAdminFormView::start($csrf, 'verify_capability')
             . '<label>Firmwareprofil <select name="model_id" required>';
 
         foreach ($overview->models as $model) {
@@ -157,7 +110,7 @@ final class SqliteLocalAdminView
             . '<label><input type="checkbox" name="confirmed" value="yes" required>'
             . ' Ich bestätige den tatsächlich durchgeführten Hardwaretest.</label>'
             . '<button>Hardwaretest vermerken</button></form>'
-            . self::formStart($csrf, 'set_policy')
+            . LocalAdminFormView::start($csrf, 'set_policy')
             . '<label>Firmwareprofil für WEG-weite Freigabe <select name="model_id" required>';
 
         foreach ($overview->models as $model) {
@@ -177,7 +130,7 @@ final class SqliteLocalAdminView
             . '<section id="devices" class="panel"><h2>Geräte erfassen</h2>'
             . '<p>Bekannte MAC-Adressen aus einer Tabelle einfügen, maximal 100. '
             . 'Für Außensprechstellen ohne Wohnung ist der Code „-“ vorgesehen.</p>'
-            . self::formStart($csrf, 'batch')
+            . LocalAdminFormView::start($csrf, 'batch')
             . '<label>Gebäude <select name="building_id" required>';
 
         foreach ($overview->buildings as $building) {
@@ -225,12 +178,12 @@ final class SqliteLocalAdminView
             . 'erhält ein eigenes zufälliges Passwort. Bestehende Passwörter '
             . 'werden nicht verändert. Das ist noch keine automatische '
             . 'Herstellerkonfiguration.</p>'
-            . self::formStart($csrf, 'issue_new_credentials')
+            . LocalAdminFormView::start($csrf, 'issue_new_credentials')
             . '<button>Alle neuen Gerätezugänge erzeugen</button></form></section>'
             . '<section id="call-targets" class="panel"><h2>Wohnungs-SIP-Rufziele</h2>'
             . '<p>Pro Wohnung ein bis vier direkte SIP-Zieladressen, '
             . 'jeweils eine pro Zeile. Keine Zugangsdaten eingeben.</p>'
-            . self::formStart($csrf, 'call_targets')
+            . LocalAdminFormView::start($csrf, 'call_targets')
             . '<label>Wohnung <select name="unit_id" required>';
 
         foreach ($overview->units as $unit) {
@@ -334,14 +287,6 @@ final class SqliteLocalAdminView
             . '</small><strong class="accent">' . $number . '</strong></div>';
     }
 
-
-    private static function formStart(string $csrf, string $action): string
-    {
-        return '<form method="post" action="/admin/">'
-            . '<input type="hidden" name="csrf" value="'
-            . htmlspecialchars($csrf, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
-            . '<input type="hidden" name="action" value="' . $action . '">';
-    }
 
     private function __construct()
     {
