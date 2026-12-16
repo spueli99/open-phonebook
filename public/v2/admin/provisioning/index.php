@@ -82,7 +82,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $deviceId = Request::postString('device_id');
     $action = Request::postString('action');
 
-    if (preg_match('/^[0-9a-f-]{36}$/D', $deviceId) !== 1) {
+    if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', $deviceId) !== 1) {
         http_response_code(400);
         exit;
     }
