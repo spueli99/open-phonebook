@@ -65,6 +65,7 @@ final readonly class YealinkT54wBuildingAdapter implements VendorProvisioningAda
         }
 
         $content = $base->content
+            . "account.1.dtmf.type = 1\n" // Yealink: 1 = RTP/RFC 2833
             . "linekey.1.type = 13\n"
             . 'linekey.1.value = ' . $door['sip_uri'] . "\n"
             . "linekey.1.label = Haustür\n"
