@@ -10,6 +10,9 @@ use OpenPhonebook\Locations\Unit;
 use OpenPhonebook\V2\Admin\AdminOverview;
 use OpenPhonebook\V2\Admin\LocalAdminFormView;
 use OpenPhonebook\V2\Admin\LocalAdminLocationsView;
+use OpenPhonebook\V2\Devices\DeviceIdentity;
+use OpenPhonebook\V2\Devices\DeviceModel;
+use OpenPhonebook\V2\Devices\ManagedDevice;
 use PHPUnit\Framework\TestCase;
 
 final class LocalAdminLocationsViewTest extends TestCase
@@ -49,6 +52,34 @@ final class LocalAdminLocationsViewTest extends TestCase
         self::assertStringNotContainsString('WE"<bad>', $html);
         self::assertStringContainsString('token&quot;&lt;', $html);
         self::assertStringContainsString('&lt;script&gt;', $html);
+    }
+
+    public function testOnlyRegistered2nBuildingShowsDoorConfiguration(): void
+    {
+        $site = new Site(1, 'site-id', 'WEG', true);
+        $house = new Building(13, 1, 'b13', 'Haus 13', 'H13', true);
+        $house5 = new Building(5, 1, 'b5', 'Haus 5', 'H05', true);
+        $model = new DeviceModel('2n-id', '2N', 'IP Verso 2.0');
+        $door = new ManagedDevice(
+            new DeviceIdentity('door-id', '2N', 'IP Verso 2.0', '02:aa:bb:cc:dd:13'),
+            $model->id,
+            null,
+            'Tür Haus 13',
+            true,
+            13
+        );
+        $html = LocalAdminLocationsView::render(
+            new AdminOverview([$site], [$house, $house5], [], [$model], [$door]),
+            'csrf-test',
+            [13 => true]
+        );
+
+        self::assertSame(1, substr_count($html, 'value="configure_house_door"'));
+        self::assertStringContainsString('Türstation konfigurieren (vorhanden)', $html);
+        self::assertStringContainsString('name="door_sip_uri"', $html);
+        self::assertStringContainsString('name="dtmf_code"', $html);
+        self::assertSame(1, substr_count($html, 'name="dtmf_code"'));
+        self::assertStringNotContainsString('731942', $html);
     }
 
     public function testSharedFormHelperEscapesAction(): void
