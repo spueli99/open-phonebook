@@ -9,7 +9,12 @@ namespace OpenPhonebook\V2\Admin;
  */
 final class LocalAdminLocationsView
 {
-    public static function render(AdminOverview $overview, string $csrf): string
+    /** @param array<int, bool> $configuredDoors */
+    public static function render(
+        AdminOverview $overview,
+        string $csrf,
+        array $configuredDoors = []
+    ): string
     {
         $esc = static fn (string $value): string => htmlspecialchars(
             $value,
@@ -43,6 +48,38 @@ final class LocalAdminLocationsView
                     if ($device->buildingId === $building->id && $device->unitId === null) {
                         $html .= self::device($device->displayName, $device->status->value, $esc);
                     }
+                }
+
+                $hasDoor = false;
+
+                foreach ($overview->devices as $device) {
+                    if (
+                        $device->buildingId === $building->id
+                        && $device->unitId === null
+                        && $device->isActive
+                        && $device->identity->manufacturer === '2N'
+                        && $device->identity->model === 'IP Verso 2.0'
+                    ) {
+                        $hasDoor = true;
+                        break;
+                    }
+                }
+
+                if ($hasDoor) {
+                    $html .= '<details class="device-add"><summary>Türstation konfigurieren'
+                        . (($configuredDoors[$building->id] ?? false) ? ' (vorhanden)' : '')
+                        . '</summary><p>Tür-SIP-Adresse und DTMF-Code gelten nur'
+                        . ' für dieses Haus. Der Code wird verschlüsselt gespeichert.</p>'
+                        . LocalAdminFormView::start($csrf, 'configure_house_door')
+                        . '<input type="hidden" name="building_id" value="'
+                        . $building->id . '">'
+                        . '<label>SIP-Adresse der Haustür <input type="text"'
+                        . ' name="door_sip_uri" maxlength="330" required'
+                        . ' placeholder="sip:door@10.30.30.13"></label>'
+                        . '<label>DTMF-Türöffnercode <input type="password"'
+                        . ' name="dtmf_code" minlength="4" maxlength="12"'
+                        . ' pattern="[0-9]{4,12}" autocomplete="off" required></label>'
+                        . '<button>Haus-Türprofil speichern</button></form></details>';
                 }
 
                 $html .= '<div class="location-apartments">';
