@@ -32,6 +32,30 @@ Append-only security/admin audit records.
 
 The physical schema stores a typed event identifier, optional actor user reference, target type and ID, validated bounded JSON metadata, and UTC creation time. Actor deletion sets the reference to null rather than deleting historical audit records. Ordinary contact reads are deliberately not represented.
 
+## Locations
+
+### sites
+
+A top-level physical or logical installation such as a property, campus, office, or residential community.
+
+The v0.2 physical schema stores an internal numeric key, an immutable RFC 4122 UUID v4 public identifier, a human-readable name, active state, and UTC timestamps.
+
+### buildings
+
+A site-owned building or comparable subdivision.
+
+The physical schema stores the parent site, immutable public UUID, name, optional deployment-defined code, active state, and UTC timestamps. A code is unique only within its parent site.
+
+### units
+
+A building-owned unit such as an apartment, office, or other assignable subdivision.
+
+The physical schema stores the parent building, immutable public UUID, name, optional deployment-defined code, active state, and UTC timestamps. A code is unique only within its parent building.
+
+The core does not hard-code site names, building numbers, or unit numbering schemes. Deployments create their own hierarchy as data.
+
+Deletion is deliberately restricted at the database boundary while children still reference a parent. Lifecycle/deactivation behavior will be expanded before destructive location management is exposed in the UI.
+
 ## Contacts
 
 ### address_books
