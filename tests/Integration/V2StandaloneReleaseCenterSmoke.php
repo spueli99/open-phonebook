@@ -106,7 +106,7 @@ $_POST = [
     'mac_address' => '02:aa:bb:cc:dd:08',
     'display_name' => 'WE08 Telefon',
 ];
-$actions->execute('register_device', 1);
+$firstCredentials = $actions->execute('register_device', 1);
 
 // A station cannot silently be attached to a different building.
 $_POST['building_id'] = '999';
@@ -124,7 +124,6 @@ if (!$rejected || count($catalog->allDevices()) !== 1) {
 
 $deviceId = $catalog->allDevices()[0]->identity->deviceId;
 $_POST = ['device_id' => $deviceId];
-$firstCredentials = $actions->execute('issue_device_credentials', 1);
 
 if (
     !str_starts_with($firstCredentials, 'Neuer Gerätezugang für ')
