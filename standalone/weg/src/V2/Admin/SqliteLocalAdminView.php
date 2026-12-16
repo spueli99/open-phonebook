@@ -295,7 +295,7 @@ final class SqliteLocalAdminView
             . self::tile('Gerätemodelle', $countModels)
             . '</div>';
 
-        $topology = IntercomTopologyView::render($overview);
+        $topology = IntercomTopologyView::render($overview, $twoNPlans);
 
         $lower = '<section id="provisioning" class="panel"><h2>Provisionierung</h2>'
             . '<p>Laborbetrieb. Automatische Herstellerkonfiguration nur nach'
