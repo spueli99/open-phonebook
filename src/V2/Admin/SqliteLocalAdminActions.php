@@ -22,6 +22,7 @@ use OpenPhonebook\V2\Telephony\DirectSipDestination;
 use OpenPhonebook\V2\Telephony\UnitCallTargets;
 use OpenPhonebook\Web\Request;
 use PDO;
+use Throwable;
 
 final readonly class SqliteLocalAdminActions
 {
@@ -85,18 +86,34 @@ final readonly class SqliteLocalAdminActions
                     throw new InvalidArgumentException('Actual physical test and evidence are required.');
                 }
 
-                $catalog->setCapability($modelId, $capability, CapabilityVerification::DeviceTested);
-                (new AuditEventRepository($this->database))->record(
-                    AuditEventType::DeviceCapabilityVerified,
-                    $actorId,
-                    AuditTargetType::System,
-                    1,
-                    [
-                        'model_id' => $modelId,
-                        'capability' => $capability->value,
-                        'evidence_sha256' => hash('sha256', $evidence),
-                    ]
-                );
+                if ($this->database->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+                    $this->database->exec('BEGIN IMMEDIATE');
+                } else {
+                    $this->database->beginTransaction();
+                }
+
+                try {
+                    $catalog->setCapability($modelId, $capability, CapabilityVerification::DeviceTested);
+                    (new AuditEventRepository($this->database))->record(
+                        AuditEventType::DeviceCapabilityVerified,
+                        $actorId,
+                        AuditTargetType::System,
+                        1,
+                        [
+                            'model_id' => $modelId,
+                            'capability' => $capability->value,
+                            'evidence_sha256' => hash('sha256', $evidence),
+                        ]
+                    );
+                    $this->database->commit();
+                } catch (Throwable $exception) {
+                    if ($this->database->inTransaction()) {
+                        $this->database->rollBack();
+                    }
+
+                    throw $exception;
+                }
+
                 return 'Hardwaretest für das Firmwareprofil vermerkt; Freigabe separat aktivieren.';
 
             case 'set_policy':
