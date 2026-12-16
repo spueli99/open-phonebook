@@ -20,8 +20,14 @@ final class YealinkT54wProvisioningAdapter implements VendorProvisioningAdapterI
         ProvisioningRequest $request,
         array $settings
     ): ProvisioningArtifact {
-        if (!$this->supports($device)) {
+        if (!$this->supports($device) || $request->deviceId !== $device->deviceId) {
             throw new InvalidArgumentException('Unsupported Yealink model.');
+        }
+
+        // Reject unreviewed account, SIP and credential parameters rather than
+        // silently accepting them in a lab profile.
+        if (array_keys($settings) !== ['display_name']) {
+            throw new InvalidArgumentException('Only the display name is supported in this pilot.');
         }
 
         $label = $settings['display_name'] ?? null;
