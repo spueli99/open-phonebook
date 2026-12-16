@@ -70,6 +70,7 @@ jobs:
         run: |
           php -l bin/v2-provisioning.php
           php -l bin/v2-inspect-vendor-fixture.php
+          php -l bin/v2-call-plan-readiness.php
 
       - name: Static analysis
         run: composer analyse
