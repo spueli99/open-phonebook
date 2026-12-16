@@ -99,7 +99,7 @@ final class AddressBookListView
             . '.create{display:flex;gap:8px;margin:20px 0}'
             . 'input,button,a.button{padding:8px}</style>'
             . '<link rel="stylesheet" href="/assets/app.css">'
-            . '</head><body>' . AppChrome::header()
+            . '</head><body>' . AppChrome::header($translator)
             . '<main><nav><a href="/">'
             . Html::escape($translator->get('nav.dashboard')) . '</a></nav>'
             . '<h1>'
