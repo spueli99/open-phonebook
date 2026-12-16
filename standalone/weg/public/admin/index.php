@@ -201,6 +201,13 @@ try {
         }
     }
 
+    $credentialStatus = [];
+
+    foreach ($overview->devices as $device) {
+        $credentialStatus[$device->identity->deviceId] =
+            $provisioning->credentialHash($device->identity->deviceId) !== null;
+    }
+
     echo SqliteLocalAdminView::render(
         $overview,
         $token,
@@ -208,7 +215,8 @@ try {
         $states,
         $twoNPlans,
         $fanvil,
-        $yealink
+        $yealink,
+        $credentialStatus
     );
 } catch (Throwable) {
     http_response_code(503);
