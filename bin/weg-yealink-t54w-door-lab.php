@@ -16,6 +16,20 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 [, $mac, $firmware, $doorUri, $codeFile, $output] = $argv;
 
 try {
+    $publicRoot = realpath(dirname(__DIR__) . '/public');
+    $secretDirectory = realpath(dirname($codeFile));
+    $outputDirectory = realpath(dirname($output));
+
+    if (
+        $publicRoot === false || $secretDirectory === false || $outputDirectory === false
+        || $secretDirectory === $publicRoot
+        || str_starts_with($secretDirectory, $publicRoot . '/')
+        || $outputDirectory === $publicRoot
+        || str_starts_with($outputDirectory, $publicRoot . '/')
+    ) {
+        throw new RuntimeException('Secret and output must stay outside the web root.');
+    }
+
     if (
         !is_file($codeFile) || is_link($codeFile)
         || (fileperms($codeFile) & 0077) !== 0
