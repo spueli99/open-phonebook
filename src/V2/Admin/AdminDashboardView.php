@@ -116,7 +116,7 @@ final class AdminDashboardView
         $body .= '</tbody></table></div>'
             . '<div class="panel-footer"><h3>Neues Gerät erfassen</h3>'
             . '<p class="hint">Automatische Freigabe für geprüfte Geräteprofile einmalig '
-            . '<a href="/v2/admin/enrollment/">pro Gebäude und Modell festlegen</a>.</p>'
+            . '<a href="/v2/admin/enrollment/">einmal pro geprüftem Modell/Firmwareprofil festlegen</a>.</p>'
             . '<p class="hint">Gebäude ist Pflicht; Wohnung optional. Ein vorhandenes Modell auswählen.</p>'
             . '<form class="fields" method="post" action="/v2/admin/">'
             . '<input type="hidden" name="csrf" value="' . self::escape($csrf) . '">'

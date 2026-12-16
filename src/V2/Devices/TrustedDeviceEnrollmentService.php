@@ -40,7 +40,7 @@ final readonly class TrustedDeviceEnrollmentService
         if (
             !$device->isActive
             || $device->buildingId === null
-            || !$this->policies->allowsAutoApproval($device->buildingId, $device->deviceModelId)
+            || !$this->policies->allowsAutoApproval($device->deviceModelId)
         ) {
             return false;
         }

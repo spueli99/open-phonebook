@@ -41,7 +41,7 @@ final class TrustedDeviceEnrollmentServiceTest extends TestCase
         );
         $locations->method('findBuilding')->willReturn(new Building(5, 1, 'b5', 'House', '5', true));
         $locations->method('findSite')->willReturn(new Site(1, 's1', 'Site', true));
-        $policies->method('allowsAutoApproval')->with(5, 'model-01')->willReturn(true);
+        $policies->method('allowsAutoApproval')->with('model-01')->willReturn(true);
 
         $result = $this->service($catalog, $locations, $policies)->register($device);
         self::assertSame(DeviceLifecycleStatus::Approved, $result->status);

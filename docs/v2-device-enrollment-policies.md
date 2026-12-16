@@ -1,23 +1,20 @@
-# v0.2 — Trusted administrator enrollment policies
+# v0.2 — Global tested model / firmware approval
 
-This increment removes the repetitive **separate lifecycle approval click** when a system administrator registers known hardware under an explicitly configured, hardware-tested building/model policy.
+There is **one explicit approval policy for each exact device model and firmware profile across the entire appliance**. Buildings and apartments are required only to assign devices, addresses, intercom endpoints and call plans. They are **not approval scopes**.
 
-## Workflow
+## Administrator flow
 
-1. A system administrator opens `/v2/admin/enrollment/` on the **appliance HTTPS-only v0.2 admin shell**.
-2. Selects an active building and an exact model+firmware profile and sets one policy: **manual (default)** or **trusted administrator registration**.
-3. Auto-approval can be enabled in the admin UI only if the model has a nonempty firmware profile and the catalog explicitly marks `http_provisioning` or `https_provisioning` as `device_tested`. Manufacturer documentation alone is not sufficient.
-4. When the same administrator registers a known MAC/device assignment through the existing authenticated `/v2/admin/` inventory form, `TrustedDeviceEnrollmentService` uses that saved policy and performs the usual validated lifecycle transition from `registered` to `approved`. No second per-device approval action is required.
-5. The policy does not alter existing devices, suspended or retired identities. Manual approval remains available.
+1. On the local appliance over HTTPS, open `/v2/admin/enrollment/`, select a model / firmware profile and set **trusted auto-approval** once.
+2. Enabling this policy requires a nonempty firmware profile and a device-tested HTTP or HTTPS provisioning capability. Documentation alone does not count as a device test.
+3. Register a pre-known MAC using the admin inventory form, or paste many MACs into `/v2/admin/enrollment/batch/`. All active buildings and their correctly assigned units use the **same model policy**. A matching device advances from `registered` to `approved` automatically, with no second click.
+4. Unknown devices, unregistered MACs, mismatched model/firmware, inactive locations and untested capabilities do not gain approval. Existing suspended/retired devices remain unchanged. Administrators may still manually suspend or recover individual devices when necessary.
 
-The policy table is indexed by exact `(building_id, model_id)` and defaults to **disabled**. The policy is stored in MariaDB, with a sanitized system-user audit event in the **same transaction** as the policy update; an audit failure rolls back the setting. The one-time policy choice is not a blanket authorization for unknown devices.
+A new additive migration `202612160007_global_model_enrollment_policy` replaces `v2_device_enrollment_policies` with `v2_model_enrollment_policies`. The old building-scoped grants are **not promoted** to global permissions: policies start disabled and require one deliberate central approval after migration. This avoids silently broadening privileges. Run migrations only during a backed-up, reviewed deployment; no live appliance has been changed by merging code.
 
-## Hard security boundaries
+Global policy updates require authenticated authorized admin, HTTPS and CSRF. MariaDB persists the policy and a sanitized audit event in one transaction, using the global `system` audit scope and model ID in metadata.
 
-**The entry point is administrator-created inventory**, not a device request. A device merely knowing a MAC address or querying the provisioning endpoint cannot enroll itself or be auto-approved. Existing credential issuance and transport restrictions remain unchanged. The system currently has **no automatic provisioning credential rollout, no DHCP option enrollment, no DNS/HTTP bootstrap auto-discovery, no bulk MAC import and no production manufacturer profile**.
+## Operational boundaries
 
-A later opt-in bulk enrollment feature can create many pre-known device assignments at once, under the same policy, without individual approvals. Truly zero-touch discovery requires separate proof of hardware identity or pre-registered MAC inventory (MAC alone is not an authentication credential), device-scope credentials, vendor bootstrap and a safe rotation/revocation design.
+Model approval is an **inventory/lifecycle permission**, not proof of working SIP audio, door release, video, preview, or firmware-specific configuration rendering. The actual vendor configuration and secure authenticated delivery still require a separately hardware-tested adapter and explicit opt-in transport policy. There is no unauthenticated device self-registration, discovery, automatic credential issuance or live auto-provisioning here. MAC alone is not authentication; the batch operation is restricted to known devices submitted by an administrator. VLAN/firewall controls remain independent network policy.
 
-For safety, a failed post-registration approval leaves a newly inserted device `registered` (not inadvertently approved). A policy marked enabled becomes effective only for subsequently registered devices whose exact model/firmware and hardware-tested provisioning capability still meet the criteria. No SIP media, video, door unlock, or real vendor configuration is delivered by this feature.
-
-All changes are additive; migration `202612160006_v2_device_enrollment_policies` must run during an ordinary reviewed deployment, with backups. No Raspberry Pi, nginx, router or device was modified.
+No Raspberry Pi, router, switch, SIP endpoint or running installation was modified.

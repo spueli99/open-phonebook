@@ -49,13 +49,13 @@ $actor->execute([
 ]);
 $actorId = (int) $database->lastInsertId();
 
-if ($policies->allowsAutoApproval($building->id, $model->id)) {
+if ($policies->allowsAutoApproval($model->id)) {
     throw new RuntimeException('Automatic enrollment must be disabled by default.');
 }
 
-$policies->setAutoApproval($building->id, $model->id, true, $actorId);
+$policies->setAutoApproval($model->id, true, $actorId);
 
-if (!$policies->allowsAutoApproval($building->id, $model->id)) {
+if (!$policies->allowsAutoApproval($model->id)) {
     throw new RuntimeException('Enabled enrollment policy not persisted.');
 }
 
@@ -64,7 +64,7 @@ $policyAudit = $database->prepare(
      WHERE target_type = :target_type AND target_id = :target_id
      ORDER BY id DESC LIMIT 1'
 );
-$policyAudit->execute(['target_type' => 'building', 'target_id' => $building->id]);
+$policyAudit->execute(['target_type' => 'system', 'target_id' => 1]);
 $event = $policyAudit->fetch(PDO::FETCH_ASSOC);
 
 if (
@@ -126,7 +126,28 @@ if (
     throw new RuntimeException('Trusted registration failed to auto-approve verified device.');
 }
 
-$policies->setAutoApproval($building->id, $model->id, false, $actorId);
+$otherBuilding = $locations->createBuilding($site->id, 'Second policy building', 'POL-B');
+$otherUnit = $locations->createUnit($otherBuilding->id, 'Second policy unit', 'POL-B01');
+$otherDevice = new ManagedDevice(
+    new DeviceIdentity(
+        UuidV4::generate(),
+        'Fanvil',
+        'i56A',
+        '02:' . implode(':', str_split(bin2hex(random_bytes(5)), 2))
+    ),
+    $model->id,
+    $otherUnit->id,
+    'Device in second building',
+    true,
+    $otherBuilding->id
+);
+$otherApproval = $enrollment->register($otherDevice);
+
+if ($otherApproval->status !== DeviceLifecycleStatus::Approved) {
+    throw new RuntimeException('Global model approval did not apply to a second building.');
+}
+
+$policies->setAutoApproval($model->id, false, $actorId);
 $disabledDevice = new ManagedDevice(
     new DeviceIdentity(
         UuidV4::generate(),
@@ -146,7 +167,7 @@ if ($enrollment->register($disabledDevice)->status !== DeviceLifecycleStatus::Re
 }
 
 
-$policies->setAutoApproval($building->id, $model->id, true, $actorId);
+$policies->setAutoApproval($model->id, true, $actorId);
 $batch = new TrustedDeviceBatchEnrollmentService(
     $database,
     $catalog,

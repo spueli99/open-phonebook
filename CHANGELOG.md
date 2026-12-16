@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Replaced per-building device auto-approval with one default-off, firmware-specific global model policy across all buildings; removed the redundant building selection from the approval UI, retained individual device/location assignment and independent firewall rules. Additive migration intentionally discards old building grants rather than widening them. Updated tests, audit and EN/DE docs.
+
 - Added HTTPS-only admin batch enrollment for up to 100 pre-known device MACs per building/model, all-or-nothing MariaDB transaction, policy-driven approval, aggregate-only audit, input tests and bilingual documentation. No device discovery or live provisioning.
 
 - Added default-off building+model/firmware trusted administrator device auto-approval policy, HTTPS-only policy page, audited transactional persistence, tests and EN/DE docs. No self-registration or automatic configuration delivery.

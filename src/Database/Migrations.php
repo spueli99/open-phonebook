@@ -27,6 +27,7 @@ use OpenPhonebook\Database\Migrations\Version202612160003;
 use OpenPhonebook\Database\Migrations\Version202612160004;
 use OpenPhonebook\Database\Migrations\Version202612160005;
 use OpenPhonebook\Database\Migrations\Version202612160006;
+use OpenPhonebook\Database\Migrations\Version202612160007;
 
 final class Migrations
 {
@@ -59,6 +60,7 @@ final class Migrations
             new Version202612160004(),
             new Version202612160005(),
             new Version202612160006(),
+            new Version202612160007(),
         ];
     }
 

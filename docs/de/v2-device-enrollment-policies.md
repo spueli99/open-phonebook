@@ -1,23 +1,16 @@
-# v0.2 – Zentrale Freigaberichtlinien für bekannte Endgeräte
+# v0.2 – Eine zentrale Modellfreigabe für die gesamte WEG
 
-Ziel ist, **nicht jedes Gerät mehrfach einzeln freigeben zu müssen**. Für bereits bekannte Geräte, die ein Administrator in der Geräteverwaltung erfasst, kann die Freigabe über eine einmalig festgelegte Richtlinie automatisch erfolgen.
+Die Freigaberichtlinie gilt **einmal für ein konkretes Gerätemodell samt Firmwareprofil – über alle Häuser hinweg**. Haus und Wohnung dienen ausschließlich der eindeutigen Zuordnung von Innenstationen, Außensprechstellen, IP-/Netzwerkdaten und Rufzielen. Es gibt keine gesonderte Freigabe je Haus.
 
-## Bedienung
+## Ablauf
 
-1. Auf der lokalen Appliance im HTTPS-geschützten Adminbereich `/v2/admin/enrollment/` das Gebäude und ein exaktes Geräte-/Firmwareprofil auswählen.
-2. Einmalig einstellen: **manuelle Freigabe (Standard)** oder **automatische Freigabe bei vertrauenswürdiger Administrator-Erfassung**.
-3. Die automatische Variante wird nur akzeptiert, wenn die Firmwareangabe hinterlegt und HTTP- oder HTTPS-Provisionierung für dieses Profil als `device_tested` nachgewiesen ist. Eine Herstellerbeschreibung genügt nicht.
-4. Neue, dem Gebäude und ggf. der Wohnung eindeutig zugeordnete Geräte werden in der bisherigen Inventarseite mit bekannter MAC-Adresse erfasst. Wenn die Richtlinie passt, erfolgt anschließend die normale Statusfreigabe ohne weiteren Klick.
-5. Bestehende Geräte und Sperren bleiben unverändert. Eine einzelne manuelle Freigabe ist weiterhin möglich.
+1. In der lokalen HTTPS-Administration unter `/v2/admin/enrollment/` das geprüfte Modell/Firmwareprofil auswählen und die **automatische Freigabe für bekannte Geräte** einmal einschalten.
+2. Voraussetzung: Firmwareprofil ist angegeben; die Unterstützung von HTTP- oder HTTPS-Provisionierung wurde am jeweiligen Geräteprofil getestet (`device_tested`). Die Herstellerdokumentation allein reicht nicht aus.
+3. Geräte über die Administration mit bekannter MAC-Adresse erfassen oder gesammelt unter `/v2/admin/enrollment/batch/` importieren. Für jedes Gerät werden Gebäude und gegebenenfalls Wohnung korrekt zugeordnet. Passt das zentral freigegebene Geräteprofil, wird der Status automatisch auf `approved` gesetzt. Kein zweiter Freigabeklick und keine vier Hausfreigaben.
+4. Unbekannte oder nicht erfasste Geräte werden nicht selbstständig aufgenommen; fehlende Hardwareprüfung und ungültige Zuordnungen bleiben gesperrt. Bereits gesperrte bzw. stillgelegte Geräte bleiben unverändert.
 
-Die Einstellung wird je **Gebäude und Geräte-/Firmwareprofil** in MariaDB gespeichert. Standard ist gesperrt. Änderungen erfolgen nur nach Admin-Anmeldung mit Berechtigung und CSRF-Schutz; Richtlinienänderung und Audit-Eintrag gehören zu derselben Transaktion.
+**Datenbankänderung:** Migration `202612160007_global_model_enrollment_policy` entfernt die alte gebäudebezogene Freigabetabelle und führt die globale Modellrichtlinie ein. Bestehende Hausfreigaben werden aus Sicherheitsgründen **nicht automatisch global übernommen**. Nach einem späteren Update muss das geprüfte Profil einmal bewusst zentral freigegeben werden. Die neue Regel ist standardmäßig aus. Änderungen werden mit Audit-Eintrag transaktional gespeichert; der Adminzugang benötigt HTTPS, Berechtigung und CSRF-Schutz.
 
-## Wichtig für spätere Vollautomatik
+**Bedeutung von „freigegeben“:** Die Freigabe ersetzt unnötige Verwaltungsbestätigungen, ist aber keine Gewähr für einen tatsächlich funktionierenden SIP-Ruf, Video oder Türöffnung. Für echte Provisionierung fehlen bislang die hardwaregeprüften herstellerspezifischen Konfigurationsgeneratoren und die sichere automatische Auslieferung. MAC-Adressen allein authentifizieren kein fremdes Gerät. Firewall/VLAN-Regeln bleiben die separate Zugriffssteuerung.
 
-**Eine unbekannte MAC-Adresse wird dadurch nicht selbstständig freigeschaltet.** MAC-Adressen sind keine sicheren Authentifizierungsnachweise. Das System akzeptiert im aktuellen Stand nur eine vertrauenswürdige Erfassung durch einen angemeldeten Administrator. Neue Geräte müssen bislang noch im Inventar angelegt werden; die gesonderte Freigabeklickfolge fällt bei passenden Richtlinien weg.
-
-Später kann eine **Sammelerfassung** bekannter MAC-Adressen (z. B. aus einer Tabelle) die manuelle Geräteeingabe ersetzen. Für wirklich automatisches Anschließen sind zusätzlich geräteseitige Bootstrap-Unterstützung, Hardware-Identitätsprüfung beziehungsweise vorab bekanntes Inventar, sichere Zugangsdaten, Richtlinien zur Rotation und ein geprüfter Herstelleradapter erforderlich.
-
-HTTP-Provisionierung bleibt ein isolierter Testweg und HTTPS für die Administration zwingend. Keine automatische Gerätebereitstellung oder Türöffnung. Die neue Datenbankmigration ist `202612160006_v2_device_enrollment_policies`. Vor einer späteren Installation: Datensicherung und kontrolliertes Update.
-
-Die Produktivgeräte, der Raspberry Pi und das Netzwerk wurden nicht verändert.
+Keine Änderungen an Raspberry Pi, produktiven Geräten oder Netzwerk.
