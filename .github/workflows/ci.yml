@@ -87,7 +87,9 @@ jobs:
 
     services:
       mariadb:
-        image: mariadb:11.4
+        # Docker Hub anonymous token endpoint can be rate-limited (HTTP 429).
+        # Use the AWS-hosted mirror of the same official image instead.
+        image: public.ecr.aws/docker/library/mariadb:11.4
         env:
           MARIADB_DATABASE: open_phonebook
           MARIADB_USER: open_phonebook
