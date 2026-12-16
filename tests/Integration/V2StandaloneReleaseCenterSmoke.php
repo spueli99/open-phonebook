@@ -122,19 +122,51 @@ if (!$rejected || count($catalog->allDevices()) !== 1) {
     throw new RuntimeException('Invalid building assignment was accepted.');
 }
 
-$_POST = [];
-$firstCredentials = $actions->execute('issue_new_credentials', 1);
+$deviceId = $catalog->allDevices()[0]->identity->deviceId;
+$_POST = ['device_id' => $deviceId];
+$firstCredentials = $actions->execute('issue_device_credentials', 1);
 
 if (
-    !str_starts_with($firstCredentials, 'MAC;GERAETE_ID;DATEINAME;EINMALPASSWORT')
+    !str_starts_with($firstCredentials, 'Neuer Gerätezugang für ')
     || !str_contains($firstCredentials, '02:aa:bb:cc:dd:08')
     || !str_contains($firstCredentials, '02aabbccdd08.cfg')
+    || !str_contains($firstCredentials, 'Einmalpasswort ')
 ) {
-    throw new RuntimeException('Automatic bulk device credential issuance failed.');
+    throw new RuntimeException('Individual T54W credential issuance failed.');
 }
 
-if ($actions->execute('issue_new_credentials', 1) !== 'Keine neuen Gerätezugänge erforderlich.') {
-    throw new RuntimeException('Existing issued credentials must not be reissued.');
+$initialProfile = $factory->provisioning()->currentProfile($deviceId);
+
+if (
+    $initialProfile === null
+    || $initialProfile->settings !== ['display_name' => 'WE08 Telefon']
+) {
+    throw new RuntimeException('The T54W initial profile was not published.');
+}
+
+$repeatDenied = false;
+
+try {
+    $actions->execute('issue_device_credentials', 1);
+} catch (InvalidArgumentException) {
+    $repeatDenied = true;
+}
+
+if (!$repeatDenied) {
+    throw new RuntimeException('Existing device credentials must never be shown again.');
+}
+
+$_POST = ['device_id' => 'unknown-device'];
+$unknownDenied = false;
+
+try {
+    $actions->execute('issue_device_credentials', 1);
+} catch (InvalidArgumentException) {
+    $unknownDenied = true;
+}
+
+if (!$unknownDenied) {
+    throw new RuntimeException('Unknown device received provisioning credentials.');
 }
 
 $overview = $factory->overview()->load();
