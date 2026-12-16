@@ -91,12 +91,14 @@ if (
     throw new RuntimeException('2N XML diff leaked values or missed changes.');
 }
 
-foreach ([
+$invalidXml = [
     '<!DOCTYPE DeviceDatabase [<!ENTITY x SYSTEM "file:///etc/passwd">]>'
         . '<DeviceDatabase>&x;</DeviceDatabase>',
     '<OtherModel><Target>sip:test@10.0.0.1</Target></OtherModel>',
     '<DeviceDatabase><Broken></DeviceDatabase>',
-] as $invalid) {
+];
+
+foreach ($invalidXml as $invalid) {
     try {
         $xml->compare($invalid, $after);
     } catch (InvalidArgumentException) {
