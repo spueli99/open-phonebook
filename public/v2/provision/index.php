@@ -117,12 +117,18 @@ try {
         exit;
     }
 
+    $adapters = [new PilotProbeAdapter()];
+
+    if ($config->get('provisioning.allow_yealink_t42u_lab') === true) {
+        $adapters[] = new YealinkT42uProvisioningAdapter();
+    }
+
     $service = new ProvisioningDeliveryService(
         $credentials,
         $devices,
         $repository,
         new ProvisioningTransportPolicy($config->get('provisioning.allow_http') === true),
-        [new PilotProbeAdapter(), new YealinkT42uProvisioningAdapter()]
+        $adapters
     );
 
     try {
