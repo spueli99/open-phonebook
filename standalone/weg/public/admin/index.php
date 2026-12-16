@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use OpenPhonebook\Security\CsrfToken;
+use OpenPhonebook\V2\Devices\CapabilityVerification;
 use OpenPhonebook\Security\Session;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
 use OpenPhonebook\V2\Admin\SqliteLocalAdminActions;
@@ -126,7 +127,7 @@ try {
         $verified = [];
 
         foreach ($repositories->catalog()->capabilities($model->id) as $capability => $status) {
-            if ($status === \\OpenPhonebook\\V2\\Devices\\CapabilityVerification::DeviceTested) {
+            if ($status === CapabilityVerification::DeviceTested) {
                 $verified[] = $capability;
             }
         }
