@@ -86,11 +86,13 @@ if ($approved->status !== DeviceLifecycleStatus::Approved) {
     throw new RuntimeException('Device approval failed.');
 }
 
-if ($catalog->changeDeviceStatus(
-    $deviceId,
-    DeviceLifecycleStatus::Registered,
-    DeviceLifecycleStatus::Suspended
-)) {
+if (
+    $catalog->changeDeviceStatus(
+        $deviceId,
+        DeviceLifecycleStatus::Registered,
+        DeviceLifecycleStatus::Suspended
+    )
+) {
     throw new RuntimeException('Stale lifecycle transition must be rejected.');
 }
 
