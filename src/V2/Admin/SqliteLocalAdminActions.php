@@ -223,6 +223,13 @@ final readonly class SqliteLocalAdminActions
                     $lines = ['MAC;GERAETE_ID;DATEINAME;EINMALPASSWORT'];
 
                     foreach ($candidates as [$device, $filename]) {
+                        if (
+                            $provisioning->credentialHash($device->identity->deviceId) !== null
+                            || !$policies->allowsAutoApproval($device->deviceModelId)
+                        ) {
+                            continue;
+                        }
+
                         $issued = $credentialService->issue($device->identity->deviceId);
                         $lines[] = $device->identity->macAddress . ';' . $issued->username
                             . ';' . $filename . ';' . $issued->password;
