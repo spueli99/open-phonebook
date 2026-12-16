@@ -24,7 +24,8 @@ final readonly class DeviceManagementService
 
         $model = $this->catalog->findModel($device->deviceModelId);
 
-        if ($model === null || $model->manufacturer !== $device->identity->manufacturer
+        if (
+            $model === null || $model->manufacturer !== $device->identity->manufacturer
             || $model->model !== $device->identity->model
         ) {
             throw new InvalidArgumentException('Device identity does not match the catalog model.');
