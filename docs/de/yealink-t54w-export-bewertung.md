@@ -38,9 +38,25 @@ Die offizielle 2N-Anleitung zeigt ein **PBX-loses SIP-Direct-Call-Szenario** zwi
 
 **Implementierungsfolge für Open Phonebook:** Für die Türstation die zuvor gespeicherten direkten SIP-Rufziele je WE als Datenbasis verwenden. Hersteller-Exporte und reale Gerätetests bestimmen die tatsächlichen 2N-Konfigurationsschlüssel. Für den T54W zunächst die minimale reine Audio-SIP-Konfiguration testen, statt T58W-Video-/DoorPhone-Parameter in den T54W-Renderer einzubauen. Es ist keine zusätzliche PBX erforderlich, solange die Geräte Direct-IP-SIP in unserem gerouteten Netz erfolgreich unterstützen.
 
+## Bestätigter Testgeräte-Stand (16.12.2026)
+
+Das Yealink-Webinterface des vorhandenen SIP-T54W zeigt:
+
+- **Firmware:** `96.87.0.20`
+- **Hardware:** `96.0.33.0.2.1.2`
+- **Gerätezertifikat:** ab Werk installiert.
+
+Yealink führt diesen Firmwarestand offiziell für SIP-T54W/T53/T57W (Release 25.02.2026). Yealink warnt bei diesem V87-Release ausdrücklich vor einem Downgrade auf ältere Versionen als V87. Daher **keinen Firmware-Downgrade** als Testabkürzung einplanen.
+
+Quellen: https://support.yealink.com/docs/sip-t54w/t53w-t53-t54w-t57w-96-87-0-20-firmware-release-note/8e3fac67467d487ba8bac7cbf47cd511 und https://support.yealink.com/docs/sip-t54w/get-started/3632e410450b40c2b76d1aa296c9472e .
+
+Das Webinterface zeigt außerdem die Sicherheitswarnung, dass der Benutzer `user` noch das Standardpasswort verwendet. Dieses muss am Telefon geändert werden, bevor das Gerät in den produktiven WEG-Zugang gelangt. **Keine Kennwörter dokumentieren**.
+
+Die Provisionierung soll in dieser Firmware mit einem Boot-Datei-Abruf und anschließenden referenzierten CFG-Dateien geprüft werden; der tatsächlich beobachtete Netzwerkabruf muss die bisherige Serverannahme zum MAC-Dateinamen bestätigen. Ein erfolgreicher Dateidownload allein beweist weder SIP-Direktruf noch DTMF-Türöffnung.
+
 ## Noch zur technischen Abnahme erforderlich
 
-- Exakter Firmwarestand aus dem T54W-Webinterface bzw. den Geräteinformationen.
+- Firmwarestand **96.87.0.20** und Hardwarestand **96.0.33.0.2.1.2** sind anhand des Geräte-Webinterfaces bestätigt.
 - Separater, redigierter Nachher-Export, nachdem **ein isolierter Testparameter** am T54W geändert wurde. Damit lässt sich der Herstellerparameter zuverlässig bestimmen, ohne einen kompletten Privatbestand zu übernehmen.
 - Kleiner gerätebezogener Funktionstest: `<MAC>.cfg`-Abruf (HTTP im isolierten WEG-Labor), SIP-Direktwahl an eine Test-Gegenstelle und Klingelverhalten. Kein Vollzugriff auf private SIP-Konten.
 
