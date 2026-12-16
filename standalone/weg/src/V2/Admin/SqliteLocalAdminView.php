@@ -93,10 +93,9 @@ final class SqliteLocalAdminView
             . '<label>Modell <input name="model" maxlength="100" required></label>'
             . '<label>Firmwareprofil <input name="firmware" maxlength="80" required></label>'
             . '<button>Modell erfassen</button></form>'
-            . '<h3>Modellprofile</h3>';
+            . '<h3>Alle Gerätetypen – Freigabestatus</h3>';
 
-        $body .= '</select></label>'
-            . '<h3>Alle Gerätetypen – Freigabestatus</h3>'
+        $body .= '<p>'
             . '<p>Eine Freigabe gilt für alle Häuser. Geräte sind erst nach tatsächlichem '
             . 'Firmware-/Hardwaretest für automatische Erfassung freigabefähig. '
             . 'Konfigurationsauslieferung bleibt bis zur Herstellerprüfung gesperrt.</p>'
