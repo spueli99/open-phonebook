@@ -33,7 +33,7 @@ final class ContactImportPreviewView
             . $errorHtml
             . '<p>' . Html::escape($translator->get('imports.help'))
             . '</p>'
-            . '<form method="post" enctype="multipart/form-data">'
+            . '<form class="import-form" method="post" enctype="multipart/form-data">'
             . '<input type="hidden" name="_csrf" value="'
             . Html::escape($csrfToken) . '">'
             . '<input type="hidden" name="address_book_id" value="'
@@ -159,7 +159,7 @@ final class ContactImportPreviewView
             )
             . '</p>'
             . $warningBlock
-            . '<form method="post" action="/address-books/import/confirm/">'
+            . '<form class="import-confirm-form" method="post" action="/address-books/import/confirm/">'
             . '<input type="hidden" name="_csrf" value="'
             . Html::escape($csrfToken) . '">'
             . '<input type="hidden" name="address_book_id" value="'
