@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Cleaned WEG-only distribution public URLs: `/install/` and `/admin/`, asset URL `/assets/admin.css`, root redirect `/`; removed `/v2/` public namespace from installable package while leaving source-only legacy application routes untouched.
+
 - Added a whitelist-only standalone WEG v0.2 release builder with its own minimal Composer manifest and public web root. No legacy routes, users, contacts, Google Sync, notifications or old config are shipped; CI tests package isolation and autoload. EN/DE deployment instructions updated.
 
 - Introduced a separate fresh WEG v0.2 setup at /v2/install/ with SQLite or MariaDB choice, standalone independent admin at /v2/local/, own credentials/config/install marker and v0.2-only tables. No use of legacy v0.1 installer, migrations or users; DB-specific CI smoke and EN/DE docs.
