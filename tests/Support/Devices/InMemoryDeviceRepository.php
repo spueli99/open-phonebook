@@ -52,6 +52,7 @@ final class InMemoryDeviceRepository implements DeviceRepositoryInterface
 
     public function create(
         int $ownerUserId,
+        string $publicId,
         string $name,
         ?string $vendor,
         ?string $model
@@ -63,7 +64,9 @@ final class InMemoryDeviceRepository implements DeviceRepositoryInterface
             $name,
             $vendor,
             $model,
-            true
+            true,
+            $publicId,
+            null
         );
 
         return $id;
@@ -91,7 +94,41 @@ final class InMemoryDeviceRepository implements DeviceRepositoryInterface
             $name,
             $vendor,
             $model,
-            $device->isActive
+            $device->isActive,
+            $device->publicId,
+            $device->unitId
+        );
+
+        return true;
+    }
+
+    public function setUnit(
+        int $deviceId,
+        int $ownerUserId,
+        ?int $unitId
+    ): bool {
+        $device = $this->findOwnedBy(
+            $deviceId,
+            $ownerUserId
+        );
+
+        if ($device === null) {
+            return false;
+        }
+
+        if ($device->unitId === $unitId) {
+            return true;
+        }
+
+        $this->devices[$deviceId] = new Device(
+            $device->id,
+            $device->ownerUserId,
+            $device->name,
+            $device->vendor,
+            $device->model,
+            $device->isActive,
+            $device->publicId,
+            $unitId
         );
 
         return true;
@@ -117,7 +154,9 @@ final class InMemoryDeviceRepository implements DeviceRepositoryInterface
             $device->name,
             $device->vendor,
             $device->model,
-            $active
+            $active,
+            $device->publicId,
+            $device->unitId
         );
 
         return true;
