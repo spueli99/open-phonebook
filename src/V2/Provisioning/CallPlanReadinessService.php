@@ -37,7 +37,13 @@ final readonly class CallPlanReadinessService
 
         $device = $this->catalog->findDevice($deviceId);
 
-        if ($device === null || $device->identity !== $plan->device) {
+        if (
+            $device === null
+            || $device->identity->deviceId !== $plan->device->deviceId
+            || $device->identity->macAddress !== $plan->device->macAddress
+            || $device->identity->manufacturer !== $plan->device->manufacturer
+            || $device->identity->model !== $plan->device->model
+        ) {
             return new CallPlanReadinessReport(CallPlanReadinessStatus::NoEligiblePlan);
         }
 
