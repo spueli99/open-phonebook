@@ -89,7 +89,6 @@ final readonly class LocalV2Installer
                 // Delivery still requires a verified model, approved device,
                 // per-device credentials, profile and compatible adapter.
                 'allow_http' => true,
-                'yealink_label_lab' => false,
             ],
         ]);
 
