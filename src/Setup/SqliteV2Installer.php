@@ -56,7 +56,17 @@ final readonly class SqliteV2Installer
             throw new RuntimeException('Private storage directory is unavailable.');
         }
 
-        $path = $directory . '/v2.sqlite';
+        $private = $directory . '/v2-private';
+
+        if (!is_dir($private) && !mkdir($private, 0700)) {
+            throw new RuntimeException('Cannot create private SQLite directory.');
+        }
+
+        if (is_link($private) || !is_dir($private) || !chmod($private, 0700)) {
+            throw new RuntimeException('SQLite directory is unsafe.');
+        }
+
+        $path = $private . '/openphonebook.sqlite';
 
         if (file_exists($path) || is_link($path)) {
             throw new RuntimeException('SQLite database already exists; refusing to overwrite.');
