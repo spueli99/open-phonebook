@@ -78,6 +78,19 @@ final class ModuleCatalogTest extends TestCase
         );
     }
 
+    public function testNonBooleanModuleOverrideIsRejected(): void
+    {
+        $catalog = ModuleCatalog::forProfile(
+            DeploymentProfile::Appliance
+        );
+
+        $this->expectException(InvalidArgumentException::class);
+
+        $catalog->withOverrides([
+            ModuleId::GoogleContacts->value => 'yes',
+        ]);
+    }
+
     public function testUnknownModuleOverrideIsRejected(): void
     {
         $catalog = ModuleCatalog::forProfile(
