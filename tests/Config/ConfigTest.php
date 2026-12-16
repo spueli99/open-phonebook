@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OpenPhonebook\Tests\Config;
 
 use OpenPhonebook\Config\Config;
+use OpenPhonebook\Config\DeploymentProfile;
 use PHPUnit\Framework\TestCase;
 
 final class ConfigTest extends TestCase
