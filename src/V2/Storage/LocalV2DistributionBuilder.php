@@ -37,6 +37,8 @@ final class LocalV2DistributionBuilder
         'src/Web/SecurityHeaders.php',
         'standalone/weg/public/install/index.php',
         'standalone/weg/public/admin/index.php',
+        'standalone/weg/public/provision/index.php',
+        'standalone/weg/public/provision/.htaccess',
         'standalone/weg/src/V2/Admin/SqliteLocalAdminView.php',
         'public/v2/assets/admin.css',
         'public/v2/assets/.htaccess',
@@ -95,6 +97,8 @@ final class LocalV2DistributionBuilder
                 'standalone/weg/composer.json' => 'composer.json',
                 'standalone/weg/public/install/index.php' => 'public/install/index.php',
                 'standalone/weg/public/admin/index.php' => 'public/admin/index.php',
+                'standalone/weg/public/provision/index.php' => 'public/provision/index.php',
+                'standalone/weg/public/provision/.htaccess' => 'public/provision/.htaccess',
                 'standalone/weg/src/V2/Admin/SqliteLocalAdminView.php'
                     => 'src/V2/Admin/SqliteLocalAdminView.php',
                 'public/v2/assets/admin.css' => 'public/assets/admin.css',
