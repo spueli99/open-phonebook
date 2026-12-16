@@ -21,6 +21,7 @@ use OpenPhonebook\V2\Devices\DeviceModel;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
 use OpenPhonebook\V2\Devices\TrustedDeviceBatchEnrollmentService;
 use OpenPhonebook\V2\Devices\TrustedDeviceEnrollmentService;
+use OpenPhonebook\V2\Devices\TrustedDeviceSingleEnrollmentService;
 use OpenPhonebook\V2\Telephony\DirectSipDestination;
 use OpenPhonebook\V2\Telephony\UnitCallTargets;
 use OpenPhonebook\Web\Request;
@@ -149,6 +150,34 @@ final readonly class SqliteLocalAdminActions
 
                 $policies->setAutoApproval($modelId, $mode === 'trusted', $actorId);
                 return 'WEG-weite Modellrichtlinie aktualisiert.';
+
+            case 'register_device':
+                $buildingId = Request::postPositiveInt('building_id');
+                $unitIdRaw = Request::postString('unit_id');
+                $unitId = $unitIdRaw === '' ? null : Request::postPositiveInt('unit_id');
+                $enrollment = new TrustedDeviceEnrollmentService(
+                    new DeviceManagementService($catalog, $locationsRepo),
+                    $catalog,
+                    $locationsRepo,
+                    $policies
+                );
+                $registered = (new TrustedDeviceSingleEnrollmentService(
+                    $this->database,
+                    $catalog,
+                    $locationsRepo,
+                    $enrollment
+                ))->register(
+                    $buildingId,
+                    $unitId,
+                    Request::postString('model_id'),
+                    Request::postString('mac_address'),
+                    Request::postString('display_name'),
+                    $actorId
+                );
+
+                return $registered->status === DeviceLifecycleStatus::Approved
+                    ? 'Gerät erfasst und gemäß geprüfter WEG-Richtlinie freigegeben.'
+                    : 'Gerät erfasst; automatische Freigabe und Provisionierung sind noch gesperrt.';
 
             case 'batch':
                 $enrollment = new TrustedDeviceEnrollmentService(
