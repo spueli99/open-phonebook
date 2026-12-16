@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Added read-only vendor-neutral device-to-unit SIP call-plan resolution for approved, active devices with validated site/building/unit linkage, deterministic change fingerprint, unit and MariaDB lifecycle smoke tests and bilingual documentation. No device-facing delivery.
+
 - Added offline 2N/Fanvil vendor-fixture inspector, SHA-256 evidence CLI, security tests and EN/DE workflow docs. Hardened opt-in Yealink T54W label-only renderer to reject mismatched device ID and unreviewed settings. No vendor SIP configuration emitted.
 
 - Added HTTPS-only, admin-authorized v0.2 unit direct-SIP target editor, CSRF protected changes and transactional sanitized audit events; new view security tests and EN/DE operational documentation. No live SIP or provisioning changes.
