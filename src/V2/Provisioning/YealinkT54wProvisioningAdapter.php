@@ -7,12 +7,12 @@ namespace OpenPhonebook\V2\Provisioning;
 use InvalidArgumentException;
 use OpenPhonebook\V2\Devices\DeviceIdentity;
 
-final class YealinkT42uProvisioningAdapter implements VendorProvisioningAdapterInterface
+final class YealinkT54wProvisioningAdapter implements VendorProvisioningAdapterInterface
 {
     public function supports(DeviceIdentity $device): bool
     {
         return $device->manufacturer === 'Yealink'
-            && $device->model === 'SIP-T42U';
+            && $device->model === 'SIP-T54W';
     }
 
     public function render(

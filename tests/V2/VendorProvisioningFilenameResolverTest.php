@@ -38,9 +38,9 @@ final class VendorProvisioningFilenameResolverTest extends TestCase
         }
     }
 
-    public function testYealinkT42uUsesLowercaseMacCfg(): void
+    public function testYealinkT54wUsesLowercaseMacCfg(): void
     {
-        $device = new DeviceIdentity('device-03', 'Yealink', 'SIP-T42U', '00:15:65:74:B1:50');
+        $device = new DeviceIdentity('device-03', 'Yealink', 'SIP-T54W', '00:15:65:74:B1:50');
         $resolver = new VendorProvisioningFilenameResolver();
 
         self::assertSame('00156574b150.cfg', $resolver->forDevice($device)?->fileName);
