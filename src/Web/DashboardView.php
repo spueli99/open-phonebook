@@ -59,7 +59,7 @@ final class DashboardView
             . '<title>' . Html::escape($translator->get('dashboard.title'))
             . ' · Open Phonebook</title>'
             . '<link rel="stylesheet" href="/assets/app.css">'
-            . '</head><body>' . AppChrome::header() . '<main class="dashboard-shell">'
+            . '</head><body>' . AppChrome::header($translator) . '<main class="dashboard-shell">'
             . '<header class="dashboard-header">'
             . '<div><h1>'
             . Html::escape($translator->get('dashboard.title'))
