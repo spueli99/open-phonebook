@@ -98,12 +98,30 @@ $actions->execute('create_building', 1);
 $building = $factory->overview()->load()->buildings[0];
 $_POST = ['building_id' => (string) $building->id, 'name' => 'Wohnung 08', 'code' => 'WE08'];
 $actions->execute('create_unit', 1);
+$unit = $factory->overview()->load()->units[0];
 $_POST = [
     'building_id' => (string) $building->id,
+    'unit_id' => (string) $unit->id,
     'model_id' => $profile->id,
-    'entries' => 'WE08;02:aa:bb:cc:dd:08;WE08 Telefon',
+    'mac_address' => '02:aa:bb:cc:dd:08',
+    'display_name' => 'WE08 Telefon',
 ];
-$actions->execute('batch', 1);
+$actions->execute('register_device', 1);
+
+// A station cannot silently be attached to a different building.
+$_POST['building_id'] = '999';
+$rejected = false;
+
+try {
+    $actions->execute('register_device', 1);
+} catch (InvalidArgumentException) {
+    $rejected = true;
+}
+
+if (!$rejected || count($catalog->allDevices()) !== 1) {
+    throw new RuntimeException('Invalid building assignment was accepted.');
+}
+
 $_POST = [];
 $firstCredentials = $actions->execute('issue_new_credentials', 1);
 
