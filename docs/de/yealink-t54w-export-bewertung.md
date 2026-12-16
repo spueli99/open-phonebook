@@ -54,6 +54,14 @@ Das Webinterface zeigt außerdem die Sicherheitswarnung, dass der Benutzer `user
 
 Die Provisionierung soll in dieser Firmware mit einem Boot-Datei-Abruf und anschließenden referenzierten CFG-Dateien geprüft werden; der tatsächlich beobachtete Netzwerkabruf muss die bisherige Serverannahme zum MAC-Dateinamen bestätigen. Ein erfolgreicher Dateidownload allein beweist weder SIP-Direktruf noch DTMF-Türöffnung.
 
+## Aktueller Ablauf für einen zuvor angelegten T54W (Labor)
+
+Die Geräteverwaltung erzeugt einen **Testzugang für genau ein ausgewähltes, bereits genehmigtes T54W** mit dem im Webinterface bestätigten Firmwareprofil `96.87.0.20`. Ein vorhandenes Gerätepasswort wird nicht überschrieben; ein zweiter Versuch wird abgewiesen. Mit dem Zugang wird bei Bedarf ein minimales Konfigurationsprofil veröffentlicht, das ausschließlich den geprüften Anzeigenamen (`account.1.label` und `account.1.display_name`) enthält. Ein Name mit ungeeigneten Zeichen wird abgewiesen, nicht stillschweigend geändert.
+
+Der Server stellt eine gerätebezogene `<mac>.cfg` erst bereit, wenn **alle** Bedingungen erfüllt sind: vorab angelegtes Gerät, korrekte Gerätekennung samt Passwort, aktiver genehmigter Gerätestatus, global freigegebenes Modell und für den Transport tatsächlich bestätigte Provisionierungsfunktion, vorhandenes Profil und passender Renderer. Die eingeschränkte Yealink-Auslieferung erfordert zusätzlich die ausdrückliche **Yealink-Laboradapter-Freigabe** in der privaten Konfiguration. Unbekannte MAC-Adressen dürfen sich nie selbst registrieren.
+
+**Keine vollständige SIP-Konfiguration:** Der initiale T54W-Testzugang übernimmt weder alte SIP-Konten, WLAN-Einstellungen, private Zugangsdaten noch eine Türöffnerfunktion. Der bestehende Offline-Speed-Dial-Renderer ist nicht mit der produktiven Auslieferung verbunden. Eine direkte Tür-SIP-Adresse ist getrennt von den SIP-Rufzielen **zur Wohnung** festzulegen, damit kein falsch gerichteter Direktwahl-Eintrag entsteht. Erst ein echter Test am T54W kann weitere Parameter rechtfertigen.
+
 ## Noch zur technischen Abnahme erforderlich
 
 - Firmwarestand **96.87.0.20** und Hardwarestand **96.0.33.0.2.1.2** sind anhand des Geräte-Webinterfaces bestätigt.
