@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Added HTTPS-only admin batch enrollment for up to 100 pre-known device MACs per building/model, all-or-nothing MariaDB transaction, policy-driven approval, aggregate-only audit, input tests and bilingual documentation. No device discovery or live provisioning.
+
 - Added default-off building+model/firmware trusted administrator device auto-approval policy, HTTPS-only policy page, audited transactional persistence, tests and EN/DE docs. No self-registration or automatic configuration delivery.
 
 - Added read-only device call-plan readiness assessment with tested-capability and exact firmware gates, explicit vendor opt-in contract, non-secret local CLI, negative PHPUnit cases and EN/DE docs. No new device-facing provisioning functionality.

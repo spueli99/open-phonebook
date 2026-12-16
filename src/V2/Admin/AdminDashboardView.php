@@ -25,6 +25,7 @@ final class AdminDashboardView
             . '<a href="#locations">Standorte und Wohnungen</a>'
             . '<a href="#inventory">Geräte</a>'
             . '<a href="/v2/admin/enrollment/">Automatische Freigabe</a>'
+            . '<a href="/v2/admin/enrollment/batch/">Geräte-Sammelerfassung</a>'
             . '<a href="#models">Gerätemodelle</a>'
             . '<a href="#provisioning">Provisionierung</a>'
             . '<a href="/v2/admin/call-targets/">SIP-Rufziele</a>'
