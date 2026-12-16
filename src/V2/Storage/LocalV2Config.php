@@ -55,11 +55,6 @@ final readonly class LocalV2Config
         return $key;
     }
 
-    public function provisioningEnabled(): bool
-    {
-        return ($this->values['provisioning']['enabled'] ?? false) === true;
-    }
-
     public function allowHttpProvisioning(): bool
     {
         return ($this->values['provisioning']['allow_http'] ?? false) === true;
