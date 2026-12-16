@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+use OpenPhonebook\Security\CsrfToken;
+use OpenPhonebook\Security\Session;
+use OpenPhonebook\V2\Admin\SqliteAdminOverviewRepository;
+use OpenPhonebook\V2\Admin\SqliteLocalAdminActions;
+use OpenPhonebook\V2\Admin\SqliteLocalAdminView;
+use OpenPhonebook\V2\Storage\SqliteV2Appliance;
+use OpenPhonebook\Web\Request;
+use OpenPhonebook\Web\SecurityHeaders;
+
+$root = dirname(__DIR__, 3);
+$autoload = $root . '/vendor/autoload.php';
+
+if (!is_file($autoload)) {
+    http_response_code(503);
+    exit;
+}
+
+require $autoload;
+SecurityHeaders::sendHtml();
+header('Cache-Control: no-store, private');
+
+if (!Request::isHttps()) {
+    http_response_code(403);
+    exit;
+}
+
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+if (!in_array($method, ['GET', 'POST'], true)) {
+    http_response_code(405);
+    header('Allow: GET, POST');
+    exit;
+}
+
+try {
+    $app = SqliteV2Appliance::boot($root);
+    Session::start(true);
+    $token = CsrfToken::issue();
+
+    $id = $_SESSION['v2_sqlite_admin_id'] ?? null;
+    $epoch = $_SESSION['v2_sqlite_admin_epoch'] ?? null;
+    $authenticated = is_int($id) && is_int($epoch)
+        && $app->authentication->sessionValid($id, $epoch);
+
+    if ($method === 'POST' && !CsrfToken::verify(Request::postString('csrf'))) {
+        http_response_code(403);
+        exit;
+    }
+
+    if (!$authenticated) {
+        unset($_SESSION['v2_sqlite_admin_id'], $_SESSION['v2_sqlite_admin_epoch']);
+
+        if ($method === 'POST' && Request::postString('action') === 'login') {
+            $login = $app->authentication->authenticate(
+                Request::postString('username'),
+                Request::postPassword('password'),
+                Request::clientIp()
+            );
+
+            if ($login !== null) {
+                Session::regenerate();
+                $_SESSION['v2_sqlite_admin_id'] = $login['id'];
+                $_SESSION['v2_sqlite_admin_epoch'] = $login['epoch'];
+                CsrfToken::rotate();
+                header('Location: /v2/local/', true, 303);
+                exit;
+            }
+
+            http_response_code(401);
+        }
+
+        $error = $method === 'POST' ? '<p role="alert">Anmeldung fehlgeschlagen.</p>' : '';
+
+        echo '<!doctype html><html lang="de"><head><meta charset="utf-8">'
+            . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            . '<title>Lokale SQLite-Administration</title>'
+            . '<link rel="stylesheet" href="/v2/assets/admin.css"></head><body>'
+            . '<main style="max-width:28rem;margin:3rem auto;padding:1rem">'
+            . '<h1>Open Phonebook v0.2</h1><p>Lokale SQLite-Administration</p>'
+            . $error
+            . '<form method="post" action="/v2/local/">'
+            . '<input type="hidden" name="action" value="login">'
+            . '<input type="hidden" name="csrf" value="' . $token . '">'
+            . '<label>Benutzername<input autocomplete="username" name="username" required></label>'
+            . '<label>Passwort<input type="password" autocomplete="current-password" '
+            . 'name="password" required></label>'
+            . '<button type="submit">Anmelden</button></form></main></body></html>';
+        exit;
+    }
+
+    if ($method === 'POST') {
+        if (Request::postString('action') === 'logout') {
+            unset($_SESSION['v2_sqlite_admin_id'], $_SESSION['v2_sqlite_admin_epoch']);
+            Session::regenerate();
+            CsrfToken::rotate();
+            header('Location: /v2/local/', true, 303);
+            exit;
+        }
+
+        try {
+            $notice = (new SqliteLocalAdminActions($app->database))->execute(
+                Request::postString('action'),
+                $id
+            );
+        } catch (Throwable) {
+            $notice = 'Änderung nicht gespeichert. Bitte Eingaben und Freigabe prüfen.';
+        }
+
+        $_SESSION['v2_sqlite_flash'] = $notice;
+        header('Location: /v2/local/', true, 303);
+        exit;
+    }
+
+    $flash = $_SESSION['v2_sqlite_flash'] ?? '';
+    unset($_SESSION['v2_sqlite_flash']);
+
+    echo SqliteLocalAdminView::render(
+        (new SqliteAdminOverviewRepository($app->database))->load(),
+        $token,
+        is_string($flash) ? $flash : ''
+    );
+} catch (Throwable) {
+    http_response_code(503);
+    echo 'Local administration unavailable.';
+}
