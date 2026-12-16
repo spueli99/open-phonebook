@@ -1,4 +1,6 @@
 ## Unreleased — v0.2 development branch
+
+- Prepared the already available Yealink SIP-T54W for offline hardware testing: T54W admin firmware/SIP/credential readiness, private local CFG before/after diff with no value disclosure, explicit model-common CFG warning, EN/DE device test instructions and coverage in standalone WEG ZIP. Actual direct SIP vendor delivery remains blocked until accepted on hardware.
 - Prepared Fanvil i506W for future physical acceptance: read-only WEG admin readiness for firmware, unit/direct-SIP plan and device credentials; local secret-free text CFG export diff with strict bounds; EN/DE device-test runbook and standalone package inclusion. No untested SIP, video or door-release renderer enabled.
 
 
