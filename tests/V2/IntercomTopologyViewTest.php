@@ -11,6 +11,7 @@ use OpenPhonebook\V2\Admin\IntercomTopologyView;
 use OpenPhonebook\V2\Devices\DeviceIdentity;
 use OpenPhonebook\V2\Devices\DeviceLifecycleStatus;
 use OpenPhonebook\V2\Devices\ManagedDevice;
+use OpenPhonebook\V2\Provisioning\TwoNBuildingCallPlan;
 use PHPUnit\Framework\TestCase;
 
 final class IntercomTopologyViewTest extends TestCase
@@ -99,4 +100,55 @@ final class IntercomTopologyViewTest extends TestCase
         self::assertSame(2, substr_count($html, 'Kein Gerät erfasst'));
         self::assertSame(0, substr_count($html, 'class="topology-device"'));
     }
+    public function testRendersOnlySavedSipTargetsFromMatchingBuildingPlan(): void
+    {
+        $building = new Building(5, 1, 'building-id', 'Haus 5', 'H05', true);
+        $unit = new Unit(8, 5, 'unit-id', 'Wohnung 08', 'WE08', true);
+        $other = new Unit(9, 5, 'other-id', 'Wohnung 09', 'WE09', true);
+        $plan = new TwoNBuildingCallPlan(5, [
+            [
+                'unit_id' => 8,
+                'code' => 'WE08',
+                'destinations' => [
+                    'sip:we08@10.30.8.20',
+                    'sip:we08@10.30.8.21',
+                ],
+            ],
+            [
+                'unit_id' => 9,
+                'code' => 'WE09',
+                'destinations' => [],
+            ],
+        ], ['Kein Direkt-SIP-Rufziel für WE09.']);
+
+        $html = IntercomTopologyView::render(
+            new AdminOverview([], [$building], [$unit, $other], [], []),
+            [$plan]
+        );
+
+        self::assertStringContainsString('2 gespeicherte SIP-Rufziele', $html);
+        self::assertStringContainsString('sip:we08@10.30.8.20', $html);
+        self::assertStringContainsString('sip:we08@10.30.8.21', $html);
+        self::assertStringContainsString('Kein SIP-Rufziel hinterlegt', $html);
+        self::assertStringContainsString('keine geprüfte Rufverbindung', $html);
+        self::assertSame(2, substr_count($html, '<li><code>'));
+    }
+
+    public function testIgnoresPlansOfOtherBuildings(): void
+    {
+        $building = new Building(1, 1, 'building-id', 'Haus 1', 'H01', true);
+        $unit = new Unit(1, 1, 'unit-id', 'Wohnung 01', 'WE01', true);
+        $foreign = new TwoNBuildingCallPlan(5, [
+            ['unit_id' => 1, 'code' => 'WE01', 'destinations' => ['sip:wrong@10.30.8.20']],
+        ], []);
+
+        $html = IntercomTopologyView::render(
+            new AdminOverview([], [$building], [$unit], [], []),
+            [$foreign]
+        );
+
+        self::assertStringNotContainsString('sip:wrong@', $html);
+        self::assertStringNotContainsString('gespeicherte SIP-Rufziele', $html);
+    }
+
 }
