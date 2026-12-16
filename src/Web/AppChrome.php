@@ -8,20 +8,27 @@ use OpenPhonebook\I18n\Translator;
 
 final class AppChrome
 {
-    public static function header(Translator $translator): string
-    {
+    public static function header(
+        Translator $translator,
+        ?string $csrfToken = null
+    ): string {
         return '<header class="app-header">'
-            . '<div class="app-header-inner">'
+            . '<div class="app-shell"><div class="app-header-row">'
             . '<a class="app-brand" href="/" aria-label="Open Phonebook">'
             . '<span class="app-brand-mark" aria-hidden="true">'
             . self::phoneIcon()
             . '</span><span class="app-brand-text">Open Phonebook</span>'
             . '</a>'
-            . self::primaryNavigation($translator)
             . '<div class="app-header-actions">'
+            . self::primaryNavigation($translator)
+            . self::logoutControl($translator, $csrfToken)
+            . '<div class="app-header-utility-group">'
             . '<button class="app-utility-button app-theme-toggle" '
-            . 'type="button" aria-label="Change appearance" '
-            . 'title="Change appearance">'
+            . 'type="button" aria-label="'
+            . Html::escape($translator->get('ui.theme_toggle'))
+            . '" title="'
+            . Html::escape($translator->get('ui.theme_toggle'))
+            . '">'
             . '<span class="theme-icon theme-icon-sun" aria-hidden="true">'
             . self::sunIcon()
             . '</span>'
@@ -29,14 +36,14 @@ final class AppChrome
             . self::moonIcon()
             . '</span>'
             . '</button>'
-            . '</div></div></header>'
+            . '</div></div></div></div></header>'
             . '<script src="/assets/theme.js" defer></script>';
     }
 
     public static function footer(): string
     {
         return '<footer class="app-footer">'
-            . '<div class="app-footer-inner">'
+            . '<div class="app-shell app-footer-inner">'
             . '<span>&copy; ' . date('Y') . ' Open Phonebook</span>'
             . '<span aria-hidden="true">·</span>'
             . '<span>Self-hosted contact hub</span>'
@@ -56,13 +63,30 @@ final class AppChrome
         $links = '';
 
         foreach ($items as [$href, $label]) {
-            $links .= '<a href="' . Html::escape($href) . '">'
+            $links .= '<a class="app-nav-button" href="'
+                . Html::escape($href) . '">'
                 . Html::escape($label) . '</a>';
         }
 
         return '<nav class="app-primary-nav" aria-label="'
-            . Html::escape($translator->get('nav.dashboard'))
+            . Html::escape($translator->get('ui.primary_navigation'))
             . '">' . $links . '</nav>';
+    }
+
+    private static function logoutControl(
+        Translator $translator,
+        ?string $csrfToken
+    ): string {
+        if ($csrfToken === null) {
+            return '';
+        }
+
+        return '<form method="post" action="/logout/" class="app-header-logout">'
+            . '<input type="hidden" name="_csrf" value="'
+            . Html::escape($csrfToken) . '">'
+            . '<button class="app-nav-button" type="submit">'
+            . Html::escape($translator->get('auth.logout'))
+            . '</button></form>';
     }
 
     private static function phoneIcon(): string
