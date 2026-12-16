@@ -48,6 +48,31 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
         );
     }
 
+    public function allModels(): array
+    {
+        $statement = $this->database->query(
+            'SELECT id, manufacturer, model, firmware_profile
+             FROM v2_device_models ORDER BY manufacturer, model, firmware_profile, id'
+        );
+
+        if ($statement === false) {
+            throw new RuntimeException('Cannot list device models.');
+        }
+
+        $models = [];
+
+        while (($row = $statement->fetch(PDO::FETCH_ASSOC)) !== false) {
+            $models[] = new DeviceModel(
+                (string) $row['id'],
+                (string) $row['manufacturer'],
+                (string) $row['model'],
+                (string) $row['firmware_profile']
+            );
+        }
+
+        return $models;
+    }
+
     public function setCapability(
         string $modelId,
         DeviceCapability $capability,
@@ -125,6 +150,29 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
         return $statement->rowCount() === 1;
     }
 
+    public function allDevices(): array
+    {
+        $statement = $this->database->query(
+            'SELECT d.id, d.device_model_id, d.building_id, d.unit_id, d.mac_address,
+                    d.display_name, d.is_active, d.lifecycle_status, m.manufacturer, m.model
+             FROM v2_managed_devices d
+             INNER JOIN v2_device_models m ON m.id = d.device_model_id
+             ORDER BY d.display_name, d.id'
+        );
+
+        if ($statement === false) {
+            throw new RuntimeException('Cannot list managed devices.');
+        }
+
+        $devices = [];
+
+        while (($row = $statement->fetch(PDO::FETCH_ASSOC)) !== false) {
+            $devices[] = $this->hydrateDevice($row);
+        }
+
+        return $devices;
+    }
+
     public function findDevice(string $id): ?ManagedDevice
     {
         $statement = $this->database->prepare(
@@ -141,6 +189,14 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
             return null;
         }
 
+        return $this->hydrateDevice($row);
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private function hydrateDevice(array $row): ManagedDevice
+    {
         return new ManagedDevice(
             new DeviceIdentity(
                 (string) $row['id'],
