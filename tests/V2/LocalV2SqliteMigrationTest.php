@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OpenPhonebook\Tests\V2;
 
 use OpenPhonebook\V2\Admin\SqliteLocalAdminActions;
+use OpenPhonebook\V2\Provisioning\BuildingDoorProfileRepository;
 use OpenPhonebook\V2\Storage\LocalV2Appliance;
 use OpenPhonebook\V2\Storage\LocalV2Config;
 use OpenPhonebook\V2\Storage\LocalV2Installer;
@@ -61,6 +62,11 @@ final class LocalV2SqliteMigrationTest extends TestCase
         $_POST = ['unit_id' => (string) $unit->id, 'targets' => 'sip:we08@10.30.8.20'];
         $actions->execute('call_targets', 1);
 
+        (new BuildingDoorProfileRepository(
+            $app->database,
+            LocalV2Config::load($source)->key()
+        ))->save($building->id, 'sip:door@10.30.30.5', '273849');
+
         $password = 'strong-migration-passphrase-2026';
         LocalV2SqliteMigration::export($source, $archive, $password);
 
@@ -87,6 +93,14 @@ final class LocalV2SqliteMigrationTest extends TestCase
             LocalV2Config::load($source)->key(),
             LocalV2Config::load($target)->key()
         );
+        $restoredDoor = (new BuildingDoorProfileRepository(
+            $restored->database,
+            LocalV2Config::load($target)->key()
+        ))->forBuilding($building->id);
+        self::assertNotNull($restoredDoor);
+        self::assertSame('sip:door@10.30.30.5', $restoredDoor['sip_uri']);
+        self::assertSame('273849', $restoredDoor['dtmf_code']);
+
         self::assertTrue(LocalV2Config::load($source)->allowHttpProvisioning());
         self::assertSame(
             LocalV2Config::load($source)->allowHttpProvisioning(),
