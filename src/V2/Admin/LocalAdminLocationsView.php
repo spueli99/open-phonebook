@@ -31,15 +31,27 @@ final class LocalAdminLocationsView
                     continue;
                 }
 
-                $html .= '<p><strong>' . $esc($building->name) . '</strong>: ';
+                $html .= '<div class="location-building"><h4>' . $esc($building->name)
+                    . '</h4>' . LocalAdminDeviceRegistrationView::render(
+                        $overview,
+                        $csrf,
+                        $building->id,
+                        null
+                    ) . '<div class="location-apartments">';
 
                 $foundUnit = false;
 
                 foreach ($overview->units as $unit) {
                     if ($unit->buildingId === $building->id) {
                         $foundUnit = true;
-                        $html .= '<span class="unit-label">'
-                            . $esc($unit->code ?? $unit->name) . '</span> ';
+                        $html .= '<div class="location-apartment"><strong>'
+                            . $esc($unit->code ?? $unit->name) . '</strong>'
+                            . LocalAdminDeviceRegistrationView::render(
+                                $overview,
+                                $csrf,
+                                $building->id,
+                                $unit->id
+                            ) . '</div>';
                     }
                 }
 
@@ -47,7 +59,7 @@ final class LocalAdminLocationsView
                     $html .= '<span class="muted">Keine Wohnungen erfasst</span>';
                 }
 
-                $html .= '</p>';
+                $html .= '</div></div>';
             }
         }
 
