@@ -34,7 +34,8 @@ final class DeviceBatchInput
                 throw new InvalidArgumentException('Empty lines are not allowed.');
             }
 
-            $parts = str_getcsv($line, ';', '"', '');
+            $separator = str_contains($line, "\t") ? "\t" : ';';
+            $parts = str_getcsv($line, $separator, '"', '');
 
             if (count($parts) !== 3) {
                 throw new InvalidArgumentException('Each row needs three columns.');
