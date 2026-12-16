@@ -53,10 +53,6 @@ return [
     ],
     'v2' => [
         'admin_enabled' => false,
-        'sqlite' => [
-            'enabled' => false,
-            'path' => null,
-        ],
     ],
     'provisioning' => [
         'enabled' => false,
