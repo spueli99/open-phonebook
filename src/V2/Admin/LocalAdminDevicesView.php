@@ -39,6 +39,20 @@ final class LocalAdminDevicesView
                 }
             }
 
+            $isT54wTestFirmware = false;
+
+            foreach ($overview->models as $model) {
+                if (
+                    $model->id === $device->deviceModelId
+                    && $model->manufacturer === 'Yealink'
+                    && $model->model === 'SIP-T54W'
+                    && $model->firmwareProfile === '96.87.0.20'
+                ) {
+                    $isT54wTestFirmware = true;
+                    break;
+                }
+            }
+
             $html .= '<tr><td>' . $esc($device->displayName) . '</td>'
                 . '<td>' . $esc($device->identity->manufacturer . ' / '
                     . $device->identity->model) . '</td>'
@@ -48,8 +62,7 @@ final class LocalAdminDevicesView
             if (
                 $device->isActive
                 && $device->status->value === 'approved'
-                && $device->identity->manufacturer === 'Yealink'
-                && $device->identity->model === 'SIP-T54W'
+                && $isT54wTestFirmware
                 && !($credentialStatus[$device->identity->deviceId] ?? false)
             ) {
                 $html .= LocalAdminFormView::start($csrf, 'issue_device_credentials')
