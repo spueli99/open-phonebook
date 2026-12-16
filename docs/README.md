@@ -3,6 +3,7 @@
 - [v0.2 greenfield foundation (in development)](v2-foundation.md)
 - [v0.2 device catalog and data model](v2-device-catalog.md)
 - [v0.2 device lifecycle and building assignment](v2-device-lifecycle.md)
+- [v0.2 secure provisioning core](v2-provisioning-core.md)
 
 - [Architecture](architecture.md)
 - [Local appliance architecture](local-appliance.md)
