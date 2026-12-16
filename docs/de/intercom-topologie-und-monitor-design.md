@@ -1,0 +1,32 @@
+# Open Phonebook – WEG-Monitor-Design und Intercom-Topologie
+
+**Entwicklungsstand: 16.12.2026 · Noch nicht produktiv freigegeben**
+
+## Geltungsbereich
+
+Die eigenständige Open-Phonebook-WEG-Anwendung übernimmt das Erscheinungsbild des WEG Network Monitor v0.3.34 FINAL: dunkle Sidebar (244 px), Navy-/Cyan-Farbtöne, kartenbasierte Übersichten, kompakte Tabellen, Fußzeile, responsive Navigation und umschaltbares Theme. Monitor-Backend, Netzwerk-Messwerte und Betriebsdienste werden nicht kopiert. Die historische Kontaktverwaltung bleibt separat.
+
+Die WEG-Anwendung wird ausschließlich aus dem whitelist-basierten Standalone-Paket erstellt. Öffentlich sind dort `/install/` und `/admin/` (nicht `/v2/install/` oder das alte `/setup/`). SQLite und MariaDB sind alternative Erstinstallations-Datenbanken für dieselbe Anwendung.
+
+## Aktuelle Topologie
+
+- Die Komponente `IntercomTopologyView` stellt **gespeicherte** Häuser, Wohnungen und Geräte dar.
+- Gebäudegeräte ohne Wohnungszuordnung erscheinen im Türstationsbereich. Dies beweist **nicht**, dass es sich bereits um eine funktionsfähige 2N-Türstation handelt.
+- Beliebig viele erfasste Wohnungsendgeräte können einer WE zugeordnet sein. Aufklappbare Details zeigen Hersteller, Modell, MAC, Geräte-ID und gespeicherten Gerätestatus.
+- Vorhandene Direkt-SIP-Rufziele werden **nur lesend** aus `TwoNBuildingCallPlan` je Gebäude und Wohnung ergänzt. Bis zu vier hinterlegte Ziele werden in der Reihenfolge des gespeicherten Rufplans angezeigt. Ein fehlender Rufplan erscheint als fehlend.
+- **Keine** der dargestellten Linien oder SIP-Adressen bestätigen Erreichbarkeit, tatsächlichen Klingelvorgang, Videobild oder Türöffnung.
+- HTML-Ausgaben sind escaped, Bedienung der Gerätedetails und Rufziele erfolgt per nativen `details/summary`-Elementen und Tastatur. Keine zusätzlichen Frameworks oder unkontrollierten Netzwerkanfragen.
+
+## Noch offen
+
+- Pixelgenaue, über alle Seiten einheitliche Übernahme der Original-Monitor-Assets mit Browser-Screenshots in beiden Themes.
+- Eine eigene, vollständige Topologieseite mit Zoom, Filter, Suchfunktion und erkennbaren Kantenarten, zunächst als read-only Sollansicht.
+- Weitere Zerlegung der großen Administratoransicht in wiederverwendbare fachliche Komponenten und eine gemeinsame AppShell.
+- Firmwareabhängige 2N-/Fanvil-/Yealink-Export- und Provisionierungsprüfung auf realer Hardware.
+- Restore-/Upgrade- und Testmigration vom Pi 3 auf Pi 4 mit unabhängigen Diensten und Ports.
+
+## Sicherheit und Tests
+
+Neue PHPUnit-Tests prüfen die Zuordnung mehrerer Geräte je WE, HTML-Escaping, fehlende Geräte, gespeicherte SIP-Ziele und die Trennung von Häusern. GitHub CI prüft die Paket-Whitelist sowie PHP- und Integrationstests. Ein grüner CI-Lauf ist erforderlich, aber **kein Ersatz** für Browser- und Hardwaretests.
+
+Der Pi 3 bleibt zunächst isolierte DietPi-Testplattform. Der produktive WEG-Monitor auf Pi 4 bleibt unverändert. Später wird Open Phonebook auf Pi 4 übertragen; Pi 3 soll dann MQTT/RIPE bedienen. Kein automatischer Eingriff in Router, Switches, VLANs oder Geräte.
