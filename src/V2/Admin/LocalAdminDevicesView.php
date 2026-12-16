@@ -7,7 +7,12 @@ namespace OpenPhonebook\V2\Admin;
 /** Inventory is read-only here: devices are added at their house/apartment. */
 final class LocalAdminDevicesView
 {
-    public static function render(AdminOverview $overview, string $csrf): string
+    /** @param array<string, bool> $credentialStatus */
+    public static function render(
+        AdminOverview $overview,
+        string $csrf,
+        array $credentialStatus = []
+    ): string
     {
         $esc = static fn (string $value): string => htmlspecialchars(
             $value,
@@ -46,13 +51,16 @@ final class LocalAdminDevicesView
                 && $device->status->value === 'approved'
                 && $device->identity->manufacturer === 'Yealink'
                 && $device->identity->model === 'SIP-T54W'
+                && !($credentialStatus[$device->identity->deviceId] ?? false)
             ) {
                 $html .= LocalAdminFormView::start($csrf, 'issue_device_credentials')
                     . '<input type="hidden" name="device_id" value="'
                     . $esc($device->identity->deviceId) . '">'
                     . '<button type="submit">T54W-Testzugang anfordern</button></form>';
+            } elseif ($credentialStatus[$device->identity->deviceId] ?? false) {
+                $html .= 'Gerätezugang vorhanden';
             } else {
-                $html .= 'Kein freigegebenes Herstellerprofil';
+                $html .= 'Herstellerprofil noch nicht bereit';
             }
 
             $html .= '</td></tr>';
