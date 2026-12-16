@@ -91,7 +91,8 @@ $repository->policies()->setAutoApproval($model->id, true, 1);
 $denies(static fn () => $fetcher->fetch($id, $issued->password, $https));
 $denies(static fn () => $fetcher->fetch($id, 'wrong-password', $http));
 
-if ($fetcher->fetch($id, $issued->password, $http)->content
+if (
+    $fetcher->fetch($id, $issued->password, $http)->content
     !== "open-phonebook-v2-probe=revision-1\n"
 ) {
     throw new RuntimeException('Verified model fetch did not deliver the expected profile.');
