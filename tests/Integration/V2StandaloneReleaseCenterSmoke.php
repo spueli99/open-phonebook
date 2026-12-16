@@ -83,7 +83,8 @@ $statement = $database->query(
 );
 $metadata = $statement === false ? false : $statement->fetchColumn();
 
-if (!is_string($metadata) || !str_contains($metadata, 'evidence_sha256')
+if (
+    !is_string($metadata) || !str_contains($metadata, 'evidence_sha256')
     || str_contains($metadata, 'laboratory HTTP download')
 ) {
     throw new RuntimeException('Evidence must be recorded only as a digest in the audit.');
@@ -109,9 +110,12 @@ foreach ($overview->models as $model) {
 
 $page = SqliteLocalAdminView::render($overview, 'csrf-token', '', $states);
 
-foreach (['IP Verso 2.0', 'i56A', 'i506W', 'i501', 'SIP-T54W',
-    'Hardwareprüfung dokumentieren', 'Freigegeben', 'Gesperrt'
-] as $expected) {
+$expectedLabels = [
+    'IP Verso 2.0', 'i56A', 'i506W', 'i501', 'SIP-T54W',
+    'Hardwareprüfung dokumentieren', 'Freigegeben', 'Gesperrt',
+];
+
+foreach ($expectedLabels as $expected) {
     if (!str_contains($page, $expected)) {
         throw new RuntimeException('Incomplete model release center: ' . $expected);
     }
