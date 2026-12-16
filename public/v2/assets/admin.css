@@ -58,6 +58,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .topology-disclaimer{margin:3px 0 0;font-size:10px}
 
 .topology-pending{display:block;padding:3px 0}
+.topology-callplan{margin-top:5px;border-top:1px solid var(--line);padding-top:7px;min-width:0}
+.topology-callplan summary{cursor:pointer;color:var(--accent);font-size:11px}
+.topology-callplan summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.topology-callplan ol{list-style-position:inside;margin:6px 0;padding:0}
+.topology-callplan li{padding:3px 0;overflow-wrap:anywhere}
+.topology-callplan code{white-space:normal;overflow-wrap:anywhere;color:var(--fg);font-size:10px}
+.topology-callplan p{font-size:10px;margin:6px 0 0}
+
 .weg-footer{grid-column:1/-1;grid-row:2;position:relative;background:var(--side);border-top:1px solid var(--line);padding:11px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px}
 .skip{position:absolute;left:-1000px;top:0;padding:12px;background:var(--panel);z-index:10}.skip:focus{left:10px}
 @media(max-width:1050px){body.weg-shell{grid-template-columns:205px minmax(0,1fr)}.weg-shell main{padding:22px}}
