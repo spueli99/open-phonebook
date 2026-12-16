@@ -12,13 +12,15 @@ final class SqliteLocalAdminView
     /**
      * @param array<string, array{approved: bool, tested: list<string>}> $releaseStates
      * @param list<TwoNBuildingCallPlan> $twoNPlans
+     * @param list<array{name: string, mac: string, unit: string, firmware: string, call_plan: string, destinations: int, approved: bool, credentials: bool}> $fanvilI506w
      */
     public static function render(
         AdminOverview $overview,
         string $csrf,
         string $notice,
         array $releaseStates = [],
-        array $twoNPlans = []
+        array $twoNPlans = [],
+        array $fanvilI506w = []
     ): string
     {
         $esc = static fn (string $value): string => htmlspecialchars(
@@ -240,6 +242,7 @@ final class SqliteLocalAdminView
             . '<button>Rufplan speichern</button></form></section>';
 
         $body .= TwoNBuildingPlanView::render($twoNPlans);
+        $body .= FanvilI506wAdminView::render($fanvilI506w);
 
         return '<!doctype html><html lang="de"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
