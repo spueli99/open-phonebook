@@ -94,7 +94,8 @@ $events = $database->prepare(
 );
 $events->execute(['target_type' => 'unit', 'target_id' => $unit->id]);
 $event = $events->fetch(PDO::FETCH_ASSOC);
-if ($event === false
+if (
+    $event === false
     || $event['event_type'] !== 'unit.call_plan_saved'
     || (int) $event['actor_user_id'] !== $actorId
     || $event['metadata_json'] !== '{"destination_count":1}'
@@ -111,7 +112,8 @@ try {
     $auditFailureRejected = $exception->getCode() === '23000';
 }
 $stillStored = $repository->findForUnit($unit->id);
-if (!$auditFailureRejected || $stillStored === null
+if (
+    !$auditFailureRejected || $stillStored === null
     || $stillStored->destinations[0]->uri !== 'sip:audited@10.30.8.23'
 ) {
     throw new RuntimeException('Failed audit did not roll back SIP change.');
@@ -120,7 +122,8 @@ if (!$auditFailureRejected || $stillStored === null
 $repository->clearForUnit($unit->id, $actorId);
 $events->execute(['target_type' => 'unit', 'target_id' => $unit->id]);
 $event = $events->fetch(PDO::FETCH_ASSOC);
-if ($event === false || $event['event_type'] !== 'unit.call_plan_cleared'
+if (
+    $event === false || $event['event_type'] !== 'unit.call_plan_cleared'
     || $repository->findForUnit($unit->id) !== null
 ) {
     throw new RuntimeException('Audited SIP clear failed.');
