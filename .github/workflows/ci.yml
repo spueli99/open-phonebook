@@ -186,6 +186,23 @@ jobs:
       - name: Install locked dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
+      - name: Verify clean WEG-only distribution
+        run: |
+          parent="$(mktemp -d)"
+          php bin/build-weg-v2.php "$parent/weg"
+          test -f "$parent/weg/public/v2/install/index.php"
+          test -f "$parent/weg/public/v2/local/index.php"
+          test ! -e "$parent/weg/public/setup"
+          test ! -e "$parent/weg/public/v2/admin"
+          test ! -e "$parent/weg/src/Contacts"
+          test ! -e "$parent/weg/src/Auth"
+          test ! -e "$parent/weg/config/local.php"
+          composer validate --strict --working-dir="$parent/weg"
+          composer dump-autoload --no-interaction --working-dir="$parent/weg"
+          php -r 'require $argv[1]; if (!class_exists("OpenPhonebook\\V2\\Storage\\LocalV2Installer")) exit(1);' "$parent/weg/vendor/autoload.php"
+          find "$parent/weg/public" -name '*.php' -exec php -l {} \;
+          rm -rf "$parent"
+
       - name: Exercise standalone SQLite v0.2 engine
         run: |
           php tests/Integration/V2SqliteSmoke.php
