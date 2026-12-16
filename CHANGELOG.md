@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Added explicit central all-models firmware verification/approval table to standalone WEG admin with one WEG-wide grant per tested model, revocation and audited hardware-test assertions; no building toggles, SQLite integration and package checks.
+
 - Cleaned WEG-only distribution public URLs: `/install/` and `/admin/`, asset URL `/assets/admin.css`, root redirect `/`; removed `/v2/` public namespace from installable package while leaving source-only legacy application routes untouched.
 
 - Added a whitelist-only standalone WEG v0.2 release builder with its own minimal Composer manifest and public web root. No legacy routes, users, contacts, Google Sync, notifications or old config are shipped; CI tests package isolation and autoload. EN/DE deployment instructions updated.

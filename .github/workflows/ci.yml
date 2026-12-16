@@ -212,4 +212,5 @@ jobs:
         run: |
           php tests/Integration/V2SqliteSmoke.php
           php tests/Integration/V2SqliteLocalAdminSmoke.php
+          php tests/Integration/V2GlobalModelApprovalSmoke.php
           php tests/Integration/V2StandaloneInstallSqliteSmoke.php

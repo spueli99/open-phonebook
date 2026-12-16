@@ -28,6 +28,8 @@ final class LocalV2DistributionBuilder
         'src/V2/Admin/MariaDbAdminOverviewRepository.php',
         'src/V2/Admin/SqliteAdminOverviewRepository.php',
         'src/V2/Admin/SqliteLocalAdminActions.php',
+        'src/V2/Admin/GlobalModelApprovalConsole.php',
+        'src/V2/Admin/GlobalModelApprovalView.php',
         'src/Application/UuidV4.php',
         'src/Database/ConnectionFactory.php',
         'src/Setup/LocalConfigWriter.php',
