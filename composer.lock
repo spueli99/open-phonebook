@@ -1793,7 +1793,7 @@
             "dist": {
                 "type": "zip",
                 "url": "https://api.github.com/repos/web-token/jwt-library/zipball/83adc6e8750d7c4a670adf71af49b45d2224f056",
-                "reference": "db962c3ad8bc91c531a49dd373f0a641fc507bfd",
+                "reference": "83adc6e8750d7c4a670adf71af49b45d2224f056",
                 "shasum": ""
             },
             "require": {
