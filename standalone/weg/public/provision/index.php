@@ -78,16 +78,14 @@ try {
         exit;
     }
 
-    // Only the safe label-only Yealink lab adapter exists today. There is NO
-    // real 2N/Fanvil/SIP-account/door-release renderer in this delivery route.
-    $adapters = [];
-
-    if ($config->allowYealinkLab()) {
-        $adapters[] = new YealinkT54wBuildingAdapter(
+    // A verified, previously enrolled device may receive its own T54W CFG.
+    // Manufacturer and model/transport approval remain enforced per request.
+    $adapters = [
+        new YealinkT54wBuildingAdapter(
             $catalog,
             new BuildingDoorProfileRepository($app->database, $config->key())
-        );
-    }
+        ),
+    ];
 
     $credentials = new DeviceCredentialService($repositories->provisioning(), $catalog);
     $delivery = new PolicyGatedProvisioningService(
