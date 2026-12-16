@@ -1,21 +1,41 @@
-# Open Phonebook v0.2 – Eigenständiger SQLite-Datenbankkern
+# SQLite oder MariaDB – Datenbankwahl für die eigenständige WEG-Anwendung
 
-**Stand: SQLite-Integration für den v0.2-Fachkern mit CI-Tests; noch keine vollständige SQLite-Installation der Webanwendung.**
+**Stand: 16.12.2026 – Implementierter Labor-/Entwicklungsstand, noch keine Produktivfreigabe.**
 
-Die laufende Anwendung nutzt derzeit MariaDB/MySQL für ihre Benutzeranmeldung, Kontakte, Web-Sitzungen, Benachrichtigungen und weiteren alten Funktionen. Diese Bereiche, das bisherige Installationsprogramm, `bin/migrate.php` und die Administrationsrouten sind **noch nicht auf SQLite umgestellt**. Deshalb darf in der produktiven Konfiguration **nicht einfach MariaDB durch SQLite ersetzt werden**.
+## Wichtige Unterscheidung
 
-Bereits neu für SQLite implementiert und integriert:
-- Standorte, Häuser und Wohnungen;
-- Geräteinventar, Geräte-/Firmwareprofile, Modellfähigkeiten, Statusübergänge und eine zentrale Freigaberichtlinie für alle Häuser;
-- Sammelerfassung bekannter MAC-Adressen mit einer gemeinsamen Transaktion, vollständigem Rollback und Audit;
-- Wohnungs-SIP-Rufziele, sichere Zuordnung zum freigegebenen Gerät;
-- Gerätepasswort-Hashes, Passwortwechsel/Sperrung, versionierte Profile und gesicherter Abruf der synthetischen Testdatei;
-- Übersichtsabfrage der v0.2-Daten.
+Es existieren im Repository zwei getrennte Installationswege:
 
-Der Test `php tests/Integration/V2SqliteSmoke.php` arbeitet vollständig im Arbeitsspeicher. GitHub Actions prüft diesen Pfad in einem eigenen `sqlite-v2-smoke`-Job; die vorhandenen MariaDB-Tests bleiben erhalten.
+| | Bereinigtes WEG-Standalone-Paket | Historische Kontaktanwendung |
+|---|---|---|
+| Installer | `/install/` | `/setup/` |
+| SQLite | **Ja**, mit `pdo_sqlite` | **Nein** |
+| MariaDB | **Ja**, mit `pdo_mysql` | **Ja** |
+| Daten | neue WEG-Benutzer, Standorte, Wohnungen, Gerätemodelle, Richtlinien, MACs, Rufziele | historische Benutzer, Kontakte, Sync, Benachrichtigungen |
+| Migration des Altbestands | **Nicht vorgesehen** | bisheriger Weg |
 
-Die Datenbankverbindung aktiviert Fremdschlüssel, beschränkte Wartezeiten bei Schreibkonflikten und bei Dateibetrieb das WAL-Journal. Neue Dateien erhalten Modus 0600; das Datenbankverzeichnis muss separat außerhalb des Webroots mit restriktiven Rechten (0700) bereitgestellt werden. Auf Sicherung der Datenbank einschließlich konsistenter WAL-Inhalte und Restore-Prüfung achten. Die SQLite-v0.2-Schemaversion wird geprüft, um veraltete Tabellen nicht stillschweigend mit neuem Code zu öffnen.
+Nur das mit `php bin/build-weg-v2.php` erzeugte, bereinigte Paket besitzt die vereinbarte Datenbankauswahl. Der Entwicklungspfad `public/v2/install/` im historischen Repository ist **nicht** der zu installierende öffentliche Webroot. Im Standalone-Paket gibt es keine öffentliche `/v2/`-URL.
 
-**Bis zu einer vollständigen SQLite-Installation fehlen** noch die Umstellung des gesamten Altbestands (insbesondere Login/Benutzer), eine Datenbankauswahl im Installer, alle produktiven Webrouten, Sicherungs-/Updateverfahren und ein belastbarer Mehrgeräte-/Stromausfalltest. Echte Yealink-, Fanvil- und 2N-Provisioningdateien und Geräteprüfungen fehlen ebenfalls.
+## SQLite (Empfehlung für die lokale WEG)
 
-Für einen unmittelbar funktionsfähigen Installationsweg bleibt MariaDB zunächst nötig. Es wurden weder der Raspberry Pi noch Router, Firewall, Netzwerk oder Geräte verändert.
+- Kein separater Datenbankserver; `pdo_sqlite` muss installiert sein.
+- Private Datei `storage/v2-private/openphonebook.sqlite` außerhalb des Webroots.
+- Restriktive Dateisystemrechte, Fremdschlüsselprüfung, Busy-Timeout und WAL-Modus.
+- Bei Sicherungen darf eine laufende WAL-Datenbank **nicht** durch unkoordiniertes Kopieren nur der `.sqlite`-Datei gesichert werden. Konsistente SQLite-Backup-API bzw. kontrollierten, dokumentierten Backup-/Restore-Pfad einsetzen.
+- Wiederherstellung, Stromausfallverhalten und gleichzeitige Schreibzugriffe müssen vor Produktivfreigabe geprüft werden.
+
+## MariaDB (wahlweise)
+
+- `pdo_mysql` benötigt; Verbindung zu einer **neu angelegten, leeren, exklusiven** Datenbank.
+- Host, Port, Datenbankname, Benutzer und Passwort im Installer eintragen.
+- Keine bestehende Datenbank des historischen Open Phonebook wiederverwenden.
+- Separaten, eingeschränkten Datenbankbenutzer, Datensicherung und Restore-Probe vorsehen.
+- Die neue WEG-Anwendung nutzt auch unter MariaDB das eigenständige WEG-Schema.
+
+## Abgrenzung der Tests
+
+Die GitHub-Actions-Konfiguration enthält SQLite- und MariaDB-Installationstests, Integrations-Smokes und die Paketprüfung. Ob ein **konkreter Commit** grün ist, muss am zugehörigen Workflow-Lauf geprüft werden. Die Labortests sind **kein Nachweis** für eine produktive Installation, einen sicheren Restore oder die Funktion realer 2N-/Fanvil-/Yealink-Geräte.
+
+Im Standalone-Paket sind die neue Anmeldung, Standort-/Geräteverwaltung und die Verwaltungsgrundlagen getrennt vom historischen Kontaktprogramm. Die reale Direkt-SIP-Provisionierung und Gerätefreigabe bleiben ausdrücklich von Hardwaretests abhängig.
+
+Siehe [Neuinstallation](v2-standalone-installation.md) und [T54W-Hardwareprüfung](weg-yealink-t54w-vorbereitung.md).

@@ -1,5 +1,14 @@
 # Open Phonebook Documentation
 
+## Clean standalone WEG application
+
+- [Standalone installation and SQLite/MariaDB choice](v2-standalone-installation.md)
+- [Yealink SIP-T54W hardware preparation](weg-yealink-t54w-preparation.md)
+- [Fanvil i506W hardware preparation](weg-fanvil-i506w-preparation.md)
+
+**Note:** Historical setup and contact-related documents below describe the separate legacy contact application; they are not instructions for installing the clean WEG package.
+
+
 - [v0.2 greenfield foundation (in development)](v2-foundation.md)
 - [v0.2 device catalog and data model](v2-device-catalog.md)
 - [v0.2 device lifecycle and building assignment](v2-device-lifecycle.md)
