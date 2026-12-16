@@ -203,6 +203,10 @@ jobs:
           test ! -e "$parent/weg/public/setup"
           test ! -e "$parent/weg/public/v2"
           test -f "$parent/weg/public/assets/admin.css"
+          test -f "$parent/weg/public/assets/weg-theme.js"
+          node --check "$parent/weg/public/assets/weg-theme.js"
+          grep -q "weg-sidebar" "$parent/weg/public/assets/admin.css"
+          grep -q "topology-buildings" "$parent/weg/public/assets/admin.css"
           grep -q "/install/" "$parent/weg/public/index.php"
           grep -q "/admin/" "$parent/weg/public/index.php"
           ! grep -R -F "/v2/" "$parent/weg/public/"
@@ -265,6 +269,8 @@ jobs:
             test -f public/install/index.php
             test -f public/admin/index.php
             test -f public/provision/index.php
+            test -f public/assets/weg-theme.js
+            node --check public/assets/weg-theme.js
             test -f config/.nonexistent || test -d config
             test -d storage
             find public -type f -name '*.php' -exec php -l {} \;
