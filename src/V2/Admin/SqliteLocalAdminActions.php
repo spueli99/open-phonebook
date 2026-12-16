@@ -12,12 +12,10 @@ use OpenPhonebook\V2\Devices\CapabilityVerification;
 use OpenPhonebook\V2\Devices\DeviceCapability;
 use OpenPhonebook\V2\Devices\DeviceManagementService;
 use OpenPhonebook\V2\Devices\DeviceModel;
-use OpenPhonebook\V2\Devices\SqliteDeviceCatalogRepository;
-use OpenPhonebook\V2\Devices\SqliteDeviceEnrollmentPolicyRepository;
+use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
 use OpenPhonebook\V2\Devices\TrustedDeviceBatchEnrollmentService;
 use OpenPhonebook\V2\Devices\TrustedDeviceEnrollmentService;
 use OpenPhonebook\V2\Telephony\DirectSipDestination;
-use OpenPhonebook\V2\Telephony\SqliteUnitCallTargetRepository;
 use OpenPhonebook\V2\Telephony\UnitCallTargets;
 use OpenPhonebook\Web\Request;
 use PDO;
@@ -35,8 +33,9 @@ final readonly class SqliteLocalAdminActions
     {
         $locationsRepo = new LocationRepository($this->database);
         $locations = new LocationManagementService($locationsRepo);
-        $catalog = new SqliteDeviceCatalogRepository($this->database);
-        $policies = new SqliteDeviceEnrollmentPolicyRepository($this->database);
+        $repositories = new LocalV2RepositoryFactory($this->database);
+        $catalog = $repositories->catalog();
+        $policies = $repositories->policies();
 
         switch ($action) {
             case 'create_site':
@@ -135,7 +134,7 @@ final readonly class SqliteLocalAdminActions
                     $destinations[] = new DirectSipDestination(trim($line));
                 }
 
-                (new SqliteUnitCallTargetRepository($this->database))->save(
+                $repositories->callTargets()->save(
                     new UnitCallTargets($unitId, $destinations),
                     $actorId
                 );
