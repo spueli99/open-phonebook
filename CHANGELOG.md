@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Added isolated WEG `/provision/` endpoint with SQLite/MariaDB backend selection, exact MAC filename checks, hashed device credentials, strict whole-site model/firmware/transport release revalidation on every fetch, per-IP HMAC-based rate limiting and default-off HTTP/Yealink label-only lab switches. No untested 2N/Fanvil/SIP/door config generator is enabled.
+
 - Cleaned WEG-only distribution public URLs: `/install/` and `/admin/`, asset URL `/assets/admin.css`, root redirect `/`; removed `/v2/` public namespace from installable package while leaving source-only legacy application routes untouched.
 
 - Added a whitelist-only standalone WEG v0.2 release builder with its own minimal Composer manifest and public web root. No legacy routes, users, contacts, Google Sync, notifications or old config are shipped; CI tests package isolation and autoload. EN/DE deployment instructions updated.
