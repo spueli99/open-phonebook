@@ -16,8 +16,7 @@ final class SqliteLocalAdminView
         string $csrf,
         string $notice,
         array $releaseStates = []
-    ): string
-    {
+    ): string {
         $esc = static fn (string $value): string => htmlspecialchars(
             $value,
             ENT_QUOTES | ENT_SUBSTITUTE,
