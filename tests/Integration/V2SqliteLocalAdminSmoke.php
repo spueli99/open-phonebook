@@ -98,6 +98,22 @@ if (!$allowed) {
 $actions->execute('set_policy', $account['id']);
 $_POST = [
     'model_id' => $modelId,
+    'capability' => 'https_provisioning',
+    'confirmed' => 'yes',
+    'evidence' => 'Lab 2026-12-16 on isolated firmware test phone',
+];
+$actions->execute('verify_capability', $account['id']);
+$confirmed = (new SqliteDeviceCatalogRepository($database))->capabilities($modelId);
+
+if (
+    ($confirmed[DeviceCapability::HttpsProvisioning->value] ?? null)
+    !== CapabilityVerification::DeviceTested
+) {
+    throw new RuntimeException('Verified hardware-test capability was not saved.');
+}
+
+$_POST = [
+    'model_id' => $modelId,
     'building_id' => (string) $buildingId,
     'entries' => 'WE08;02:00:00:aa:bb:01;Innenstation WE08',
 ];
