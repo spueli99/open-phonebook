@@ -90,14 +90,6 @@ final class AddressBookListView
             . '<title>'
             . Html::escape($translator->get('contacts.address_books.title'))
             . ' · Open Phonebook</title>'
-            . '<style>'
-            . 'body{font-family:system-ui,sans-serif;max-width:1100px;margin:5vh auto;padding:20px}'
-            . 'table{width:100%;border-collapse:collapse}'
-            . 'th,td{padding:10px;border-bottom:1px solid #bbb;text-align:left;vertical-align:top}'
-            . '.actions{display:flex;gap:8px;flex-wrap:wrap}'
-            . '.actions form{margin:0;display:flex;gap:6px}'
-            . '.create{display:flex;gap:8px;margin:20px 0}'
-            . 'input,button,a.button{padding:8px}</style>'
             . '<link rel="stylesheet" href="/assets/app.css">'
             . '</head><body>' . AppChrome::header($translator)
             . '<main><nav><a href="/">'
