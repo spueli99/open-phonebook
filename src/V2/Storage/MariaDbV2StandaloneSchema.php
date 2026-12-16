@@ -142,6 +142,12 @@ final class MariaDbV2StandaloneSchema
                 created_at DATETIME NOT NULL,
                 updated_at DATETIME NOT NULL
             ) ENGINE=InnoDB',
+            'CREATE TABLE IF NOT EXISTS v2_device_request_failures (
+                ip_hash CHAR(64) NOT NULL PRIMARY KEY,
+                attempts INT NOT NULL DEFAULT 0,
+                first_attempt_at BIGINT NOT NULL,
+                locked_until BIGINT NOT NULL DEFAULT 0
+            ) ENGINE=InnoDB',
             'CREATE TABLE IF NOT EXISTS v2_admin_login_failures (
                 ip_hash CHAR(64) NOT NULL PRIMARY KEY,
                 attempts INT NOT NULL DEFAULT 0,

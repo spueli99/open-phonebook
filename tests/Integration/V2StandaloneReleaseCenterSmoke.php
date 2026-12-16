@@ -90,6 +90,35 @@ if (
     throw new RuntimeException('Evidence must be recorded only as a digest in the audit.');
 }
 
+$_POST = ['name' => 'WEG 13180'];
+$actions->execute('create_site', 1);
+$site = $factory->overview()->load()->sites[0];
+$_POST = ['site_id' => (string) $site->id, 'name' => 'Haus 5', 'code' => 'H5'];
+$actions->execute('create_building', 1);
+$building = $factory->overview()->load()->buildings[0];
+$_POST = ['building_id' => (string) $building->id, 'name' => 'Wohnung 08', 'code' => 'WE08'];
+$actions->execute('create_unit', 1);
+$_POST = [
+    'building_id' => (string) $building->id,
+    'model_id' => $profile->id,
+    'entries' => 'WE08;02:aa:bb:cc:dd:08;WE08 Telefon',
+];
+$actions->execute('batch', 1);
+$_POST = [];
+$firstCredentials = $actions->execute('issue_new_credentials', 1);
+
+if (
+    !str_starts_with($firstCredentials, 'MAC;GERAETE_ID;DATEINAME;EINMALPASSWORT')
+    || !str_contains($firstCredentials, '02:aa:bb:cc:dd:08')
+    || !str_contains($firstCredentials, '02aabbccdd08.cfg')
+) {
+    throw new RuntimeException('Automatic bulk device credential issuance failed.');
+}
+
+if ($actions->execute('issue_new_credentials', 1) !== 'Keine neuen Gerätezugänge erforderlich.') {
+    throw new RuntimeException('Existing issued credentials must not be reissued.');
+}
+
 $overview = $factory->overview()->load();
 $states = [];
 

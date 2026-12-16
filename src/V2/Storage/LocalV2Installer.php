@@ -84,6 +84,11 @@ final readonly class LocalV2Installer
             'driver' => $driver,
             'key' => $key,
             'database' => $settings,
+            'provisioning' => [
+                'enabled' => false,
+                'allow_http' => false,
+                'yealink_label_lab' => false,
+            ],
         ]);
 
         if (file_put_contents($lock, gmdate(DATE_ATOM) . "\n", LOCK_EX) === false) {

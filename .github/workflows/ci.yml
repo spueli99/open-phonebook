@@ -214,3 +214,4 @@ jobs:
           php tests/Integration/V2SqliteSmoke.php
           php tests/Integration/V2SqliteLocalAdminSmoke.php
           php tests/Integration/V2StandaloneInstallSqliteSmoke.php
+          php tests/Integration/V2PolicyGatedProvisioningSmoke.php

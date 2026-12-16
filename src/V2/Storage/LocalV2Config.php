@@ -55,6 +55,21 @@ final readonly class LocalV2Config
         return $key;
     }
 
+    public function provisioningEnabled(): bool
+    {
+        return ($this->values['provisioning']['enabled'] ?? false) === true;
+    }
+
+    public function allowHttpProvisioning(): bool
+    {
+        return ($this->values['provisioning']['allow_http'] ?? false) === true;
+    }
+
+    public function allowYealinkLab(): bool
+    {
+        return ($this->values['provisioning']['yealink_label_lab'] ?? false) === true;
+    }
+
     /** @return array<string, mixed> */
     public function database(): array
     {
