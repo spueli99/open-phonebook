@@ -19,6 +19,12 @@ Gebäude und Wohnungen anlegen, Modelle/Firmwareprofile erfassen, einmalige **WE
 
 Die SQLite-Variante benötigt keinen MariaDB-Dienst. Die MariaDB-Variante führt dieselben grundlegenden WEG-Funktionen aus, aber mit einer eigenen leeren Datenbank.
 
+## Backup und Systemumzug
+
+Für **SQLite** steht ein verschlüsselter vollständiger Daten-/Konfigurationsexport per Shell bereit, einschließlich Administrator-, SIP-, Geräte-, Freigabe- und Auditdaten. Der Import ist ausschließlich auf einer **noch nicht installierten** Zielinstanz möglich und ändert den Datenbankpfad für das neue System. Unbeaufsichtigte Geräteprovisionierung bleibt nach der Wiederherstellung aus Sicherheitsgründen deaktiviert.
+
+Siehe [WEG-Systemexport und Umzug Pi 3 → Pi 4](weg-systemexport-und-umzug.md). **MariaDB-Export/Restore und SQLite↔MariaDB-Migration sind noch nicht implementiert.**
+
 ## Noch nicht einsatzbereit
 
 **Die vollständige automatische Konfigurationsauslieferung an echte 2N-, Fanvil- und Yealink-Geräte ist noch offen.** Auch direkte SIP-Rufe, Videobild, Türöffnung und Provisoning-Verhalten müssen auf realer Hardware geprüft werden. Der Installer allein macht die Türsprechanlage noch nicht betriebsfähig.
