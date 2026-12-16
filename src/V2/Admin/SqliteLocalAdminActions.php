@@ -16,6 +16,7 @@ use OpenPhonebook\V2\Devices\DeviceCapability;
 use OpenPhonebook\V2\Devices\DeviceManagementService;
 use OpenPhonebook\V2\Devices\DeviceLifecycleStatus;
 use OpenPhonebook\V2\Provisioning\DeviceCredentialService;
+use OpenPhonebook\V2\Provisioning\ProvisioningProfile;
 use OpenPhonebook\V2\Provisioning\VendorProvisioningFilenameResolver;
 use OpenPhonebook\V2\Devices\DeviceModel;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
@@ -174,72 +175,55 @@ final readonly class SqliteLocalAdminActions
                     ? 'Gerät erfasst und gemäß geprüfter WEG-Richtlinie freigegeben.'
                     : 'Gerät erfasst; automatische Freigabe und Provisionierung sind noch gesperrt.';
 
-            case 'issue_new_credentials':
+            case 'issue_device_credentials':
+                $deviceId = Request::postString('device_id');
+                $device = $catalog->findDevice($deviceId);
                 $provisioning = $repositories->provisioning();
-                $credentialService = new DeviceCredentialService($provisioning, $catalog);
-                $filenameResolver = new VendorProvisioningFilenameResolver();
-                $candidates = [];
 
-                foreach ($catalog->allDevices() as $device) {
-                    if (
-                        !$device->isActive
-                        || $device->status !== DeviceLifecycleStatus::Approved
-                        || !$policies->allowsAutoApproval($device->deviceModelId)
-                        || $provisioning->credentialHash($device->identity->deviceId) !== null
-                    ) {
-                        continue;
-                    }
-
-                    $model = $catalog->findModel($device->deviceModelId);
-
-                    if ($model === null || $model->firmwareProfile === '') {
-                        continue;
-                    }
-
-                    $file = $filenameResolver->forDevice($device->identity);
-
-                    if ($file === null) {
-                        continue;
-                    }
-
-                    $candidates[] = [$device, $file->fileName];
+                if (
+                    $device === null
+                    || !$device->isActive
+                    || $device->status !== DeviceLifecycleStatus::Approved
+                    || !$policies->allowsAutoApproval($device->deviceModelId)
+                    || $provisioning->credentialHash($deviceId) !== null
+                ) {
+                    throw new InvalidArgumentException('Device is not eligible for new credentials.');
                 }
 
-                if (count($candidates) > 100) {
-                    throw new InvalidArgumentException('At most 100 devices may be initialized at once.');
+                $model = $catalog->findModel($device->deviceModelId);
+                $filename = (new VendorProvisioningFilenameResolver())->forDevice($device->identity);
+
+                if (
+                    $model === null || $model->firmwareProfile === ''
+                    || $filename === null
+                    || $model->manufacturer !== 'Yealink'
+                    || $model->model !== 'SIP-T54W'
+                ) {
+                    throw new InvalidArgumentException('No supported device profile is available.');
                 }
 
-                if ($candidates === []) {
-                    return 'Keine neuen Gerätezugänge erforderlich.';
+                // Initial lab profile is deliberately limited to a display label.
+                // No private SIP, Wi-Fi or door release configuration is copied.
+                if (preg_match('/^[a-zA-Z0-9 ._()-]{1,48}$/D', $device->displayName) !== 1) {
+                    throw new InvalidArgumentException('T54W display name is not CFG safe.');
                 }
 
-                $this->database->beginTransaction();
-
-                try {
-                    $lines = ['MAC;GERAETE_ID;DATEINAME;EINMALPASSWORT'];
-
-                    foreach ($candidates as [$device, $filename]) {
-                        if (
-                            $provisioning->credentialHash($device->identity->deviceId) !== null
-                            || !$policies->allowsAutoApproval($device->deviceModelId)
-                        ) {
-                            continue;
-                        }
-
-                        $issued = $credentialService->issue($device->identity->deviceId);
-                        $lines[] = $device->identity->macAddress . ';' . $issued->username
-                            . ';' . $filename . ';' . $issued->password;
-                    }
-
-                    $this->database->commit();
-                    return implode("\n", $lines);
-                } catch (Throwable $exception) {
-                    if ($this->database->inTransaction()) {
-                        $this->database->rollBack();
-                    }
-
-                    throw $exception;
+                if ($provisioning->currentProfile($deviceId) === null) {
+                    $provisioning->publishProfile(new ProvisioningProfile(
+                        $deviceId,
+                        'initial-' . substr(hash('sha256', $deviceId), 0, 12),
+                        ['display_name' => $device->displayName]
+                    ));
                 }
+
+                $issued = (new DeviceCredentialService($provisioning, $catalog))->issue($deviceId);
+
+                return 'Neuer Gerätezugang für ' . $device->displayName
+                    . ' (MAC ' . $device->identity->macAddress . '): '
+                    . 'Benutzerkennung ' . $issued->username
+                    . ', CFG ' . $filename->fileName
+                    . ', Einmalpasswort ' . $issued->password
+                    . '. Zugangsdaten sicher speichern; nicht erneut abrufbar.';
 
             case 'call_targets':
                 $unitId = Request::postPositiveInt('unit_id');
