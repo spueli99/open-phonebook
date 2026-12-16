@@ -8,7 +8,7 @@ use OpenPhonebook\V2\Admin\SqliteLocalAdminView;
 use OpenPhonebook\V2\Devices\CapabilityVerification;
 use OpenPhonebook\V2\Devices\DeviceCapability;
 use OpenPhonebook\V2\Devices\SqliteDeviceCatalogRepository;
-use OpenPhonebook\V2\Storage\SqliteV2AdminAuthentication;
+use OpenPhonebook\V2\Storage\LocalV2AdminAuthentication;
 use OpenPhonebook\V2\Storage\SqliteV2AdminSchema;
 use OpenPhonebook\V2\Storage\SqliteV2ConnectionFactory;
 use OpenPhonebook\V2\Storage\SqliteV2Schema;
@@ -19,7 +19,7 @@ require dirname(__DIR__, 2) . '/vendor/autoload.php';
 $database = SqliteV2ConnectionFactory::memory();
 SqliteV2Schema::initialize($database);
 SqliteV2AdminSchema::initialize($database);
-$auth = new SqliteV2AdminAuthentication($database, str_repeat('x', 32));
+$auth = new LocalV2AdminAuthentication($database, str_repeat('x', 32));
 
 $auth->createInitialAdmin('admin', 'correct-password-16plus');
 
