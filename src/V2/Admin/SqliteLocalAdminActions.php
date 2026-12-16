@@ -14,6 +14,9 @@ use OpenPhonebook\Locations\LocationRepository;
 use OpenPhonebook\V2\Devices\CapabilityVerification;
 use OpenPhonebook\V2\Devices\DeviceCapability;
 use OpenPhonebook\V2\Devices\DeviceManagementService;
+use OpenPhonebook\V2\Devices\DeviceLifecycleStatus;
+use OpenPhonebook\V2\Provisioning\DeviceCredentialService;
+use OpenPhonebook\V2\Provisioning\VendorProvisioningFilenameResolver;
 use OpenPhonebook\V2\Devices\DeviceModel;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
 use OpenPhonebook\V2\Devices\TrustedDeviceBatchEnrollmentService;
@@ -170,6 +173,70 @@ final readonly class SqliteLocalAdminActions
                     $result->registered,
                     $result->approved
                 );
+
+            case 'issue_new_credentials':
+                $provisioning = $repositories->provisioning();
+                $credentialService = new DeviceCredentialService($provisioning, $catalog);
+                $filenameResolver = new VendorProvisioningFilenameResolver();
+                $candidates = [];
+
+                foreach ($catalog->allDevices() as $device) {
+                    if (
+                        !$device->isActive
+                        || $device->status !== DeviceLifecycleStatus::Approved
+                        || !$policies->allowsAutoApproval($device->deviceModelId)
+                        || $provisioning->credentialHash($device->identity->deviceId) !== null
+                    ) {
+                        continue;
+                    }
+
+                    $model = $catalog->findModel($device->deviceModelId);
+
+                    if ($model === null || $model->firmwareProfile === '') {
+                        continue;
+                    }
+
+                    $file = $filenameResolver->forDevice($device->identity);
+
+                    if ($file === null) {
+                        continue;
+                    }
+
+                    $candidates[] = [$device, $file->fileName];
+                }
+
+                if (count($candidates) > 100) {
+                    throw new InvalidArgumentException('At most 100 devices may be initialized at once.');
+                }
+
+                if ($candidates === []) {
+                    return 'Keine neuen Gerätezugänge erforderlich.';
+                }
+
+                if ($this->database->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+                    $this->database->exec('BEGIN IMMEDIATE');
+                } else {
+                    $this->database->beginTransaction();
+                }
+
+                try {
+                    $lines = ['MAC;GERAETE_ID;DATEINAME;EINMALPASSWORT'];
+
+                    foreach ($candidates as [$device, $filename]) {
+                        $issued = $credentialService->issue($device->identity->deviceId);
+                        $lines[] = $device->identity->macAddress . ';' . $issued->username
+                            . ';' . $filename . ';' . $issued->password;
+                    }
+
+                    $this->database->commit();
+                    return implode("\n", $lines);
+                } catch (Throwable $exception) {
+                    if ($this->database->inTransaction()) {
+                        $this->database->rollBack();
+                    }
+
+                    throw $exception;
+                }
 
             case 'call_targets':
                 $unitId = Request::postPositiveInt('unit_id');
