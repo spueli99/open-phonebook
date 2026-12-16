@@ -150,5 +150,4 @@ final class IntercomTopologyViewTest extends TestCase
         self::assertStringNotContainsString('sip:wrong@', $html);
         self::assertStringNotContainsString('gespeicherte SIP-Rufziele', $html);
     }
-
 }
