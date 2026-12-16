@@ -14,6 +14,7 @@ final class SqliteLocalAdminView
      * @param list<TwoNBuildingCallPlan> $twoNPlans
      * @param list<array{name: string, mac: string, unit: string, firmware: string, call_plan: string, destinations: int, approved: bool, credentials: bool}> $fanvilI506w
      * @param list<array{name: string, mac: string, unit: string, firmware: string, call_plan: string, destinations: int, approved: bool, credentials: bool}> $yealinkT54w
+     * @param array<string, bool> $credentialStatus
      */
     public static function render(
         AdminOverview $overview,
@@ -22,7 +23,8 @@ final class SqliteLocalAdminView
         array $releaseStates = [],
         array $twoNPlans = [],
         array $fanvilI506w = [],
-        array $yealinkT54w = []
+        array $yealinkT54w = [],
+        array $credentialStatus = []
     ): string
     {
         $esc = static fn (string $value): string => htmlspecialchars(
@@ -40,8 +42,8 @@ final class SqliteLocalAdminView
             . '<button>Abmelden</button></form>';
 
         if ($notice !== '') {
-            $body .= str_starts_with($notice, 'MAC;GERAETE_ID;')
-                ? '<section role="status"><h2>Neue Gerätezugänge – nur einmal sichtbar</h2>'
+            $body .= str_starts_with($notice, 'Neuer Gerätezugang für ')
+                ? '<section role="status"><h2>Gerätezugang – nur einmal sichtbar</h2>'
                     . '<p>Passwörter jetzt geschützt kopieren. Die Anzeige verschwindet '
                     . 'beim nächsten Seitenaufruf.</p><pre style="overflow:auto">'
                     . $esc($notice) . '</pre></section>'
@@ -52,7 +54,7 @@ final class SqliteLocalAdminView
 
         $body .= LocalAdminModelsView::render($overview, $csrf, $releaseStates);
 
-        $body .= LocalAdminDevicesView::render($overview, $csrf);
+        $body .= LocalAdminDevicesView::render($overview, $csrf, $credentialStatus);
 
         $body .= LocalAdminCallTargetsView::render($overview, $csrf);
 
