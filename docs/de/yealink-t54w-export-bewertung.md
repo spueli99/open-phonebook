@@ -77,6 +77,40 @@ Herstellerquellen:
 - https://wiki.2n.com/hip/inte/latest/en/2-phones/yealink-t58w
 - https://support.yealink.com/docs/sip-t54w/dtmf/1b5689f73dba4aa48cb4177e351f8ea1
 
+## Vorbereitete WE20-/Haus-13-Konfiguration (isolierter Laborversuch)
+
+Für die bestätigte T54W-Firmware **96.87.0.20** gibt es den separaten `YealinkT54wDoorDtmfLabRenderer` und das **nur über die Kommandozeile** aufrufbare Werkzeug `bin/weg-yealink-t54w-door-lab.php`. Beide sind absichtlich **nicht** am HTTP-Provisionierungsendpunkt registriert. Die normale Geräteprovisionierung und die Modellfreigaben bleiben unverändert.
+
+Der Renderer erzeugt ausschließlich:
+
+- Anzeigename (`account.1.label` und `account.1.display_name`).
+- DTMF-Verfahren `account.1.dtmf.type = 1` (RTP/RFC 2833).
+- **Taste 1**: SIP-Direktwahl der tatsächlichen 2N-Türstation (`linekey.1.type = 13`).
+- **Taste 2**: DTMF-Code während des Gesprächs (`linekey.2.type = 11`).
+
+**Kein Beispielcode ist eine echte Tür-PIN, keine Beispiel-IP ist die tatsächliche 2N-Adresse.** Die echte 2N-SIP-Adresse und der tatsächlich für Haus 13 eingerichtete DTMF-Code müssen beim Labortest angegeben werden. Türcode je Haus getrennt; kein Türcode im allgemeinen Herstellerprofil. Es werden weder vorhandene SIP-Anmeldungen noch private WLAN- oder SIP-Passwörter kopiert. Ein Passwort darf niemals als Kommandozeilenargument oder im Git-Repository stehen.
+
+Beispiel für einen lokalen Laborlauf (noch **nicht** auf dem Produktivtelefon anwenden):
+
+```bash
+umask 077
+read -rs -p '2N-Testcode: ' CODE
+printf '\n'
+printf '%s' "$CODE" > /root/weg-h13-door-test-code
+unset CODE
+chmod 600 /root/weg-h13-door-test-code
+
+cd /opt/open-phonebook-weg
+php bin/weg-yealink-t54w-door-lab.php \
+  AA:BB:CC:DD:EE:FF 96.87.0.20 \
+  sip:door@10.30.30.13 \
+  /root/weg-h13-door-test-code /root/weg-t54w-h13-lab.cfg
+```
+
+Die MAC und der SIP-Host im Beispiel sind Platzhalter. Das Ausgabefile wird nur neu erstellt (`0600`) und muss zusammen mit der Code-Datei **außerhalb des Webroots** liegen. Ein kurzer DTMF-Code darf nicht über einen einfachen SHA-256-Digest für Dritte erratbar werden; der Revisionsbezeichner ist deshalb zufällig.
+
+**Abnahmeschritte:** Erst das Labor-CFG mit der tatsächlichen Geräte-Firmware auf Funktionsfähigkeit prüfen, dann Direkt-IP-Anruf, RFC2833-Signalisierung, Tastenzuordnung und tatsächlichen Relaisimpuls kontrollieren. Danach erst über ein eigenes, zugriffsgeschütztes Haus-Geheimnis- und Geräteprofilmodell in die automatische Auslieferung integrieren. Ein funktionierendes Beispiel für T58W ist kein Hardwaretest für T54W.
+
 ## Noch zur technischen Abnahme erforderlich
 
 - Firmwarestand **96.87.0.20** und Hardwarestand **96.0.33.0.2.1.2** sind anhand des Geräte-Webinterfaces bestätigt.
