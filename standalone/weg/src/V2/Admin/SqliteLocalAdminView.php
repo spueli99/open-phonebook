@@ -15,6 +15,7 @@ final class SqliteLocalAdminView
      * @param list<array{name: string, mac: string, unit: string, firmware: string, call_plan: string, destinations: int, approved: bool, credentials: bool}> $fanvilI506w
      * @param list<array{name: string, mac: string, unit: string, firmware: string, call_plan: string, destinations: int, approved: bool, credentials: bool}> $yealinkT54w
      * @param array<string, bool> $credentialStatus
+     * @param array<int, bool> $configuredDoors
      */
     public static function render(
         AdminOverview $overview,
@@ -24,7 +25,8 @@ final class SqliteLocalAdminView
         array $twoNPlans = [],
         array $fanvilI506w = [],
         array $yealinkT54w = [],
-        array $credentialStatus = []
+        array $credentialStatus = [],
+        array $configuredDoors = []
     ): string
     {
         $esc = static fn (string $value): string => htmlspecialchars(
@@ -50,7 +52,7 @@ final class SqliteLocalAdminView
                 : '<p role="status">' . $esc($notice) . '</p>';
         }
 
-        $body .= LocalAdminLocationsView::render($overview, $csrf);
+        $body .= LocalAdminLocationsView::render($overview, $csrf, $configuredDoors);
 
         $body .= LocalAdminModelsView::render($overview, $csrf, $releaseStates);
 
