@@ -27,7 +27,8 @@ final readonly class ProvisioningRequest
             default => throw new InvalidArgumentException('Provisioning URL must use HTTP or HTTPS.'),
         };
 
-        if (filter_var($serverUrl, FILTER_VALIDATE_URL) === false
+        if (
+            filter_var($serverUrl, FILTER_VALIDATE_URL) === false
             || parse_url($serverUrl, PHP_URL_USER) !== null
             || parse_url($serverUrl, PHP_URL_PASS) !== null
             || parse_url($serverUrl, PHP_URL_FRAGMENT) !== null
