@@ -52,60 +52,9 @@ final class SqliteLocalAdminView
 
         $body .= LocalAdminModelsView::render($overview, $csrf, $releaseStates);
 
-        $body .= '<section id="devices" class="panel"><h2>Geräte erfassen</h2>'
-            . '<p>Bekannte MAC-Adressen aus einer Tabelle einfügen, maximal 100. '
-            . 'Für Außensprechstellen ohne Wohnung ist der Code „-“ vorgesehen.</p>'
-            . LocalAdminFormView::start($csrf, 'batch')
-            . '<label>Gebäude <select name="building_id" required>';
+        $body .= LocalAdminDevicesView::render($overview, $csrf);
 
-        foreach ($overview->buildings as $building) {
-            $body .= '<option value="' . $building->id . '">'
-                . $esc($building->name) . '</option>';
-        }
-
-        $body .= '</select></label><label>Modell <select name="model_id" required>';
-
-        foreach ($overview->models as $model) {
-            $body .= '<option value="' . $esc($model->id) . '">'
-                . $esc($model->manufacturer . ' / ' . $model->model
-                    . ' / ' . $model->firmwareProfile) . '</option>';
-        }
-
-        $body .= '</select></label>'
-            . '<label>Wohnungscode;MAC;Gerätename'
-            . '<textarea name="entries" maxlength="24576" rows="6" required '
-            . 'placeholder="WE08;02:00:00:00:00:08;Innenstation WE08"></textarea></label>'
-            . '<button>Geräte gesammelt erfassen</button></form>'
-            . '<h3>Inventar</h3><table><thead><tr>'
-            . '<th>Gerät</th><th>Modell</th><th>Zuordnung</th><th>Status</th>'
-            . '</tr></thead><tbody>';
-
-        foreach ($overview->devices as $device) {
-            $assignment = 'Türstation / Gebäude';
-
-            foreach ($overview->units as $unit) {
-                if ($unit->id === $device->unitId) {
-                    $assignment = $unit->code ?? $unit->name;
-                    break;
-                }
-            }
-
-            $body .= '<tr><td>' . $esc($device->displayName) . '</td>'
-                . '<td>' . $esc($device->identity->manufacturer . ' / '
-                    . $device->identity->model) . '</td>'
-                . '<td>' . $esc($assignment) . '</td><td>'
-                . $esc($device->status->value) . '</td></tr>';
-        }
-
-        $body .= '</tbody></table>'
-            . '<h3>Neue Gerätezugänge bereitstellen</h3>'
-            . '<p>Einmalig für alle neu freigegebenen Geräte. Jeder Gerätezugang '
-            . 'erhält ein eigenes zufälliges Passwort. Bestehende Passwörter '
-            . 'werden nicht verändert. Das ist noch keine automatische '
-            . 'Herstellerkonfiguration.</p>'
-            . LocalAdminFormView::start($csrf, 'issue_new_credentials')
-            . '<button>Alle neuen Gerätezugänge erzeugen</button></form></section>'
-            . '<section id="call-targets" class="panel"><h2>Wohnungs-SIP-Rufziele</h2>'
+        $body .= '<section id="call-targets" class="panel"><h2>Wohnungs-SIP-Rufziele</h2>'
             . '<p>Pro Wohnung ein bis vier direkte SIP-Zieladressen, '
             . 'jeweils eine pro Zeile. Keine Zugangsdaten eingeben.</p>'
             . LocalAdminFormView::start($csrf, 'call_targets')
