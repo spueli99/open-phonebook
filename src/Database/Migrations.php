@@ -58,6 +58,7 @@ final class Migrations
             new Version202612160003(),
             new Version202612160004(),
             new Version202612160005(),
+            new Version202612160006(),
         ];
     }
 
