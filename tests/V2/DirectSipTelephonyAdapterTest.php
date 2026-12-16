@@ -36,16 +36,18 @@ final class DirectSipTelephonyAdapterTest extends TestCase
         new DirectSipDestination("sip:we08@10.30.8.20\r\nX-Header: injected");
     }
 
-    public function testRejectsEmbeddedCredentialsAndInvalidPort(): void
+    public function testRejectsEmbeddedCredentials(): void
     {
-        foreach (['sip:user:password@10.30.8.20', 'sip:we08@10.30.8.20:99999'] as $uri) {
-            try {
-                new DirectSipDestination($uri);
-                self::fail('Unsafe destination was accepted.');
-            } catch (InvalidArgumentException) {
-                self::assertTrue(true);
-            }
-        }
+        $this->expectException(InvalidArgumentException::class);
+
+        new DirectSipDestination('sip:user:password@10.30.8.20');
+    }
+
+    public function testRejectsInvalidPort(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new DirectSipDestination('sip:we08@10.30.8.20:99999');
     }
 
     public function testRejectsDuplicateAndEmptyUnitTargets(): void
