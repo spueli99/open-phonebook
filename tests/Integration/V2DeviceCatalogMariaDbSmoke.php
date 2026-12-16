@@ -48,7 +48,8 @@ if ($loadedModel === null || $loadedModel->model !== 'i56A') {
     throw new RuntimeException('Model read-back failed.');
 }
 
-if (($catalog->capabilities($model->id)['direct_sip'] ?? null)
+if (
+    ($catalog->capabilities($model->id)['direct_sip'] ?? null)
     !== CapabilityVerification::DeviceTested
 ) {
     throw new RuntimeException('Capability verification update failed.');
@@ -65,7 +66,8 @@ $device = new ManagedDevice(
 $catalog->addDevice($device);
 
 $loaded = $catalog->findDevice($deviceId);
-if ($loaded === null || $loaded->unitId !== $unit->id
+if (
+    $loaded === null || $loaded->unitId !== $unit->id
     || $loaded->identity->macAddress !== $mac
     || $loaded->deviceModelId !== $model->id
 ) {
