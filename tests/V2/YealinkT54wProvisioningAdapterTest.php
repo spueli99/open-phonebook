@@ -45,6 +45,12 @@ final class YealinkT54wProvisioningAdapterTest extends TestCase
         );
     }
 
+    public function testDoesNotSupportPreviousT42uModel(): void
+    {
+        $previous = new DeviceIdentity('device-02', 'Yealink', 'SIP-T42U', '00156574b152');
+        self::assertFalse((new YealinkT54wProvisioningAdapter())->supports($previous));
+    }
+
     public function testDoesNotSupportUnverifiedYealinkModels(): void
     {
         $device = new DeviceIdentity('device-02', 'Yealink', 'SIP-T46U', '00156574b151');
