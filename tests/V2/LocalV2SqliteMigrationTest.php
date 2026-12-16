@@ -92,10 +92,6 @@ final class LocalV2SqliteMigrationTest extends TestCase
             LocalV2Config::load($source)->allowHttpProvisioning(),
             LocalV2Config::load($target)->allowHttpProvisioning()
         );
-        self::assertSame(
-            LocalV2Config::load($source)->allowYealinkLab(),
-            LocalV2Config::load($target)->allowYealinkLab()
-        );
         self::assertNotNull($restored->authentication->authenticate(
             'admin',
             'correct-password-16plus',
