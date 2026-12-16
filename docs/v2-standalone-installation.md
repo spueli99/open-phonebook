@@ -42,3 +42,9 @@ composer dump-autoload --no-interaction
 Only the new WEG storage, devices, intercom telephony, local administration and required basic shared classes are included. The historic `/setup/`, `/v2/admin/` (historical repository only), contacts, sync, notifications, v0.1 users and their config/data are **not shipped**. Point the web server DocumentRoot only to the clean package's `public/`; `config/` and `storage/` MUST stay outside DocumentRoot. The initial page redirects to `/install/` or `/admin/` after first run. A separate CI job verifies package content and PHP autoload without legacy code. This is a packaging boundary, not a substitute for firewall, backup or verified intercom hardware.
 
 **Clean public URLs in the standalone package:** `/` redirects to `/install/` until installation, then to `/admin/`; the CSS is served at `/assets/admin.css`. The standalone package has **no `/v2/` URL namespace**. Source namespaces and development documentation may retain their version names for compatibility; they are not public routes.
+
+## CI-created standalone WEG lab package
+
+After a successful GitHub Actions develop run, obtain the artifact named **open-phonebook-weg-standalone-lab** from that run. It contains open-phonebook-weg-lab.zip and SHA256SUMS. CI produces the isolated distribution archive **only after PHP 8.3/8.4 quality, SQLite and MariaDB checks are green**, and verifies SHA-256. Install only the contained standalone project with its own public/ web root, never the old source repository document root. Check the checksum again before deployment and explicitly verify private config/storage permissions, HTTPS and database settings.
+
+The archive is labeled **lab**, not production ready, because the complete 2N/Fanvil/Yealink configuration formats, direct SIP calls, video preview and door unlock are not yet hardware-validated.
