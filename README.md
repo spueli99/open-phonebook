@@ -1,93 +1,36 @@
 # Open Phonebook
 
-Open Phonebook is a self-hosted, local-first phonebook, device-management, telephony-integration, and provisioning platform for IP phones and intercoms.
+Open Phonebook has a historical multi-user contact-management application and a **separately packaged, new WEG intercom application**. These are **not interchangeable installations**.
 
-## Project goals
+## Standalone WEG application (development / lab)
 
-Open Phonebook is designed to stay vendor-neutral, modular, secure, and extensible while solving practical local deployments first:
+For the clean WEG application, build the **whitelist-only** standalone package:
 
-- canonical local phonebook and contact data
-- optional sites, buildings, units, residents, and service-provider structure
-- device inventory with stable device identity and network-placement metadata
-- direct SIP / direct IP operation without requiring a PBX
-- future PBX/SIP-account integration without replacing the device model
-- profile-driven provisioning
-- vendor adapters for 2N, Fanvil, Yealink, and future devices
-- device-specific phonebook exports
-- generic call-event processing and call history
-- notifications through replaceable providers
-- optional external contact sources such as Google Contacts
-- documented integration with external network monitoring
-- safe backup, restore, update-readiness, and audit boundaries
+```bash
+php bin/build-weg-v2.php /tmp/open-phonebook-weg
+cd /tmp/open-phonebook-weg
+composer dump-autoload --no-interaction
+```
 
-The core must remain vendor-neutral. Device vendors, contact providers, notification services, PBX integrations, and provisioning formats are adapters around stable application contracts.
+On this package, and **only on this package**, the public routes are `/install/`, `/admin/` and `/provision/` (plus its static assets). Set the web-server document root to the packaged `public/` directory, never to the historical repository's `public/`. The standalone distribution deliberately excludes the historical users, contacts, Google sync, notifications and `/setup/` routes.
 
-## Deployment profiles
+At first installation, select **SQLite** (`pdo_sqlite`, preferred for a small local WEG deployment) **or MariaDB** (`pdo_mysql`, dedicated empty database). Both use the new WEG data model. This choice is made in the standalone installer, **not** the historical `/setup/` installer. There is no supported in-place conversion of an existing legacy database.
 
-Open Phonebook uses one codebase with deployment profiles rather than long-lived product forks.
+Supported model catalog includes 2N IP Verso 2.0, Fanvil i501/i506W/i56A and **Yealink SIP-T54W**. Model availability in the catalog is **not** production approval. Hardware-/firmware-specific validation, whole-WEG approval and device credentials are separate controls. The T54W has a limited display-name provisioning adapter and an **offline-only** direct-SIP/DSS configuration candidate; no automatic live direct-SIP rollout is approved without real hardware tests.
 
-### Local appliance
+**Status: lab/pre-release, not a fully validated door-intercom system.** The CI workflow checks PHP quality, SQLite and MariaDB standalone smoke paths, and builds a checksum-verified lab artifact if its prerequisites pass. This does not substitute for testing direct calls, video, door release, recovery, backups and the devices' real authentication and provisioning requests.
 
-Reference direction:
+- [Standalone installation (English)](docs/v2-standalone-installation.md)
+- [Standalone installation (Deutsch)](docs/de/v2-standalone-installation.md)
+- [T54W lab procedure (Deutsch)](docs/de/weg-yealink-t54w-vorbereitung.md)
+- [SQLite vs. MariaDB status (Deutsch)](docs/de/v2-sqlite-engine.md)
 
-- DietPi / Debian-compatible Linux
-- nginx
-- PHP-FPM
-- MariaDB
-- systemd timers and oneshot services
-- local/private management and provisioning networks
-- no mandatory Internet dependency
+## Historical contact application (separate)
 
-### Shared hosting
+The historical application includes multi-user address books, imports, Google Contacts sync, call-event notifications and Yealink phonebook exports. It uses PHP 8.3+, Composer and **MariaDB/MySQL**; its original `/setup/` installation does **not** offer SQLite. Historical routes and legacy migrations remain in this source repository for compatibility but are excluded from the standalone WEG distribution.
 
-Conventional PHP shared hosting with MariaDB/MySQL and cron-compatible scheduled jobs remains supported.
+Open Phonebook is not a PBX: it does not operate a SIP registrar, proxy or RTP/media server. Direct SIP and optional future PBX integration remain separate integration concerns.
 
-See [Local Appliance Architecture](docs/local-appliance.md).
+See [documentation](docs/README.md) and [German documentation](docs/de/README.md).
 
-## Technology direction
-
-- PHP 8.3+ during the current transition
-- MariaDB/MySQL
-- Composer
-- server-rendered PHP with minimal vanilla JavaScript
-- API-first integration boundaries
-- versioned database migrations
-- responsive light/dark web UI
-- UI localization: English and German
-- source code, API, database schema, and development documentation in English
-- no mandatory Node runtime
-- no mandatory container runtime
-- no mandatory continuously running worker
-
-## Non-goals
-
-Open Phonebook is not a PBX and does not provide SIP registration, SIP routing, RTP/media handling, or media proxying.
-
-It may configure direct SIP endpoints and later integrate with an external PBX or SIP registrar through adapters.
-
-Open Phonebook also does not replace the Network Monitor. It owns desired device/provisioning state; the monitor owns observed network state.
-
-## Status
-
-Pre-release.
-
-The existing 0.1 foundation remains the validated functional baseline. Development is transitioning toward the v0.2 local-appliance architecture while preserving reusable security, contact, device, call-event, notification, audit, backup, and update components.
-
-There is no stable release yet. Production use must follow the documented backup, update-readiness, and security guidance.
-
-## Documentation
-
-See the [docs](docs/) directory.
-
-Key v0.2 documents:
-
-- [Local Appliance Architecture](docs/local-appliance.md)
-- [Module Boundaries](docs/module-boundaries.md)
-- [UI Design System](docs/ui-design-system.md)
-- [Direct SIP and Future PBX Integration](docs/direct-sip.md)
-- [Network Monitor Integration](docs/monitor-integration.md)
-- [DietPi Local Appliance Deployment](docs/deployment-dietpi.md)
-
-## License
-
-MIT
+License: MIT.
