@@ -1,3 +1,8 @@
+## Unreleased — v0.2 development branch
+
+- Added independently testable v0.2 device identity and provisioning/telephony contracts; not deployable.
+- Captured SD-card-first, MariaDB/optional SQLite, 2N/Fanvil/Yealink, direct SIP/PBX, HTTP-to-HTTPS and packaged documentation requirements.
+
 # Changelog
 
 All notable changes to this project will be documented in this file.
