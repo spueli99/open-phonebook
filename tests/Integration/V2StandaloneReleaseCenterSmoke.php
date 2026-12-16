@@ -210,6 +210,20 @@ if ($storedDoor === null || $storedDoor['dtmf_code'] !== '726483') {
     throw new RuntimeException('Encrypted 2N house door profile was not saved.');
 }
 
+$doorAudit = $database->query(
+    "SELECT event_type, metadata_json FROM audit_events
+     WHERE event_type = 'building.door_profile_changed' ORDER BY id DESC LIMIT 1"
+);
+$doorEvent = $doorAudit === false ? false : $doorAudit->fetch(PDO::FETCH_ASSOC);
+
+if (
+    $doorEvent === false
+    || str_contains((string) $doorEvent['metadata_json'], '726483')
+    || !str_contains((string) $doorEvent['metadata_json'], 'sip_sha256')
+) {
+    throw new RuntimeException('House door changes must be audited without the DTMF secret.');
+}
+
 $overview = $factory->overview()->load();
 $states = [];
 
