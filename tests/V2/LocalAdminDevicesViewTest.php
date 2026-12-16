@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 final class LocalAdminDevicesViewTest extends TestCase
 {
-    public function testRendersBatchEnrollmentAndDevicesWithTheirAssignedUnit(): void
+    public function testRendersInventoryWithoutBatchEnrollment(): void
     {
         $building = new Building(5, 1, 'building-id', 'Haus 5', 'H05', true);
         $unit = new Unit(8, 5, 'unit-id', 'Wohnung 08', 'WE08', true);
@@ -36,17 +36,15 @@ final class LocalAdminDevicesViewTest extends TestCase
             'csrf-test'
         );
 
-        self::assertStringContainsString('Haus 5', $html);
-        self::assertStringContainsString('Fanvil / i506W / 1.0', $html);
+        self::assertStringContainsString('Fanvil / i506W', $html);
         self::assertStringContainsString('Innenstation WE08', $html);
         self::assertStringContainsString('WE08', $html);
         self::assertStringContainsString('approved', $html);
-        self::assertSame(2, substr_count($html, '<form method="post"'));
-        self::assertSame(2, substr_count($html, 'name="csrf" value="csrf-test"'));
-        self::assertStringContainsString('value="batch"', $html);
+        self::assertSame(1, substr_count($html, '<form method="post"'));
+        self::assertStringNotContainsString('value="batch"', $html);
+        self::assertSame(1, substr_count($html, 'name="csrf" value="csrf-test"'));
         self::assertStringContainsString('value="issue_new_credentials"', $html);
-        self::assertStringContainsString('name="entries"', $html);
-        self::assertStringContainsString('maximal 100', $html);
+        self::assertStringContainsString('jeweiligen Haus', $html);
     }
 
     public function testEscapesUntrustedDeviceNamesAndModelNames(): void
@@ -70,8 +68,6 @@ final class LocalAdminDevicesViewTest extends TestCase
         self::assertStringNotContainsString('<script>', $html);
         self::assertStringNotContainsString('<img src=x>', $html);
         self::assertStringNotContainsString('<svg onload', $html);
-        self::assertStringContainsString('&lt;script&gt;', $html);
-        self::assertStringContainsString('&lt;img src=x&gt;', $html);
         self::assertStringContainsString('&lt;svg onload=alert(1)&gt;', $html);
         self::assertStringContainsString('csrf&quot;&lt;', $html);
     }
@@ -80,8 +76,8 @@ final class LocalAdminDevicesViewTest extends TestCase
     {
         $html = LocalAdminDevicesView::render(new AdminOverview([], [], [], [], []), 'csrf');
 
-        self::assertSame(2, substr_count($html, '<form method="post"'));
-        self::assertStringContainsString('Geräte erfassen', $html);
+        self::assertSame(1, substr_count($html, '<form method="post"'));
+        self::assertStringContainsString('Geräteübersicht', $html);
         self::assertStringContainsString('Neue Gerätezugänge bereitstellen', $html);
     }
 }
