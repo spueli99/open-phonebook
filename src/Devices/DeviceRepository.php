@@ -16,7 +16,8 @@ final class DeviceRepository implements DeviceRepositoryInterface
     public function allOwnedBy(int $ownerUserId): array
     {
         $statement = $this->database->prepare(
-            'SELECT id, owner_user_id, name, vendor, model, is_active
+            'SELECT id, owner_user_id, name, vendor, model, is_active,
+                    public_id, unit_id
              FROM devices
              WHERE owner_user_id = :owner_user_id
              ORDER BY name ASC, id ASC'
@@ -43,7 +44,8 @@ final class DeviceRepository implements DeviceRepositoryInterface
         int $ownerUserId
     ): ?Device {
         $statement = $this->database->prepare(
-            'SELECT id, owner_user_id, name, vendor, model, is_active
+            'SELECT id, owner_user_id, name, vendor, model, is_active,
+                    public_id, unit_id
              FROM devices
              WHERE id = :id
                AND owner_user_id = :owner_user_id
@@ -74,7 +76,8 @@ final class DeviceRepository implements DeviceRepositoryInterface
         int $ownerUserId
     ): ?Device {
         $statement = $this->database->prepare(
-            'SELECT id, owner_user_id, name, vendor, model, is_active
+            'SELECT id, owner_user_id, name, vendor, model, is_active,
+                    public_id, unit_id
              FROM devices
              WHERE id = :id
                AND owner_user_id = :owner_user_id
@@ -103,12 +106,14 @@ final class DeviceRepository implements DeviceRepositoryInterface
 
     public function create(
         int $ownerUserId,
+        string $publicId,
         string $name,
         ?string $vendor,
         ?string $model
     ): int {
         $statement = $this->database->prepare(
             'INSERT INTO devices (
+                public_id,
                 owner_user_id,
                 name,
                 vendor,
@@ -117,6 +122,7 @@ final class DeviceRepository implements DeviceRepositoryInterface
                 created_at,
                 updated_at
              ) VALUES (
+                :public_id,
                 :owner_user_id,
                 :name,
                 :vendor,
@@ -127,6 +133,7 @@ final class DeviceRepository implements DeviceRepositoryInterface
              )'
         );
         $statement->execute([
+            'public_id' => $publicId,
             'owner_user_id' => $ownerUserId,
             'name' => $name,
             'vendor' => $vendor,
@@ -156,6 +163,27 @@ final class DeviceRepository implements DeviceRepositoryInterface
             'name' => $name,
             'vendor' => $vendor,
             'model' => $model,
+            'id' => $deviceId,
+            'owner_user_id' => $ownerUserId,
+        ]);
+
+        return $statement->rowCount() === 1;
+    }
+
+    public function setUnit(
+        int $deviceId,
+        int $ownerUserId,
+        ?int $unitId
+    ): bool {
+        $statement = $this->database->prepare(
+            'UPDATE devices
+             SET unit_id = :unit_id,
+                 updated_at = UTC_TIMESTAMP()
+             WHERE id = :id
+               AND owner_user_id = :owner_user_id'
+        );
+        $statement->execute([
+            'unit_id' => $unitId,
             'id' => $deviceId,
             'owner_user_id' => $ownerUserId,
         ]);
@@ -196,6 +224,8 @@ final class DeviceRepository implements DeviceRepositoryInterface
             $row['vendor'] === null ? null : (string) $row['vendor'],
             $row['model'] === null ? null : (string) $row['model'],
             (bool) $row['is_active'],
+            (string) $row['public_id'],
+            $row['unit_id'] === null ? null : (int) $row['unit_id'],
         );
     }
 }
