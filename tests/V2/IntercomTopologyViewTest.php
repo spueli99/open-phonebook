@@ -57,6 +57,11 @@ final class IntercomTopologyViewTest extends TestCase
         self::assertStringContainsString('approved', $html);
         self::assertStringContainsString('keine bestätigte SIP-', $html);
         self::assertSame(3, substr_count($html, 'class="topology-device"'));
+        self::assertSame(3, substr_count($html, '<details class="topology-device">'));
+        self::assertSame(3, substr_count($html, '<summary>'));
+        self::assertStringContainsString('00:01:02:03:04:07', $html);
+        self::assertStringContainsString('Gerätekennung', $html);
+        self::assertStringContainsString('Nicht auf Erreichbarkeit', $html);
     }
 
     public function testEscapesUntrustedDeviceAndBuildingNames(): void
