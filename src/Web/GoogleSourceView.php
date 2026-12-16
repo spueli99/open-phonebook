@@ -62,10 +62,7 @@ final class GoogleSourceView
             . '<title>'
             . Html::escape($translator->get('sources.google.title'))
             . ' · Open Phonebook</title>'
-            . '<style>'
-            . 'body{font-family:system-ui,sans-serif;max-width:800px;margin:5vh auto;padding:20px}'
-            . 'button,a.button{padding:8px 12px}'
-            . '</style><link rel="stylesheet" href="/assets/app.css"></head><body>' . AppChrome::header($translator) . '<main>'
+            . '<link rel="stylesheet" href="/assets/app.css"></head><body>' . AppChrome::header($translator) . '<main>'
             . '<nav><a href="/address-books/view/?id='
             . $addressBook->id . '">'
             . Html::escape($translator->get('contacts.back'))
