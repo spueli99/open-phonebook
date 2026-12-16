@@ -19,6 +19,18 @@ Die WEG-Anwendung wird ausschließlich aus dem whitelist-basierten Standalone-Pa
 - **Keine** der dargestellten Linien oder SIP-Adressen bestätigen Erreichbarkeit, tatsächlichen Klingelvorgang, Videobild oder Türöffnung.
 - HTML-Ausgaben sind escaped, Bedienung der Gerätedetails und Rufziele erfolgt per nativen `details/summary`-Elementen und Tastatur. Keine zusätzlichen Frameworks oder unkontrollierten Netzwerkanfragen.
 
+## Alltag: Geräte an Haus oder Wohnung anlegen
+
+Die normale Einrichtung erfolgt **nicht über eine Sammelerfassung**:
+
+1. Haus öffnen und dort die Türstation (beispielsweise 2N IP Verso 2.0) über `Türstation / Hausgerät hinzufügen` anlegen.
+2. Wohnung öffnen und `Wohnungsstation hinzufügen` wählen. Modell, MAC-Adresse und Gerätenamen eintragen. Weitere Endgeräte derselben Wohnung werden auf demselben Weg angelegt.
+3. Das Backend prüft Modell, aktivierten Standort, aktive Wohnung und die übereinstimmende Hauszuordnung. Eine Doppelbelegung der MAC wird vom Gerätekatalog abgewiesen. Die Registrierung erfolgt transaktional und erzeugt ein Audit-Ereignis.
+4. Eine automatische Freigabe erfolgt **nur** bei WEG-weit freigegebenem Modell und nachgewiesenem Firmware-/Provisionierungstest. Andernfalls bleibt das Gerät registriert, aber gesperrt.
+5. Nach Freigabe wird ein geräteindividueller Provisionierungszugang erzeugt; das spätere automatische Herunterladen einer funktionsfähigen Herstellerkonfiguration ist weiter an den realen Hardwaretest gebunden. **Ein bloßer Neustart des Geräts garantiert keine Konfiguration**, solange die gerätespezifische Provisioning-URL, Authentisierung und Firmwarekompatibilität nicht eingerichtet bzw. geprüft sind.
+
+Die bisherige Batch-Aktion wird für Altkompatibilität vorerst serverseitig beibehalten, ist aber **nicht** mehr Bestandteil der regulären Admin-Oberfläche. Vor einer produktiven Freigabe ist ihre weitere Notwendigkeit und Abschaltung zu prüfen.
+
 ## Noch offen
 
 - Pixelgenaue, über alle Seiten einheitliche Übernahme der Original-Monitor-Assets mit Browser-Screenshots in beiden Themes.
