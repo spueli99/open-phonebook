@@ -17,6 +17,8 @@ use OpenPhonebook\V2\Devices\DeviceManagementService;
 use OpenPhonebook\V2\Devices\DeviceModel;
 use OpenPhonebook\V2\Devices\ManagedDevice;
 use OpenPhonebook\V2\Devices\MariaDbDeviceCatalogRepository;
+use OpenPhonebook\V2\Devices\MariaDbDeviceEnrollmentPolicyRepository;
+use OpenPhonebook\V2\Devices\TrustedDeviceEnrollmentService;
 use OpenPhonebook\Web\Request;
 use OpenPhonebook\Web\SecurityHeaders;
 use OpenPhonebook\Web\WebRuntime;
@@ -123,8 +125,14 @@ if ($method === 'POST') {
                 true,
                 $building
             );
-            $management->register($device);
-            $status = 'device-added';
+            $registered = (new TrustedDeviceEnrollmentService(
+                $management,
+                $catalog,
+                new LocationRepository($runtime->database),
+                new MariaDbDeviceEnrollmentPolicyRepository($runtime->database)
+            ))->register($device);
+            $status = $registered->status === DeviceLifecycleStatus::Approved
+                ? 'device-auto-approved' : 'device-added';
         } elseif ($action === 'transition') {
             $next = DeviceLifecycleStatus::tryFrom(Request::postString('status'));
 
@@ -147,7 +155,8 @@ if ($method === 'POST') {
 $result = Request::getString('result');
 $message = match ($result) {
     'model-added' => 'Gerätemodell hinzugefügt.',
-    'device-added' => 'Gerät im Status erfasst angelegt.',
+    'device-added' => 'Gerät erfasst. Eine manuelle Freigabe ist weiterhin möglich.',
+    'device-auto-approved' => 'Gerät anhand der zentralen Richtlinie automatisch freigegeben.',
     'status-updated' => 'Gerätestatus aktualisiert.',
     'error' => 'Änderung nicht durchgeführt. Bitte Eingaben und Berechtigung prüfen.',
     default => '',
