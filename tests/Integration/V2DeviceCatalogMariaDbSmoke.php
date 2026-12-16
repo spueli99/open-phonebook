@@ -10,6 +10,8 @@ use OpenPhonebook\V2\Devices\CapabilityVerification;
 use OpenPhonebook\V2\Devices\DeviceCapability;
 use OpenPhonebook\V2\Devices\DeviceIdentity;
 use OpenPhonebook\V2\Devices\DeviceModel;
+use OpenPhonebook\V2\Devices\DeviceLifecycleStatus;
+use OpenPhonebook\V2\Devices\DeviceManagementService;
 use OpenPhonebook\V2\Devices\ManagedDevice;
 use OpenPhonebook\V2\Devices\MariaDbDeviceCatalogRepository;
 
@@ -61,17 +63,47 @@ $device = new ManagedDevice(
     new DeviceIdentity($deviceId, 'Fanvil', 'i56A', $mac),
     $model->id,
     $unit->id,
-    'Apartment test station'
+    'Apartment test station',
+    true,
+    $building->id
 );
-$catalog->addDevice($device);
+$manager = new DeviceManagementService($catalog, new LocationRepository($database));
+$manager->register($device);
 
 $loaded = $catalog->findDevice($deviceId);
 if (
     $loaded === null || $loaded->unitId !== $unit->id
     || $loaded->identity->macAddress !== $mac
     || $loaded->deviceModelId !== $model->id
+    || $loaded->buildingId !== $building->id
+    || $loaded->status !== DeviceLifecycleStatus::Registered
 ) {
     throw new RuntimeException('Managed device read-back failed.');
+}
+
+$approved = $manager->transition($deviceId, DeviceLifecycleStatus::Approved);
+if ($approved->status !== DeviceLifecycleStatus::Approved) {
+    throw new RuntimeException('Device approval failed.');
+}
+
+if (
+    $catalog->changeDeviceStatus(
+        $deviceId,
+        DeviceLifecycleStatus::Registered,
+        DeviceLifecycleStatus::Suspended
+    )
+) {
+    throw new RuntimeException('Stale lifecycle transition must be rejected.');
+}
+
+$suspended = $manager->transition($deviceId, DeviceLifecycleStatus::Suspended);
+$retired = $manager->transition($deviceId, DeviceLifecycleStatus::Retired);
+
+if (
+    $suspended->status !== DeviceLifecycleStatus::Suspended
+    || $retired->status !== DeviceLifecycleStatus::Retired
+) {
+    throw new RuntimeException('Lifecycle transitions were not persisted.');
 }
 
 $duplicatesRejected = false;

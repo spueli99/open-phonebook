@@ -24,4 +24,10 @@ interface DeviceCatalogRepositoryInterface
     public function addDevice(ManagedDevice $device): void;
 
     public function findDevice(string $id): ?ManagedDevice;
+
+    public function changeDeviceStatus(
+        string $id,
+        DeviceLifecycleStatus $expected,
+        DeviceLifecycleStatus $next
+    ): bool;
 }
