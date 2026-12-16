@@ -82,9 +82,7 @@ final readonly class DeviceManagementService
             if ($buildingId !== $unit->buildingId) {
                 throw new InvalidArgumentException('Unit belongs to a different building.');
             }
-
         }
-
 
         $building = $this->locations->findBuilding($buildingId);
 
