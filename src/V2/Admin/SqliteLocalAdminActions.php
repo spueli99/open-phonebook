@@ -18,7 +18,6 @@ use OpenPhonebook\V2\Devices\DeviceLifecycleStatus;
 use OpenPhonebook\V2\Provisioning\DeviceCredentialService;
 use OpenPhonebook\V2\Provisioning\ProvisioningProfile;
 use OpenPhonebook\V2\Provisioning\BuildingDoorProfileRepository;
-use OpenPhonebook\V2\Storage\LocalV2Config;
 use OpenPhonebook\V2\Provisioning\VendorProvisioningFilenameResolver;
 use OpenPhonebook\V2\Devices\DeviceModel;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
@@ -32,8 +31,10 @@ use Throwable;
 
 final readonly class SqliteLocalAdminActions
 {
-    public function __construct(private PDO $database)
-    {
+    public function __construct(
+        private PDO $database,
+        private ?string $applicationKey = null
+    ) {
     }
 
     /**
@@ -177,11 +178,13 @@ final readonly class SqliteLocalAdminActions
                     throw new InvalidArgumentException('Register the 2N door device at the house first.');
                 }
 
-                $root = dirname(__DIR__, 3);
-                $config = LocalV2Config::load($root);
+                if ($this->applicationKey === null) {
+                    throw new InvalidArgumentException('Encryption key is unavailable.');
+                }
+
                 (new BuildingDoorProfileRepository(
                     $this->database,
-                    $config->key()
+                    $this->applicationKey
                 ))->save(
                     $buildingId,
                     Request::postString('door_sip_uri'),
