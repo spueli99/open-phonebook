@@ -15,7 +15,7 @@ Settings and keys are stored in **`config/v2-local.php`**, not `config/local.php
 
 ## Initial v0.2 feature set
 
-The local admin supports buildings, apartment codes, manufacturer/model/firmware catalog, global (non-house-specific) model policies, registering a known-MAC device directly in its selected house or apartment and SIP targets per apartment. Per-model approval requires a previously recorded hardware-tested provisioning capability. The installation does not yet include a UI for approving test evidence: physical hardware verification remains a separate controlled procedure.
+The local admin supports buildings, apartment codes, manufacturer/model/firmware catalog, global (non-house-specific) model policies, registering a known-MAC device directly in its selected house or apartment and SIP targets per apartment. Per-model approval requires a previously recorded hardware-tested provisioning capability. The admin UI can record verified hardware/firmware capability evidence, but an actual vendor-device test must be performed first. No unknown device may self-register merely by presenting a MAC.
 
 Models and MAC addresses do not authenticate phones by themselves. Actual 2N/Fanvil/Yealink configuration delivery **is not enabled** through this new admin. Vendor firmware must be proven in the lab before deployment.
 
@@ -25,7 +25,7 @@ Security: private SQLite WAL/SHM directory, HTTPS-only admin and installer, CSRF
 
 Run `php tests/Integration/V2StandaloneInstallSqliteSmoke.php` or `php tests/Integration/V2StandaloneInstallMariaDbSmoke.php` (the latter requires dedicated test MariaDB root credentials in `OPENPHONEBOOK_V2_TEST_ROOT_PASSWORD`). CI runs both.
 
-The fresh v0.2 first-run and inventory are now independently supported in code. Remaining production-release gates: real device provisioning endpoint backed by the selected database, firmware-matched vendor adapters, backup/recovery verification, independent administrator password recovery, a complete unattended upgrade path, and physical intercom testing. This is **not** a ready-to-deploy live door intercom system.
+The fresh v0.2 first-run and inventory are now independently supported in code. Remaining production-release gates: complete firmware-matched vendor configuration adapters, independent administrator password recovery, a complete unattended upgrade path, and physical intercom tests. The existing policy-gated local provisioning endpoint does not yet deliver full 2N/Fanvil production configurations. This is **not** a ready-to-deploy live door intercom system.
 
 No productive Raspberry Pi, router, VLAN or intercom hardware was changed.
 
