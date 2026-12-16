@@ -58,7 +58,7 @@ final class ContactFormView
             . '<nav><a href="/address-books/view/?id=' . $addressBookId . '">'
             . Html::escape($translator->get('contacts.back')) . '</a></nav>'
             . '<h1>' . Html::escape($title) . '</h1>'
-            . '<form method="post" action="' . $action . '">'
+            . '<form class="contact-form" method="post" action="' . $action . '">'
             . '<input type="hidden" name="_csrf" value="' . Html::escape($csrfToken) . '">'
             . '<input type="hidden" name="address_book_id" value="' . $addressBookId . '">'
             . (
