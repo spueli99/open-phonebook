@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Added offline 2N/Fanvil vendor-fixture inspector, SHA-256 evidence CLI, security tests and EN/DE workflow docs. Hardened opt-in Yealink T54W label-only renderer to reject mismatched device ID and unreviewed settings. No vendor SIP configuration emitted.
+
 - Added HTTPS-only, admin-authorized v0.2 unit direct-SIP target editor, CSRF protected changes and transactional sanitized audit events; new view security tests and EN/DE operational documentation. No live SIP or provisioning changes.
 
 - Added FK-validated, ordered MariaDB persistence for unit direct SIP destinations, atomic plan replacement and clearing, integration smoke and EN/DE docs. No new UI, SIP calls or device configuration.
