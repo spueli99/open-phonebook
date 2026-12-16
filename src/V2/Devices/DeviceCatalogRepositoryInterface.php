@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OpenPhonebook\V2\Devices;
+
+interface DeviceCatalogRepositoryInterface
+{
+    public function addModel(DeviceModel $model): void;
+
+    public function findModel(string $id): ?DeviceModel;
+
+    public function setCapability(
+        string $modelId,
+        DeviceCapability $capability,
+        CapabilityVerification $verification
+    ): void;
+
+    /**
+     * @return array<string, CapabilityVerification>
+     */
+    public function capabilities(string $modelId): array;
+
+    public function addDevice(ManagedDevice $device): void;
+
+    public function findDevice(string $id): ?ManagedDevice;
+}
