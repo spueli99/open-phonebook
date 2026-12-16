@@ -6,7 +6,6 @@ namespace OpenPhonebook\V2\Devices;
 
 use InvalidArgumentException;
 use OpenPhonebook\Locations\LocationRepositoryInterface;
-use RuntimeException;
 
 /**
  * For an authenticated administrator registering known MAC inventory only.
