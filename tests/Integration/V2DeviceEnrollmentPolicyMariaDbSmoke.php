@@ -126,6 +126,27 @@ if (
     throw new RuntimeException('Trusted registration failed to auto-approve verified device.');
 }
 
+$otherBuilding = $locations->createBuilding($site->id, 'Second policy building', 'POL-B');
+$otherUnit = $locations->createUnit($otherBuilding->id, 'Second policy unit', 'POL-B01');
+$otherDevice = new ManagedDevice(
+    new DeviceIdentity(
+        UuidV4::generate(),
+        'Fanvil',
+        'i56A',
+        '02:' . implode(':', str_split(bin2hex(random_bytes(5)), 2))
+    ),
+    $model->id,
+    $otherUnit->id,
+    'Device in second building',
+    true,
+    $otherBuilding->id
+);
+$otherApproval = $enrollment->register($otherDevice);
+
+if ($otherApproval->status !== DeviceLifecycleStatus::Approved) {
+    throw new RuntimeException('Global model approval did not apply to a second building.');
+}
+
 $policies->setAutoApproval($model->id, false, $actorId);
 $disabledDevice = new ManagedDevice(
     new DeviceIdentity(
