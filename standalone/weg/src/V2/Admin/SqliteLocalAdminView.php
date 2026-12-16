@@ -33,7 +33,12 @@ final class SqliteLocalAdminView
             . '<button>Abmelden</button></form>';
 
         if ($notice !== '') {
-            $body .= '<p role="status">' . $esc($notice) . '</p>';
+            $body .= str_starts_with($notice, 'MAC;GERAETE_ID;')
+                ? '<section role="status"><h2>Neue Gerätezugänge – nur einmal sichtbar</h2>'
+                    . '<p>Passwörter jetzt geschützt kopieren. Die Anzeige verschwindet '
+                    . 'beim nächsten Seitenaufruf.</p><pre style="overflow:auto">'
+                    . $esc($notice) . '</pre></section>'
+                : '<p role="status">' . $esc($notice) . '</p>';
         }
 
         $body .= '<section><h2>Standorte</h2>';
@@ -207,7 +212,14 @@ final class SqliteLocalAdminView
                 . $esc($device->status->value) . '</td></tr>';
         }
 
-        $body .= '</tbody></table></section>'
+        $body .= '</tbody></table>'
+            . '<h3>Neue Gerätezugänge bereitstellen</h3>'
+            . '<p>Einmalig für alle neu freigegebenen Geräte. Jeder Gerätezugang '
+            . 'erhält ein eigenes zufälliges Passwort. Bestehende Passwörter '
+            . 'werden nicht verändert. Das ist noch keine automatische '
+            . 'Herstellerkonfiguration.</p>'
+            . self::formStart($csrf, 'issue_new_credentials')
+            . '<button>Alle neuen Gerätezugänge erzeugen</button></form></section>'
             . '<section><h2>Wohnungs-SIP-Rufziele</h2>'
             . '<p>Pro Wohnung ein bis vier direkte SIP-Zieladressen, '
             . 'jeweils eine pro Zeile. Keine Zugangsdaten eingeben.</p>'
