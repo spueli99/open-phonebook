@@ -28,3 +28,15 @@ Run `php tests/Integration/V2StandaloneInstallSqliteSmoke.php` or `php tests/Int
 The fresh v0.2 first-run and inventory are now independently supported in code. Remaining production-release gates: real device provisioning endpoint backed by the selected database, firmware-matched vendor adapters, backup/recovery verification, independent administrator password recovery, a complete unattended upgrade path, and physical intercom testing. This is **not** a ready-to-deploy live door intercom system.
 
 No productive Raspberry Pi, router, VLAN or intercom hardware was changed.
+
+## Generate a clean deployment package (no legacy code)
+
+**Do not deploy the full historical repository** to the WEG Raspberry Pi. On a vetted development checkout build a whitelisted standalone v0.2 application:
+
+```bash
+php bin/build-weg-v2.php /tmp/open-phonebook-weg
+cd /tmp/open-phonebook-weg
+composer dump-autoload --no-interaction
+```
+
+Only the new v0.2 storage, devices, intercom telephony, local administration and required basic shared classes are included. The historic `/setup/`, `/v2/admin/`, contacts, sync, notifications, v0.1 users and their config/data are **not shipped**. Point the web server DocumentRoot only to the clean package's `public/`; `config/` and `storage/` MUST stay outside DocumentRoot. The initial page redirects to `/v2/install/` or `/v2/local/` after first run. A separate CI job verifies package content and PHP autoload without legacy code. This is a packaging boundary, not a substitute for firewall, backup or verified intercom hardware.

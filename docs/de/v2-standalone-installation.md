@@ -26,3 +26,17 @@ Die SQLite-Variante benötigt keinen MariaDB-Dienst. Die MariaDB-Variante führt
 Sicherheitsmaßnahmen: HTTPS, CSRF-Schutz, Passwort-Hashes, sichere Sitzung mit Erneuerung, Login-Drosselung, private SQLite-WAL-/SHM-Dateien, atomare Sammelimporte. Für den Produktivbetrieb sind außerdem Backup-/Restore-Tests, Administratorpasswort-Wiederherstellung, Upgradeverfahren und Hardwaretests erforderlich.
 
 **Keine Veränderungen** an Raspberry Pi, VLAN, Firewall, vorhandener Open-Phonebook-Installation oder echten SIP-Geräten.
+
+## Eigenständiges Installationspaket ohne alte Anwendung
+
+Für die WEG soll **nicht das gesamte bisherige Repository** auf den Raspberry Pi kopiert werden. Stattdessen aus einer geprüften Entwicklerausgabe ein **bereinigtes v0.2-Paket** erzeugen:
+
+```bash
+php bin/build-weg-v2.php /tmp/open-phonebook-weg
+cd /tmp/open-phonebook-weg
+composer dump-autoload --no-interaction
+```
+
+Das Paket enthält die neuen v0.2-Quellklassen, eigene SQLite-/MariaDB-Auswahl, WEG-Anmeldung und die erforderlichen gemeinsamen Basisbausteine. **Nicht enthalten:** `/setup/`, bisherige Webrouten `/v2/admin/`, Kontaktverwaltung, Google-Sync, Benachrichtigungsverwaltung, alte Benutzerklassen und vorhandene Konfigurationsdateien. Die neue Anwendung verwendet nur `/v2/install/` und `/v2/local/` sowie ihre CSS-Datei. Der Webserver muss als DocumentRoot ausschließlich das **`public/` des bereinigten Pakets** verwenden. `config/` und `storage/` müssen außerhalb des Webroots bleiben.
+
+Die Bereinigung ist durch den separaten CI-Test abgesichert. Vor tatsächlichem Einsatz weiterhin Backup-, Geräte- und Firmwaretests durchführen.
