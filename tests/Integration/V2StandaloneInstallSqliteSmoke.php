@@ -9,7 +9,8 @@ require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
 $root = sys_get_temp_dir() . '/open-phonebook-v2-' . bin2hex(random_bytes(6));
 
-if (!mkdir($root, 0700) || !mkdir($root . '/config', 0700)
+if (
+    !mkdir($root, 0700) || !mkdir($root . '/config', 0700)
     || !mkdir($root . '/storage', 0700) || !mkdir($root . '/public', 0700)
 ) {
     throw new RuntimeException('Cannot initialize isolated installer fixture.');
@@ -72,10 +73,12 @@ try {
         unlink($file);
     }
 
-    foreach ([
+    $createdFiles = [
         $root . '/config/v2-local.php',
         $root . '/storage/v2-local.installed',
-    ] as $file) {
+    ];
+
+    foreach ($createdFiles as $file) {
         if (is_file($file)) {
             unlink($file);
         }
