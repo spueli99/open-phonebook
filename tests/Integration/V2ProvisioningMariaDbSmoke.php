@@ -73,7 +73,8 @@ $provisioning->publishProfile(new ProvisioningProfile(
     ['display_name' => 'Second', 'sip_port' => 5060]
 ));
 $active = $provisioning->currentProfile($deviceId);
-if ($active === null || $active->revision !== 'revision-02'
+if (
+    $active === null || $active->revision !== 'revision-02'
     || $active->settings['display_name'] !== 'Second'
 ) {
     throw new RuntimeException('Profile revision activation failed.');
@@ -82,7 +83,8 @@ if ($active === null || $active->revision !== 'revision-02'
 $oldPassword = $issued->password;
 $rotated = $credentials->issue($deviceId);
 
-if ($credentials->authenticate($deviceId, $oldPassword)
+if (
+    $credentials->authenticate($deviceId, $oldPassword)
     || !$credentials->authenticate($deviceId, $rotated->password)
 ) {
     throw new RuntimeException('Device credential rotation failed.');
