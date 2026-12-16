@@ -70,7 +70,7 @@ final class LocalAdminDevicesViewTest extends TestCase
         self::assertStringNotContainsString('<img src=x>', $html);
         self::assertStringNotContainsString('<svg onload', $html);
         self::assertStringContainsString('&lt;svg onload=alert(1)&gt;', $html);
-        self::assertStringContainsString('csrf&quot;&lt;', $html);
+        self::assertStringNotContainsString('<form', $html);
     }
 
     public function testAlreadyIssuedDeviceDoesNotOfferNewPassword(): void
