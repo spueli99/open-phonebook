@@ -12,7 +12,7 @@ final readonly class ProvisioningProfile
     public array $settings;
 
     /**
-     * @param array<string, bool|int|string> $settings
+     * @param array<string, mixed> $settings
      */
     public function __construct(
         public string $deviceId,
@@ -27,18 +27,21 @@ final readonly class ProvisioningProfile
             throw new InvalidArgumentException('Too many provisioning settings.');
         }
 
+        $validated = [];
+
         foreach ($settings as $key => $value) {
             if (
-                !is_string($key)
-                || preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $key) !== 1
+                preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $key) !== 1
                 || preg_match('/password|secret|token|credential|auth|private_key/i', $key) === 1
                 || (!is_string($value) && !is_int($value) && !is_bool($value))
                 || (is_string($value) && (strlen($value) > 1024 || str_contains($value, "\0")))
             ) {
                 throw new InvalidArgumentException('Invalid or secret-bearing provisioning setting.');
             }
+
+            $validated[$key] = $value;
         }
 
-        $this->settings = $settings;
+        $this->settings = $validated;
     }
 }
