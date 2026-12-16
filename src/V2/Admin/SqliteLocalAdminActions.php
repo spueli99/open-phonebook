@@ -262,6 +262,7 @@ final readonly class SqliteLocalAdminActions
 
         throw new InvalidArgumentException('Unknown admin action.');
     }
+
     private function issueT54wCredentials(
         string $deviceId,
         LocalV2RepositoryFactory $repositories
@@ -293,8 +294,8 @@ final readonly class SqliteLocalAdminActions
             throw new InvalidArgumentException('No supported device profile is available.');
         }
 
-        // Initial lab profile is deliberately limited to a display label.
-        // No private SIP, Wi-Fi or door release configuration is copied.
+        // Initial profile contains only a safe label. House SIP and DTMF
+        // settings are resolved separately at delivery, after authorization.
         if (preg_match('/^[a-zA-Z0-9 ._()-]{1,48}$/D', $device->displayName) !== 1) {
             throw new InvalidArgumentException('T54W display name is not CFG safe.');
         }
@@ -314,8 +315,7 @@ final readonly class SqliteLocalAdminActions
             . 'Benutzerkennung ' . $issued->username
             . ', CFG ' . $filename->fileName
             . ', Einmalpasswort ' . $issued->password
-            . '. Nur T54W-Laborprofil ohne SIP-Zugangsdaten; Zugangsdaten'
-            . ' sicher speichern, nicht erneut abrufbar.';
+            . '. Gerätespezifische Zugangsdaten sicher speichern;'
+            . ' nicht erneut abrufbar.';
     }
-
 }
