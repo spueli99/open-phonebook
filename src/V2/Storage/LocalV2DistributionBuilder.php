@@ -40,6 +40,7 @@ final class LocalV2DistributionBuilder
         'src/V2/Admin/LocalAdminCallTargetsView.php',
         'src/V2/Admin/LocalAdminShellView.php',
         'bin/weg-yealink-t54w-export-diff.php',
+        'bin/weg-yealink-t54w-door-lab.php',
         'bin/weg-fanvil-i506w-export-diff.php',
         'bin/weg-migrate.php',
         'bin/weg-2n-export-diff.php',
