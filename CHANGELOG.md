@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Introduced a separate fresh WEG v0.2 setup at /v2/install/ with SQLite or MariaDB choice, standalone independent admin at /v2/local/, own credentials/config/install marker and v0.2-only tables. No use of legacy v0.1 installer, migrations or users; DB-specific CI smoke and EN/DE docs.
+
 - Added Yealink SIP-T54W offline review CFG serializer from the approved device/unit direct SIP plan (1–4 DSS speed dial keys), firmware/capability-gated local CLI for MariaDB or isolated SQLite, exact-output PHPUnit tests and EN/DE manufacturer references; no live device download.
 
 - Implemented isolated SQLite v0.2 domain engine (not yet a complete SQLite web-app deployment): locations, catalog, global approval, audited batch enrollment, SIP targets and resolver, credentials, revisioned provisioning and read-only admin overview, with FK-checked schema, WAL and dedicated integration CI. MariaDB v0.1 runtime unaffected; EN/DE docs clarify limits.
