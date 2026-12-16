@@ -1,0 +1,46 @@
+name: Security lock refresh
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/security-lock-refresh.yml"
+      - "composer.json"
+      - "composer.lock"
+
+permissions:
+  contents: read
+
+jobs:
+  refresh-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: curl, dom, json, mbstring, openssl, pdo, pdo_mysql, xmlreader, xmlwriter
+          coverage: none
+          tools: composer:v2
+      - name: Refresh security-sensitive dependency subtree
+        run: >
+          composer update
+          guzzlehttp/guzzle
+          guzzlehttp/psr7
+          guzzlehttp/promises
+          spomky-labs/pki-framework
+          web-token/jwt-library
+          --with-all-dependencies
+          --no-interaction
+          --prefer-dist
+          --no-progress
+      - name: Audit refreshed lock
+        run: composer audit --locked --no-interaction
+      - name: Validate refreshed lock
+        run: composer validate --strict
+      - name: Upload refreshed composer.lock
+        uses: actions/upload-artifact@v4
+        with:
+          name: composer-lock
+          path: composer.lock
+          if-no-files-found: error
+          retention-days: 1
