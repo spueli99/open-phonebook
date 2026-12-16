@@ -26,6 +26,7 @@ final class AdminDashboardView
             . '<a href="#inventory">Geräte</a>'
             . '<a href="#models">Gerätemodelle</a>'
             . '<a href="#provisioning">Provisionierung</a>'
+            . '<a href="/v2/admin/call-targets/">SIP-Rufziele</a>'
             . '<a href="#telephony">Telefonie</a>'
             . '</nav><div class="sidebar-foot">Eigenständige v0.2-Oberfläche</div>'
             . '</aside><main id="content">'
