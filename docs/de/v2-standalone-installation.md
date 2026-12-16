@@ -42,3 +42,7 @@ Das Paket enthält die neuen v0.2-Quellklassen, eigene SQLite-/MariaDB-Auswahl, 
 Die Bereinigung ist durch den separaten CI-Test abgesichert. Vor tatsächlichem Einsatz weiterhin Backup-, Geräte- und Firmwaretests durchführen.
 
 **Clean public URLs in the standalone package:** `/` redirects to `/install/` until installation, then to `/admin/`; the CSS is served at `/assets/admin.css`. The standalone package has **no `/v2/` URL namespace**. Source namespaces and development documentation may retain their version names for compatibility; they are not public routes.
+
+## Zentrale Freigabe aller Gerätetypen
+
+Unter **/admin/** erscheint eine Tabelle aller erfassten Hersteller, Modelle und **konkreten Firmwareprofile**. Für jedes Profil werden Provisionierungsprüfung (nicht getestet / HTTP getestet / HTTPS getestet), WEG-weite Freigabe und eindeutige Aktionen angezeigt. Freigabe gilt automatisch für alle vier Häuser; Hausauswahl erfolgt nur bei der Standortzuordnung eines bekannten Geräts. Ungeprüfte Profile lassen sich nicht aktivieren. Der Administrator muss den tatsächlichen Geräte-/Firmwaretest ausdrücklich bestätigen; diese manuelle Bestätigung ersetzt **keinen** realen Test. Änderungen an Prüfstatus und Modellfreigabe werden im Audit protokolliert. Rücknahme des Teststatus macht die Freigabe sofort unwirksam. Für einen unbekannten Hersteller oder eine andere Firmware wird ein eigenes Profil erfasst und zunächst gesperrt.
