@@ -23,12 +23,12 @@ Die WEG-Anwendung wird ausschließlich aus dem whitelist-basierten Standalone-Pa
 
 - Pixelgenaue, über alle Seiten einheitliche Übernahme der Original-Monitor-Assets mit Browser-Screenshots in beiden Themes.
 - Eine eigene, vollständige Topologieseite mit Zoom, Filter, Suchfunktion und erkennbaren Kantenarten, zunächst als read-only Sollansicht.
-- Standort- und Wohnungsverwaltung (`LocalAdminLocationsView`) sowie die WEG-weiten Modell-, Firmwaretest- und Freigabeformulare (`LocalAdminModelsView`) sind eigene Komponenten. `LocalAdminFormView` stellt gemeinsame HTML-escaped CSRF-Formularstarttags bereit. Geräteerfassung, Rufzielverwaltung und die gesamte gemeinsame AppShell müssen noch weiter zerlegt werden.
+- Die Standort-/Wohnungsverwaltung (`LocalAdminLocationsView`), die WEG-weiten Modell-/Firmwarefreigaben (`LocalAdminModelsView`), die Geräte-Sammelerfassung mit Inventar und Gerätezugängen (`LocalAdminDevicesView`) sowie die Wohnungs-SIP-Rufzielverwaltung (`LocalAdminCallTargetsView`) sind eigene Komponenten. `LocalAdminFormView` stellt gemeinsame HTML-escaped CSRF-Formularstarttags bereit. Die gemeinsame AppShell, Login-Sicht, Audit und weitere Fachbereiche müssen noch weiter modularisiert werden.
 - Firmwareabhängige 2N-/Fanvil-/Yealink-Export- und Provisionierungsprüfung auf realer Hardware.
 - Restore-/Upgrade- und Testmigration vom Pi 3 auf Pi 4 mit unabhängigen Diensten und Ports.
 
 ## Sicherheit und Tests
 
-Neue PHPUnit-Tests prüfen die Zuordnung mehrerer Geräte je WE, HTML-Escaping, fehlende Geräte, gespeicherte SIP-Ziele und die Trennung von Häusern. GitHub CI prüft die Paket-Whitelist sowie PHP- und Integrationstests. Ein grüner CI-Lauf ist erforderlich, aber **kein Ersatz** für Browser- und Hardwaretests.
+Neue PHPUnit-Tests prüfen die Zuordnung mehrerer Geräte je WE, HTML-Escaping, fehlende Geräte, gespeicherte SIP-Ziele, die Trennung von Häusern sowie die ursprünglichen Geräte-, Rufziel- und CSRF-Formularverträge nach der Komponentenextraktion. GitHub CI prüft die Paket-Whitelist sowie PHP- und Integrationstests. Ein grüner CI-Lauf ist erforderlich, aber **kein Ersatz** für Browser- und Hardwaretests.
 
 Der Pi 3 bleibt zunächst isolierte DietPi-Testplattform. Der produktive WEG-Monitor auf Pi 4 bleibt unverändert. Später wird Open Phonebook auf Pi 4 übertragen; Pi 3 soll dann MQTT/RIPE bedienen. Kein automatischer Eingriff in Router, Switches, VLANs oder Geräte.
