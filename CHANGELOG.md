@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Switched Yealink target model and lab-only provisioning adapter from SIP-T42U to SIP-T54W; updated filenames, tests, configuration flag and EN/DE hardware documentation. Existing T42U inventory is not converted automatically.
+
 - Added documented 2N Verso 2.0, Fanvil and Yealink device-specific filename matching, Apache filename routing and an opt-in lab-only Yealink SIP-T42U non-secret CFG renderer with tests. 2N/Fanvil content generation is pending verified model/firmware fixtures; bilingual docs included.
 
 - Added root-only, appliance-specific local provisioning administration CLI for HTTP test phases before the HTTPS admin UI can be used, with EN/DE usage documentation.
