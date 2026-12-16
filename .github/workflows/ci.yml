@@ -141,6 +141,9 @@ jobs:
       - name: Verify MariaDB v0.2 provisioning core
         run: php tests/Integration/V2ProvisioningMariaDbSmoke.php
 
+      - name: Verify MariaDB v0.2 admin overview
+        run: php tests/Integration/V2AdminOverviewMariaDbSmoke.php
+
       - name: Verify MariaDB call-session transitions
         run: php tests/Integration/CallSessionRepositoryMariaDbSmoke.php
 
