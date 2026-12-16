@@ -10,4 +10,5 @@ enum AuditTargetType: string
     case Invitation = 'invitation';
     case Unit = 'unit';
     case Building = 'building';
+    case System = 'system';
 }
