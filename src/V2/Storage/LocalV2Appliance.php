@@ -46,6 +46,7 @@ final readonly class LocalV2Appliance
             }
 
             $db = SqliteV2ConnectionFactory::file($path);
+            SqliteV2AdminSchema::initialize($db);
             $check = $db->query('SELECT version FROM v2_schema_info LIMIT 1');
             $version = SqliteV2Schema::VERSION;
         } else {
