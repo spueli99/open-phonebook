@@ -2,6 +2,7 @@
   "name": "open-phonebook/weg",
   "description": "Standalone local WEG SIP intercom management, without the legacy phonebook",
   "type": "project",
+  "license": "proprietary",
   "require": {
     "php": "^8.3",
     "ext-pdo": "*",
