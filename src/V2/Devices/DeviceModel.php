@@ -20,7 +20,8 @@ final readonly class DeviceModel
             }
         }
 
-        if (mb_strlen($manufacturer) > 80 || mb_strlen($model) > 100
+        if (
+            mb_strlen($manufacturer) > 80 || mb_strlen($model) > 100
             || mb_strlen($firmwareProfile) > 80
         ) {
             throw new InvalidArgumentException('Device model field too long.');
