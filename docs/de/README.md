@@ -4,6 +4,7 @@
 - [v0.2 Gerätekatalog und Datenmodell](v2-device-catalog.md)
 - [v0.2 Gebäudezuordnung und Gerätelebenszyklus](v2-device-lifecycle.md)
 - [v0.2 Gerätezugänge und Provisionierungsgrundlage](v2-provisioning-core.md)
+- [v0.2 HTTP-Provisionierungstest](v2-provisioning-http-pilot.md)
 
 Die Entwicklungs- und Architektur-Dokumentation des Projekts wird grundsätzlich auf Englisch geführt. Die Benutzeroberfläche und die Anwenderdokumentation sollen mindestens Deutsch und Englisch unterstützen.
 

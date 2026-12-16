@@ -51,6 +51,10 @@ return [
             'notification_history' => 90,
         ],
     ],
+    'provisioning' => [
+        'enabled' => false,
+        'allow_http' => false,
+    ],
     'security' => [
         'force_https' => true,
     ],

@@ -1,5 +1,7 @@
 ## Unreleased — v0.2 development branch
 
+- Added opt-in appliance-only HTTP Basic provisioning pilot with per-IP throttling, HTTPS-only system-admin credential/profiles page, synthetic probe adapter, tests, and packaged bilingual documentation. No real 2N/Fanvil/Yealink renderer yet.
+
 - Added hashed per-device provisioning credentials, revocation and rotation, immutable profile revisions, HTTP(S) transport policy, delivery core, MariaDB integration smoke and bilingual docs; no public endpoint or vendor renderers yet.
 
 - Added explicit building/unit assignment validation and managed-device status transitions (registered/approved/suspended/retired), optimistic concurrency, additive MariaDB migration, tests and bilingual docs.
