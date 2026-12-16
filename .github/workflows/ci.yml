@@ -131,6 +131,9 @@ jobs:
       - name: Verify MariaDB v0.2 device catalog
         run: php tests/Integration/V2DeviceCatalogMariaDbSmoke.php
 
+      - name: Verify MariaDB v0.2 provisioning core
+        run: php tests/Integration/V2ProvisioningMariaDbSmoke.php
+
       - name: Verify MariaDB call-session transitions
         run: php tests/Integration/CallSessionRepositoryMariaDbSmoke.php
 
