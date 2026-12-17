@@ -146,6 +146,30 @@ if ($method === 'POST') {
     }
 }
 
+$doorSummary = '<section><h2>Türstationsübersicht</h2><ul>';
+$doorCount = 0;
+foreach ($overview->devices as $device) {
+    if ($device->identity->manufacturer !== '2N' || $device->identity->model !== 'IP Verso 2.0') {
+        continue;
+    }
+
+    $doorCount++;
+    try {
+        $targets = $callPlan->forDoor($overview, $device->identity->deviceId);
+        $status = count($targets) . ' Wohnungen mit Rufzielen · XML-Export möglich';
+    } catch (Throwable) {
+        $status = 'Nicht bereit: Freigabe, Wohnungszuordnung oder Rufziele fehlen';
+    }
+
+    $doorSummary .= '<li><strong>' . $escape($device->displayName) . '</strong> '
+        . '<span class="muted">(' . $escape($device->identity->macAddress) . ')</span>'
+        . '<p>' . $escape($status) . '</p></li>';
+}
+if ($doorCount === 0) {
+    $doorSummary .= '<li>Noch keine 2N IP Verso 2.0 angelegt.</li>';
+}
+$doorSummary .= '</ul></section>';
+
 echo '<!doctype html><html lang="de"><head><meta charset="utf-8">'
     . '<meta name="viewport" content="width=device-width, initial-scale=1">'
     . '<title>Türstationen – Open Phonebook</title>'
@@ -159,6 +183,7 @@ echo '<!doctype html><html lang="de"><head><meta charset="utf-8">'
     . '<h1>Türstationen – 2N IP Verso 2.0</h1>'
     . '<p>Die Rufziele stammen ausschließlich aus den Wohnungen des zugeordneten Hauses.'
     . ' Es sind keine zusätzlichen Klingeltasten-Zuordnungen erforderlich.</p>'
+    . $doorSummary
     . '<section><h2>XML für eine Türstation herunterladen</h2>'
     . '<p class="muted">Geschützter Offline-Export: Originaldatei auswählen,'
     . ' Rufziele aus den Wohnungen einsetzen und XML herunterladen.'
