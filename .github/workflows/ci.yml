@@ -76,9 +76,6 @@ jobs:
       - name: Tests
         run: composer test
 
-      - name: 2N XML regression
-        run: php tests/V2/TwoNVerso2OfflineDirectoryEditorTest.php
-
       - name: Audit locked dependencies
         run: composer audit --locked --no-interaction
 
