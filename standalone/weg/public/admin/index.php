@@ -49,8 +49,8 @@ try {
     Session::start(true);
     $token = CsrfToken::issue();
 
-    $id = $_SESSION['v2_sqlite_admin_id'] ?? null;
-    $epoch = $_SESSION['v2_sqlite_admin_epoch'] ?? null;
+    $id = $_SESSION['weg_intercom_admin_id'] ?? null;
+    $epoch = $_SESSION['weg_intercom_admin_epoch'] ?? null;
     $authenticated = is_int($id) && is_int($epoch)
         && $app->authentication->sessionValid($id, $epoch);
 
@@ -60,7 +60,7 @@ try {
     }
 
     if (!$authenticated) {
-        unset($_SESSION['v2_sqlite_admin_id'], $_SESSION['v2_sqlite_admin_epoch']);
+        unset($_SESSION['weg_intercom_admin_id'], $_SESSION['weg_intercom_admin_epoch']);
 
         if ($method === 'POST' && Request::postString('action') === 'login') {
             $login = $app->authentication->authenticate(
@@ -71,8 +71,8 @@ try {
 
             if ($login !== null) {
                 Session::regenerate();
-                $_SESSION['v2_sqlite_admin_id'] = $login['id'];
-                $_SESSION['v2_sqlite_admin_epoch'] = $login['epoch'];
+                $_SESSION['weg_intercom_admin_id'] = $login['id'];
+                $_SESSION['weg_intercom_admin_epoch'] = $login['epoch'];
                 CsrfToken::rotate();
                 header('Location: /admin/', true, 303);
                 exit;
@@ -103,7 +103,7 @@ try {
 
     if ($method === 'POST') {
         if (Request::postString('action') === 'logout') {
-            unset($_SESSION['v2_sqlite_admin_id'], $_SESSION['v2_sqlite_admin_epoch']);
+            unset($_SESSION['weg_intercom_admin_id'], $_SESSION['weg_intercom_admin_epoch']);
             Session::regenerate();
             CsrfToken::rotate();
             header('Location: /admin/', true, 303);
@@ -119,13 +119,13 @@ try {
             $notice = 'Änderung nicht gespeichert. Bitte Eingaben und Freigabe prüfen.';
         }
 
-        $_SESSION['v2_sqlite_flash'] = $notice;
+        $_SESSION['weg_intercom_flash'] = $notice;
         header('Location: /admin/', true, 303);
         exit;
     }
 
-    $flash = $_SESSION['v2_sqlite_flash'] ?? '';
-    unset($_SESSION['v2_sqlite_flash']);
+    $flash = $_SESSION['weg_intercom_flash'] ?? '';
+    unset($_SESSION['weg_intercom_flash']);
 
     $repositories = new LocalV2RepositoryFactory($app->database);
     $overview = $repositories->overview()->load();
