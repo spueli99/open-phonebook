@@ -1,6 +1,6 @@
 # 2N IP Verso 2.0 — Offline XML directory prototype
 
-**Status: development prototype; no HTTP delivery, no production device change.**
+**Status: draft feature with apartment editor and guarded admin XML download; no HTTP auto-provisioning or production-device change.**
 
 The real Haus 5 backup (firmware 4.0.0.85.1; DeviceDatabase 48) confirms:
 - the existing unit entries WE07–WE12 and button indices 1–6;
@@ -32,13 +32,25 @@ php tests/V2/TwoNVerso2OfflineDirectoryEditorTest.php
 
 The example phone number must be replaced with a real, authorized destination, and `/S2` requires a tested outgoing SIP account on the 2N. Generating an XML file **does not** establish that the call targets, video preview, simultaneous/sequential ringing, door opening, or the vendor's automatic HTTP retrieval work on the physical device.
 
-## Desired administration workflow (not implemented by this prototype)
+## Implemented admin workflow (draft)
 
-1. In a unit, maintain an ordered list of endpoints: local indoor SIP station (default suggested `.10`, editable), other local stations, optionally external landline/mobile with an explicit outgoing SIP account. Never assume a phone number can be dialed without SIP/PBX/PSTN service.
-2. Assign a physical device to a unit, with unique MAC, actual IP and model; never add unknown devices merely by MAC observation.
-3. Assign each door station to a building; resolve its apartments and preserved call-button assignments from the appropriate 2N template.
-4. Produce a **preview/diff**, check existing access permissions and SIP account configuration, and allow secure download.
-5. For automatic delivery, implement exact authenticated per-device MAC filename matching, a tested model-common XML strategy, explicit administrator approval and rollback. Restrict HTTP transport to trusted WEG VLANs, otherwise prefer verified TLS. Never publicly serve the credential-bearing full backup.
+1. Under **Wohnungsrufziele**, select an apartment. Enter local SIP ID + IP/host for the indoor station. The per-apartment `.10` address is shown as a placeholder, not auto-assigned or assumed to exist. Up to four local SIP destinations may be entered.
+2. Add up to two optional external landline/mobile numbers. Choose the physically configured outbound 2N SIP account 2, 3 or 4 for each. The combined total of local + external destinations must not exceed four. External targets use the verified firmware-export pattern `number/S2` etc. The application cannot create a provider account or PSTN connection.
+3. Save. The local and external destinations are transactionally stored in the apartment's call plan, with administrative audit entries. No device is reconfigured merely by saving.
+4. Under **Türstationen / 2N-XML**, select a registered, approved 2N IP Verso 2.0 assigned to a building without a unit. The status overview reports whether all active apartments in that building have call targets.
+5. Upload the matching original 2N XML backup. The editor checks the backup's device name against the registered door, changes only the existing apartment `Calling` nodes, and returns a private no-store XML download named for the registered device MAC. Other settings, access rights and existing button assignments remain intact.
+6. Only after manual review, import the generated XML into the corresponding physical 2N. **No automatic HTTP provisioning exists yet.**
+
+The apartment editor and door XML download use existing v0.2 MariaDB-based admin infrastructure and require HTTPS + administrator permission. **SQLite standalone integration is not yet included in this branch.**
+
+## Future work / remaining gates
+
+- One-time secure storage of a trusted per-device 2N reference template (currently the admin supplies a backup for each export).
+- Automatic HTTP provisioning with authenticated MAC-scoped filename delivery, 2N model-common file handling, TLS transition and rollback; never serve an XML containing secrets without explicit authorization.
+- Device IP/host editing on registered inventory entries and automatic assignment of station IPs based on individually configured apartment network ranges (only a `.10` placeholder is currently provided).
+- A verified choice of parallel, sequential and fallback ring semantics; the four ordered positions currently use local SIP first and then external phone numbers.
+- Compatibility checks on actual firmware/hardware, including video preview, SIP/PSTN calls and door opening.
+- Integration with the clean standalone SQLite installation line, security audit resolution, and complete passing CI before production rollout.
 
 ## Design decisions needing hardware verification
 
