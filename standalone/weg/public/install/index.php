@@ -26,8 +26,8 @@ if (!Request::isHttps()) {
 }
 
 if (
-    is_file($root . '/storage/v2-local.installed')
-    || is_file($root . '/config/v2-local.php')
+    is_file($root . '/storage/weg-intercom.installed')
+    || is_file($root . '/config/weg-intercom.php')
 ) {
     http_response_code(404);
     exit;
