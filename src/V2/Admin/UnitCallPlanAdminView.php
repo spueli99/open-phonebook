@@ -21,7 +21,7 @@ final class UnitCallPlanAdminView
             'UTF-8'
         );
         $body = '<h1>Wohnung – Klingelrufziele</h1>'
-            . '<p>Eine Wohnung einmal einrichten: lokale Innenstation, weitere SIP-Geräte und optional externe Rufziele. '
+            . '<p>Eine Wohnung einmal einrichten: lokale Innenstation und weitere SIP-Geräte. '
             . 'Diese Rufziele können anschließend von der Türstation des Hauses übernommen werden. ' . 'Speichern ändert noch keine Geräte.</p>'
             . '<form method="get" action="/v2/admin/call-targets/">'
             . '<label for="unit">Wohnung wählen</label>'
@@ -61,11 +61,38 @@ final class UnitCallPlanAdminView
                 . '<input type="hidden" name="csrf" value="' . $escape($csrf) . '">'
                 . '<input type="hidden" name="unit_id" value="' . $selectedUnitId . '">';
 
+            $suggestedIp = '';
+            $suggestedUser = '';
+            foreach ($overview->units as $unit) {
+                if ($unit->id === $selectedUnitId && preg_match('/^WE([0-9]{2})$/D', $unit->code ?? '', $match) === 1) {
+                    $unitNumber = (int) $match[1];
+                    if ($unitNumber >= 1 && $unitNumber <= 24) {
+                        $suggestedIp = '10.30.' . $unitNumber . '.10';
+                        $suggestedUser = strtolower($unit->code);
+                    }
+                    break;
+                }
+            }
+
             for ($index = 0; $index < 4; $index++) {
                 $uri = $targets?->destinations[$index]->uri ?? '';
-                $body .= '<label>' . match ($index) { 0 => 'Innenstation (lokales SIP)', 1 => 'Weiteres SIP-Gerät', 2 => 'Zusätzliches SIP-Rufziel', default => 'Viertes SIP-Rufziel' }
-                    . '<input name="destinations[]" maxlength="330" value="'
-                    . $escape($uri) . '" placeholder="sip:user@host[:port]"></label>';
+                $parts = $uri !== '' ? explode('@', substr($uri, 4), 2) : ['', ''];
+                $userPart = $parts[0] ?? '';
+                $hostPart = $parts[1] ?? '';
+                $caption = match ($index) {
+                    0 => 'Innenstation (lokales SIP)',
+                    1 => 'Weiteres SIP-Gerät',
+                    2 => 'Zusätzliches SIP-Rufziel',
+                    default => 'Viertes SIP-Rufziel',
+                };
+                $body .= '<fieldset><legend>' . $caption . '</legend>'
+                    . '<label>SIP-Kennung<input name="sip_users[]" maxlength="64" value="'
+                    . $escape($userPart) . '" placeholder="'
+                    . $escape($index === 0 ? $suggestedUser : 'we08') . '"></label>'
+                    . '<label>IP-Adresse / Hostname (optional mit Port)<input name="sip_hosts[]" maxlength="259" value="'
+                    . $escape($hostPart) . '" placeholder="'
+                    . $escape($index === 0 ? $suggestedIp : '10.30.8.11') . '"></label>'
+                    . '</fieldset>';
             }
 
             $body .= '<button name="action" value="save" type="submit">Speichern</button>'
@@ -83,7 +110,7 @@ final class UnitCallPlanAdminView
             . 'width:100%;padding:.65rem;box-sizing:border-box}'
             . 'button{margin:.5rem .5rem .5rem 0;padding:.6rem 1rem}'
             . 'section{padding:1rem;border:1px solid #999;border-radius:.5rem}'
-            . '.danger{border-color:#a44}</style></head><body>'
+            . '.danger{border-color:#a44}fieldset{margin:1rem 0;border:1px solid #9995;' . 'border-radius:.5rem;padding:0 1rem}legend{font-weight:600}' . '</style></head><body>'
             . '<main><p><a href="/v2/admin/">← Zur Administration</a></p>'
             . $body . '</main></body></html>';
     }
