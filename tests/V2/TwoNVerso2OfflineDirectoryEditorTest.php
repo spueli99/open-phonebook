@@ -16,6 +16,7 @@ $fixture = <<<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <DeviceDatabase Version="48">
   <Network><Ipv4><DhcpEnabled>1</DhcpEnabled></Ipv4></Network>
+  <Phone><Sip At="1"><Enabled>1</Enabled></Sip></Phone>
   <Directory>
     <User At="0">
       <Uuid>keep-uuid</Uuid>
@@ -81,6 +82,7 @@ $invalidCases = [
     ['WE07' => ['bad peer']],
     ['WE07' => ['sip:we07@10.30.7.10', 'sip:we07@10.30.7.10']],
     ['WE07' => []],
+    ['WE07' => ['0215912345/S3']],
     ['WE07' => ['sip:we07@10.30.7.10', 'sip:a@b', 'sip:c@d', 'sip:e@f', 'sip:g@h']],
 ];
 
