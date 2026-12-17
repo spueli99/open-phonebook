@@ -14,7 +14,7 @@ use Throwable;
  */
 final class SqliteV2Schema
 {
-    public const VERSION = 1;
+    public const VERSION = 2;
 
     public static function initialize(PDO $database): void
     {
@@ -27,7 +27,7 @@ final class SqliteV2Schema
         try {
             $database->exec(
                 'CREATE TABLE IF NOT EXISTS v2_schema_info (
-                    version INTEGER NOT NULL PRIMARY KEY CHECK (version = 1)
+                    version INTEGER NOT NULL PRIMARY KEY CHECK (version = 2)
                 )'
             );
             $stmt = $database->query('SELECT version FROM v2_schema_info LIMIT 1');
@@ -132,6 +132,17 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
+                'CREATE TABLE IF NOT EXISTS v2_unit_phone_targets (
+                    unit_id INTEGER NOT NULL REFERENCES units(id) ON DELETE RESTRICT,
+                    position INTEGER NOT NULL CHECK (position BETWEEN 1 AND 4),
+                    phone_number TEXT NOT NULL,
+                    sip_account INTEGER NOT NULL CHECK (sip_account BETWEEN 2 AND 4),
+                    updated_at TEXT NOT NULL,
+                    PRIMARY KEY (unit_id, position),
+                    UNIQUE (unit_id, phone_number, sip_account)
+                )'
+            );
+            $database->exec(
                 'CREATE TABLE IF NOT EXISTS v2_provisioning_credentials (
                     device_id TEXT PRIMARY KEY
                         REFERENCES v2_managed_devices(id) ON DELETE CASCADE,
@@ -171,7 +182,7 @@ final class SqliteV2Schema
             );
 
             if ($version === false) {
-                $database->exec('INSERT INTO v2_schema_info (version) VALUES (1)');
+                $database->exec('INSERT INTO v2_schema_info (version) VALUES (2)');
             }
 
             $database->commit();
