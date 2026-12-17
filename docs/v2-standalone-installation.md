@@ -1,4 +1,4 @@
-# WEG Intercom Manager v0.2 WEG — fresh standalone installation
+# WEG Intercom Manager — fresh standalone installation
 
 The local WEG intercom application has its **own first-run setup and administrator**, separate from the historical Open Phonebook contact/address-book application. It installs **no v0.1 tables, users, contacts, Google Sync, mail, or notification configuration**.
 
