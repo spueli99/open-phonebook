@@ -56,7 +56,7 @@ final class UnitCallPlanAdminView
         if ($selectedUnitId > 0) {
             $body .= '<section><h2>Rufziele dieser Wohnung</h2>'
                 . '<p>Lokales Gerät: z. B. <code>sip:we08@10.30.8.10</code> (IP .10 nur Vorschlag). '
-                . 'Weitere Stationen erhalten zusätzliche Ziele. Externe Telefonnummern sind erst mit ' . 'einem konfigurierten SIP-Ausgangskonto und passender Rufzielunterstützung möglich; ' . 'hier derzeit ausschließlich gültige SIP-Adressen eintragen. Keine Passwörter.</p>'
+                . 'Weitere Stationen erhalten zusätzliche Ziele. Hier nur lokale SIP-Geräte eintragen. ' . 'Festnetz und Mobilnummern befinden sich im eigenen Bereich darunter. Keine Passwörter.</p>'
                 . '<form method="post" action="/v2/admin/call-targets/">'
                 . '<input type="hidden" name="csrf" value="' . $escape($csrf) . '">'
                 . '<input type="hidden" name="unit_id" value="' . $selectedUnitId . '">';
@@ -95,7 +95,33 @@ final class UnitCallPlanAdminView
                     . '</fieldset>';
             }
 
-            $body .= '<button name="action" value="save" type="submit">Speichern</button>'
+            $body .= '<h3>Externe Telefonnummern (optional)</h3>'
+                . '<p>Festnetz und Mobilfunk werden über ein eingerichtetes ausgehendes SIP-Konto'
+                . ' der Türstation angerufen. Die Auswahl des Kontos wird nicht automatisch eingerichtet.</p>';
+
+            for ($index = 0; $index < 2; $index++) {
+                $phone = $targets?->phoneDestinations[$index] ?? null;
+                $number = $phone?->number ?? '';
+                $account = $phone?->sipAccount ?? 2;
+                $body .= '<fieldset><legend>Externe Nummer ' . ($index + 1) . '</legend>'
+                    . '<label>Telefonnummer (nur Ziffern, optional +)'
+                    . '<input name="phone_numbers[]" type="tel" maxlength="21" value="'
+                    . $escape($number) . '" placeholder="+4915…"></label>'
+                    . '<label>Ausgehendes SIP-Konto der 2N<select name="phone_accounts[]">';
+
+                for ($line = 2; $line <= 4; $line++) {
+                    $selected = $account === $line ? ' selected' : '';
+                    $body .= '<option value="' . $line . '"' . $selected . '>SIP-Konto '
+                        . $line . '</option>';
+                }
+
+                $body .= '</select></label></fieldset>';
+            }
+
+            $body .= '<p>Maximal vier Rufziele insgesamt. Zuerst lokale SIP-Stationen,'
+                . ' danach externe Nummern. Die tatsächliche Rufabfolge muss am 2N-Gerät'
+                . ' getestet werden.</p>'
+                . '<button name="action" value="save" type="submit">Speichern</button>'
                 . '<button name="action" value="clear" type="submit" class="danger"'
                 . '>'
                 . 'Alle Rufziele löschen</button></form></section>';
