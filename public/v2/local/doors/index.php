@@ -6,8 +6,10 @@ use OpenPhonebook\Security\CsrfToken;
 use OpenPhonebook\Security\Session;
 use OpenPhonebook\V2\Provisioning\TwoNBuildingCallPlan;
 use OpenPhonebook\V2\Provisioning\TwoNVerso2OfflineDirectoryEditor;
+use OpenPhonebook\V2\Provisioning\TwoNEncryptedTemplateVault;
 use OpenPhonebook\V2\Storage\LocalV2Appliance;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
+use OpenPhonebook\V2\Storage\LocalV2Config;
 use OpenPhonebook\Web\Request;
 use OpenPhonebook\Web\SecurityHeaders;
 
@@ -50,6 +52,10 @@ try {
     $repos = new LocalV2RepositoryFactory($app->database);
     $overview = $repos->overview()->load();
     $service = new TwoNBuildingCallPlan($repos->callTargets());
+    $vault = new TwoNEncryptedTemplateVault(
+        $root . '/storage/v2-private/2n',
+        LocalV2Config::load($root)->key()
+    );
 
     if ($method === 'POST') {
         if (!CsrfToken::verify(Request::postString('csrf'))) {
@@ -62,19 +68,6 @@ try {
             // Offline review explicitly allows registered doors, but never changes
             // the actual device or enables any HTTP provisioning endpoint.
             $plan = $service->forDoor($overview, $deviceId, true);
-            $file = $_FILES['reference_xml'] ?? null;
-
-            if (
-                !is_array($file)
-                || ($file['error'] ?? null) !== UPLOAD_ERR_OK
-                || !is_string($file['tmp_name'] ?? null)
-                || !is_uploaded_file($file['tmp_name'])
-                || !is_int($file['size'] ?? null)
-                || $file['size'] < 1 || $file['size'] > 2_000_000
-            ) {
-                throw new InvalidArgumentException('Invalid 2N source XML.');
-            }
-
             $door = null;
             foreach ($overview->devices as $device) {
                 if ($device->identity->deviceId === $deviceId) {
@@ -83,19 +76,43 @@ try {
                 }
             }
             if ($door === null) {
-                throw new InvalidArgumentException('Unknown device.');
+                throw new InvalidArgumentException('Unknown 2N door.');
             }
 
-            $original = file_get_contents($file['tmp_name']);
-            if (!is_string($original)) {
-                throw new RuntimeException('Unable to read XML.');
+            $action = Request::postString('action');
+            if ($action === 'store_template') {
+                $file = $_FILES['reference_xml'] ?? null;
+                if (
+                    !is_array($file)
+                    || ($file['error'] ?? null) !== UPLOAD_ERR_OK
+                    || !is_string($file['tmp_name'] ?? null)
+                    || !is_uploaded_file($file['tmp_name'])
+                    || !is_int($file['size'] ?? null)
+                    || $file['size'] < 1 || $file['size'] > 2_000_000
+                ) {
+                    throw new InvalidArgumentException('Invalid 2N source XML.');
+                }
+
+                $original = file_get_contents($file['tmp_name']);
+                if (!is_string($original)) {
+                    throw new RuntimeException('Unable to read XML.');
+                }
+                $vault->store($deviceId, $door->displayName, $original);
+                header('Location: /v2/local/doors/?result=stored', true, 303);
+                exit;
             }
 
+            if ($action !== 'download') {
+                throw new InvalidArgumentException('Unknown door action.');
+            }
+
+            $original = $vault->load($deviceId, $door->displayName);
             $xml = (new TwoNVerso2OfflineDirectoryEditor())->render(
                 $original,
                 $plan,
                 $door->displayName
             );
+
             $mac = str_replace(':', '-', $door->identity->macAddress);
 
             header('Content-Type: application/xml; charset=utf-8');
@@ -133,7 +150,10 @@ try {
         $doorCount++;
         try {
             $plan = $service->forDoor($overview, $device->identity->deviceId, true);
-            $state = count($plan) . ' Wohnungen bereit für XML-Vorschau';
+            $state = count($plan) . ' Wohnungen bereit';
+            $state .= $vault->exists($device->identity->deviceId)
+                ? ', geschützte XML-Vorlage vorhanden'
+                : ', XML-Vorlage fehlt';
         } catch (Throwable) {
             $state = 'Nicht bereit: Haus, Rufziele oder Gerätezuordnung prüfen';
         }
@@ -145,29 +165,47 @@ try {
         $body .= '<li>Keine 2N IP Verso 2.0 registriert.</li>';
     }
 
-    $body .= '</ul></section><section><h2>XML erzeugen</h2>'
-        . '<p>Wähle die Türstation und deren originalen XML-Export. '
-        . 'Die Datei wird nur für diesen Download im Arbeitsspeicher verarbeitet.</p>'
+    $body .= '</ul></section>';
+    if (Request::getString('result') === 'stored') {
+        $body .= '<p role="status">XML-Vorlage verschlüsselt gespeichert.</p>';
+    }
+
+    $body .= '<section><h2>1. Original-XML einmalig hinterlegen</h2>'
+        . '<p>Die Originaldatei wird nach der Prüfung mit dem Geräteschlüssel verschlüsselt.'
+        . ' Nur der Administrator kann sie aktualisieren.</p>'
         . '<form method="post" enctype="multipart/form-data" action="/v2/local/doors/">'
         . '<input type="hidden" name="csrf" value="' . $escape(CsrfToken::issue()) . '">'
-        . '<label>Türstation<select name="device_id" required>'
-        . '<option value="">Bitte wählen</option>';
+        . '<input type="hidden" name="action" value="store_template">'
+        . '<label>Türstation<select name="device_id" required><option value="">Bitte wählen</option>';
 
     foreach ($overview->devices as $device) {
         if ($device->identity->manufacturer === '2N' && $device->identity->model === 'IP Verso 2.0') {
             $body .= '<option value="' . $escape($device->identity->deviceId) . '">'
-                . $escape($device->displayName . ' / ' . $device->identity->macAddress)
-                . '</option>';
+                . $escape($device->displayName) . '</option>';
         }
     }
 
     $body .= '</select></label>'
         . '<label>Original-XML<input type="file" name="reference_xml" '
         . 'accept=".xml,application/xml,text/xml" required></label>'
-        . '<button>XML erzeugen und herunterladen</button></form></section>'
+        . '<button>XML-Vorlage geschützt speichern</button></form></section>'
+        . '<section><h2>2. Fertige Konfiguration herunterladen</h2>'
+        . '<p>Rufziele werden aus den aktuellen Wohnungsdaten neu eingesetzt.</p>'
+        . '<form method="post" action="/v2/local/doors/">'
+        . '<input type="hidden" name="csrf" value="' . $escape(CsrfToken::issue()) . '">'
+        . '<input type="hidden" name="action" value="download">'
+        . '<label>Türstation<select name="device_id" required><option value="">Bitte wählen</option>';
+
+    foreach ($overview->devices as $device) {
+        if ($device->identity->manufacturer === '2N' && $device->identity->model === 'IP Verso 2.0') {
+            $body .= '<option value="' . $escape($device->identity->deviceId) . '">'
+                . $escape($device->displayName) . '</option>';
+        }
+    }
+
+    $body .= '</select></label><button>XML herunterladen</button></form></section>'
         . '<p>Das XML enthält möglicherweise Passwörter und Zugangsdaten. '
-        . 'Nicht öffentlich speichern oder weiterleiten. '
-        . 'Automatische Provisionierung bleibt gesperrt, bis der Gerätetest erfolgreich ist.</p>'
+        . 'Automatische Provisionierung bleibt bis zum sicheren Gerätetest gesperrt.</p>'
         . '<p><a href="/v2/local/call-targets/">Wohnungsrufziele ändern</a></p>';
 
     echo '<!doctype html><html lang="de"><head><meta charset="utf-8">'
