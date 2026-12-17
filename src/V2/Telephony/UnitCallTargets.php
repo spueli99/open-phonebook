@@ -35,20 +35,20 @@ final readonly class UnitCallTargets
         $unique = [];
 
         foreach ($destinations as $destination) {
-            if (!$destination instanceof DirectSipDestination || isset($unique[$destination->uri])) {
+            if (isset($unique[$destination->uri])) {
                 throw new InvalidArgumentException('Duplicate or invalid SIP destination for the same unit.');
             }
             $unique[$destination->uri] = true;
         }
 
         foreach ($phoneDestinations as $phone) {
-            if (!$phone instanceof PhoneDestination || isset($unique[$phone->toTwoNPeer()])) {
+            if (isset($unique[$phone->toTwoNPeer()])) {
                 throw new InvalidArgumentException('Duplicate or invalid external phone destination.');
             }
             $unique[$phone->toTwoNPeer()] = true;
         }
 
-        $this->destinations = array_values($destinations);
-        $this->phoneDestinations = array_values($phoneDestinations);
+        $this->destinations = $destinations;
+        $this->phoneDestinations = $phoneDestinations;
     }
 }
