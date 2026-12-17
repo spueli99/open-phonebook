@@ -41,6 +41,9 @@ final class TwoNBuildingCallPlanTest extends TestCase
         $repository = new class implements UnitCallTargetRepositoryInterface {
             public function findForUnit(int $unitId): ?UnitCallTargets
             {
+                if ($unitId < 1) {
+                    return null;
+                }
                 return new UnitCallTargets($unitId, [
                     new DirectSipDestination('sip:we' . $unitId . '@10.30.' . $unitId . '.10'),
                 ]);
