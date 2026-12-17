@@ -13,7 +13,7 @@ use Throwable;
  */
 final class MariaDbV2StandaloneSchema
 {
-    public const VERSION = 1;
+    public const VERSION = 2;
 
     public static function initialize(PDO $database): void
     {
@@ -104,6 +104,18 @@ final class MariaDbV2StandaloneSchema
                 FOREIGN KEY (unit_id) REFERENCES units(id),
                 CONSTRAINT sip_position_range CHECK (position BETWEEN 1 AND 4)
             ) ENGINE=InnoDB',
+            'CREATE TABLE IF NOT EXISTS v2_unit_phone_targets (
+                unit_id BIGINT UNSIGNED NOT NULL,
+                position TINYINT UNSIGNED NOT NULL,
+                phone_number VARCHAR(21) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+                sip_account TINYINT UNSIGNED NOT NULL,
+                updated_at DATETIME NOT NULL,
+                PRIMARY KEY (unit_id, position),
+                UNIQUE KEY unit_phone_unique (unit_id, phone_number, sip_account),
+                FOREIGN KEY (unit_id) REFERENCES units(id),
+                CONSTRAINT phone_position_range CHECK (position BETWEEN 1 AND 4),
+                CONSTRAINT phone_account_range CHECK (sip_account BETWEEN 2 AND 4)
+            ) ENGINE=InnoDB',
             'CREATE TABLE IF NOT EXISTS v2_provisioning_credentials (
                 device_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
                 password_hash VARCHAR(255) NOT NULL,
@@ -178,7 +190,7 @@ final class MariaDbV2StandaloneSchema
         $version = $current->fetchColumn();
 
         if ($version === false) {
-            $database->exec('INSERT INTO v2_local_schema_info (version) VALUES (1)');
+            $database->exec('INSERT INTO v2_local_schema_info (version) VALUES (2)');
         } elseif ((int) $version !== self::VERSION) {
             throw new RuntimeException('Unsupported standalone MariaDB schema version.');
         }
