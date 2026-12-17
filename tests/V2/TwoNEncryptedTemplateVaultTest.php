@@ -61,10 +61,11 @@ XML;
             str_repeat('secret-key-material', 4)
         );
 
-        foreach ([
+        $invalidCases = [
             ['Other door', self::XML],
             ['WEG-Intercom-H05', '<!DOCTYPE x><DeviceDatabase/>'],
-        ] as $invalid) {
+        ];
+        foreach ($invalidCases as $invalid) {
             $rejected = false;
             try {
                 $vault->store(self::DOOR_ID, $invalid[0], $invalid[1]);
