@@ -88,7 +88,12 @@ final class TwoNVerso2OfflineDirectoryEditor
             if (!isset($existing[$unit])) {
                 throw new InvalidArgumentException('Apartment missing from 2N backup: ' . $unit);
             }
-            if (!is_array($peers) || count($peers) < 1 || count($peers) > 4 || count(array_unique($peers)) !== count($peers)) {
+            if (
+                !is_array($peers)
+                || count($peers) < 1
+                || count($peers) > 4
+                || count(array_unique($peers)) !== count($peers)
+            ) {
                 throw new InvalidArgumentException('Each apartment requires one to four distinct call targets.');
             }
 
