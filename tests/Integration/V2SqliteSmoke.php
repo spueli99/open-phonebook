@@ -29,6 +29,7 @@ use OpenPhonebook\V2\Telephony\DeviceCallPlanResolver;
 use OpenPhonebook\V2\Telephony\DirectSipDestination;
 use OpenPhonebook\V2\Telephony\DirectSipTelephonyAdapter;
 use OpenPhonebook\V2\Telephony\SqliteUnitCallTargetRepository;
+use OpenPhonebook\V2\Telephony\PhoneDestination;
 use OpenPhonebook\V2\Telephony\UnitCallTargets;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
@@ -98,6 +99,8 @@ $plans = new SqliteUnitCallTargetRepository($database);
 $plans->save(new UnitCallTargets($unit->id, [
     new DirectSipDestination('sip:we08@10.30.8.20'),
     new DirectSipDestination('sip:we08@10.30.8.21'),
+], [
+    new PhoneDestination('015123456789', 2),
 ]), 1);
 $plan = (new DeviceCallPlanResolver(
     $catalog,
@@ -108,6 +111,15 @@ $plan = (new DeviceCallPlanResolver(
 
 if ($plan === null || count($plan->destinationUris) !== 2) {
     throw new RuntimeException('SQLite unit call plan could not be resolved.');
+}
+
+$storedTargets = $plans->findForUnit($unit->id);
+if (
+    $storedTargets === null
+    || count($storedTargets->phoneDestinations) !== 1
+    || $storedTargets->phoneDestinations[0]->toTwoNPeer() !== '015123456789/S2'
+) {
+    throw new RuntimeException('External apartment number was not persisted in SQLite.');
 }
 
 $provisioning = new SqliteProvisioningRepository($database);
