@@ -15,7 +15,7 @@ use Throwable;
  */
 final class LocalV2SqliteMigration
 {
-    private const FORMAT = 'open-phonebook-weg-sqlite-migration-v1';
+    private const FORMAT = 'weg-intercom-manager-sqlite-migration-v1';
     private const MAX_ARCHIVE_BYTES = 104857600;
     private const KDF_ITERATIONS = 310000;
 
@@ -32,7 +32,7 @@ final class LocalV2SqliteMigration
         }
 
         $database = LocalV2Appliance::boot($root)->database;
-        $directory = $root . '/storage/v2-private';
+        $directory = $root . '/storage/weg-intercom-private';
 
         if (!is_dir($directory) || is_link($directory)) {
             throw new RuntimeException('Private SQLite storage is missing.');
@@ -124,10 +124,10 @@ final class LocalV2SqliteMigration
         $root = self::root($root);
         self::externalPath($root, $archivePath);
 
-        $configPath = $root . '/config/v2-local.php';
-        $lockPath = $root . '/storage/v2-local.installed';
-        $directory = $root . '/storage/v2-private';
-        $databasePath = $directory . '/openphonebook.sqlite';
+        $configPath = $root . '/config/weg-intercom.php';
+        $lockPath = $root . '/storage/weg-intercom.installed';
+        $directory = $root . '/storage/weg-intercom-private';
+        $databasePath = $directory . '/weg-intercom.sqlite';
 
         if (
             file_exists($configPath) || is_link($configPath)
