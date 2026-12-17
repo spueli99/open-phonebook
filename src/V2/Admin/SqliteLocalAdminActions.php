@@ -16,8 +16,6 @@ use OpenPhonebook\V2\Devices\ManagedDevice;
 use OpenPhonebook\V2\Devices\DeviceModel;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
 use OpenPhonebook\V2\Devices\TrustedDeviceEnrollmentService;
-use OpenPhonebook\V2\Telephony\DirectSipDestination;
-use OpenPhonebook\V2\Telephony\UnitCallTargets;
 use OpenPhonebook\Web\Request;
 use PDO;
 
@@ -129,26 +127,7 @@ final readonly class SqliteLocalAdminActions
                     ? 'Gerät angelegt und nach zentraler Modellrichtlinie freigegeben.'
                     : 'Gerät angelegt. Provisioning bleibt bis zur Modellfreigabe gesperrt.';
 
-            case 'call_targets':
-                $unitId = Request::postPositiveInt('unit_id');
-                $raw = Request::postString('targets');
-                $lines = preg_split('/\r\n|\n|\r/', $raw);
 
-                if ($unitId < 1 || $lines === false || $lines === [] || count($lines) > 4) {
-                    throw new InvalidArgumentException('Invalid target count.');
-                }
-
-                $destinations = [];
-
-                foreach ($lines as $line) {
-                    $destinations[] = new DirectSipDestination(trim($line));
-                }
-
-                $repositories->callTargets()->save(
-                    new UnitCallTargets($unitId, $destinations),
-                    $actorId
-                );
-                return 'Wohnungsrufziele gespeichert.';
         }
 
         throw new InvalidArgumentException('Unknown admin action.');
