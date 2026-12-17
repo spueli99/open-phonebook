@@ -22,7 +22,7 @@ final class TwoNVerso2OfflineDirectoryEditor
     /**
      * @param array<string, list<string>> $peersByUnit Map of e.g. WE07 => device-specific 2N Peer values.
      */
-    public function render(string $originalXml, array $peersByUnit): string
+    public function render(string $originalXml, array $peersByUnit, ?string $expectedDeviceName = null): string
     {
         if ($originalXml === '' || strlen($originalXml) > 2_000_000) {
             throw new InvalidArgumentException('Invalid 2N backup size.');
@@ -56,6 +56,12 @@ final class TwoNVerso2OfflineDirectoryEditor
         }
 
         $xpath = new DOMXPath($document);
+        if ($expectedDeviceName !== null) {
+            $actualName = $xpath->evaluate('string(/DeviceDatabase/WebServer/DeviceName)');
+            if (!is_string($actualName) || $actualName !== $expectedDeviceName) {
+                throw new InvalidArgumentException('Backup does not match the selected door station.');
+            }
+        }
         $entries = $xpath->query('/DeviceDatabase/Directory/User');
         if ($entries === false || $entries->length === 0) {
             throw new InvalidArgumentException('No existing 2N directory entries found.');
