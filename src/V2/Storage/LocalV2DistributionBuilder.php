@@ -51,6 +51,7 @@ final class LocalV2DistributionBuilder
         'src/Security/CsrfToken.php',
         'src/Web/Request.php',
         'src/Web/SecurityHeaders.php',
+        'standalone/weg/README.md',
         'standalone/weg/public/install/index.php',
         'standalone/weg/public/admin/index.php',
         'standalone/weg/public/provision/index.php',
@@ -121,6 +122,7 @@ final class LocalV2DistributionBuilder
 
             $relative = match ($path) {
                 'standalone/weg/composer.json' => 'composer.json',
+                'standalone/weg/README.md' => 'README.md',
                 'standalone/weg/public/install/index.php' => 'public/install/index.php',
                 'standalone/weg/public/admin/index.php' => 'public/admin/index.php',
                 'standalone/weg/public/provision/index.php' => 'public/provision/index.php',
