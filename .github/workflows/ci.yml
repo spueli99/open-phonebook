@@ -74,6 +74,8 @@ jobs:
           php -l bin/v2-yealink-cfg-preview.php
           php -l bin/weg-fanvil-i506w-export-diff.php
           php -l bin/weg-yealink-t54w-export-diff.php
+          php -l bin/weg-yealink-t54w-door-lab.php
+          php -l bin/weg-migrate.php
 
       - name: Static analysis
         run: composer analyse
@@ -196,25 +198,43 @@ jobs:
           php bin/build-weg-v2.php "$parent/weg"
           test -f "$parent/weg/public/install/index.php"
           test -f "$parent/weg/public/admin/index.php"
+          grep -q "WEG Intercom Manager" "$parent/weg/src/V2/Admin/LocalAdminShellView.php"
+          grep -q "WEG Intercom Manager" "$parent/weg/public/install/index.php"
+          grep -q '"name": "weg/intercom-manager"' "$parent/weg/composer.json"
           test -f "$parent/weg/bin/weg-fanvil-i506w-export-diff.php"
           test -f "$parent/weg/bin/weg-yealink-t54w-export-diff.php"
+          test -f "$parent/weg/bin/weg-yealink-t54w-door-lab.php"
+          php -l "$parent/weg/bin/weg-yealink-t54w-door-lab.php"
+          test -f "$parent/weg/bin/weg-migrate.php"
+          php -l "$parent/weg/bin/weg-migrate.php"
           test -f "$parent/weg/docs/de/weg-yealink-t54w-vorbereitung.md"
           test -f "$parent/weg/docs/de/weg-fanvil-i506w-vorbereitung.md"
           test ! -e "$parent/weg/public/setup"
           test ! -e "$parent/weg/public/v2"
           test -f "$parent/weg/public/assets/admin.css"
+          test -f "$parent/weg/public/assets/weg-theme.js"
+          test -f "$parent/weg/src/V2/Admin/IntercomTopologyView.php"
+          node --check "$parent/weg/public/assets/weg-theme.js"
+          grep -q "weg-sidebar" "$parent/weg/public/assets/admin.css"
+          grep -q "topology-buildings" "$parent/weg/public/assets/admin.css"
           grep -q "/install/" "$parent/weg/public/index.php"
           grep -q "/admin/" "$parent/weg/public/index.php"
           ! grep -R -F "/v2/" "$parent/weg/public/"
           ! grep -F "/v2/" "$parent/weg/src/V2/Admin/SqliteLocalAdminView.php"
-          test ! -e "$parent/weg/src/Contacts"
+          ! grep -R -F "namespace OpenPhonebook" "$parent/weg/src"\n          ! grep -R -F "v2_device_models" "$parent/weg/src"\n          test ! -e "$parent/weg/src/Contacts"
           test ! -e "$parent/weg/src/Auth"
           test ! -e "$parent/weg/config/local.php"
           composer validate --strict --working-dir="$parent/weg"
           composer dump-autoload --no-interaction --working-dir="$parent/weg"
-          php -r 'require $argv[1]; if (!class_exists("OpenPhonebook\\V2\\Storage\\LocalV2Installer")) exit(1);' "$parent/weg/vendor/autoload.php"
+          php -r 'require $argv[1]; if (!class_exists("WegIntercom\\V2\\Storage\\LocalV2Installer")) exit(1);' "$parent/weg/vendor/autoload.php"
           find "$parent/weg/public" -name '*.php' -exec php -l {} \;
-          WEG_PACKAGE_ROOT="$parent/weg" php tests/Integration/V2StandaloneReleaseCenterSmoke.php
+          php -r '
+            $smoke = file_get_contents($argv[1]);
+            if (!is_string($smoke)) exit(1);
+            $smoke = str_replace("OpenPhonebook" . chr(92), "WegIntercom" . chr(92), $smoke);
+            if (file_put_contents($argv[2], $smoke) === false) exit(1);
+          ' tests/Integration/V2StandaloneReleaseCenterSmoke.php "$parent/weg-package-smoke.php"
+          WEG_PACKAGE_ROOT="$parent/weg" php "$parent/weg-package-smoke.php"
           rm -rf "$parent"
 
       - name: Exercise standalone SQLite v0.2 engine
@@ -253,9 +273,9 @@ jobs:
         run: |
           build="$(mktemp -d)"
           mkdir -p "$GITHUB_WORKSPACE/dist"
-          php bin/build-weg-v2.php "$build/open-phonebook-weg"
+          php bin/build-weg-v2.php "$build/weg-intercom-manager"
           (
-            cd "$build/open-phonebook-weg"
+            cd "$build/weg-intercom-manager"
             composer validate --strict
             composer dump-autoload --no-interaction
             test ! -e public/v2
@@ -264,26 +284,34 @@ jobs:
             test ! -e src/Auth
             test -f public/install/index.php
             test -f public/admin/index.php
+            grep -q "WEG Intercom Manager" src/V2/Admin/LocalAdminShellView.php
+            grep -q '"name": "weg/intercom-manager"' composer.json
             test -f public/provision/index.php
+            test -f public/assets/weg-theme.js
+            test -f src/V2/Admin/IntercomTopologyView.php
+            test -f bin/weg-migrate.php
+            test -f bin/weg-yealink-t54w-door-lab.php
+            test -f docs/de/weg-systemexport-und-umzug.md
+            node --check public/assets/weg-theme.js
             test -f config/.nonexistent || test -d config
             test -d storage
             find public -type f -name '*.php' -exec php -l {} \;
           )
           (
             cd "$build"
-            zip -q -r "$GITHUB_WORKSPACE/dist/open-phonebook-weg-lab.zip" open-phonebook-weg
+            zip -q -r "$GITHUB_WORKSPACE/dist/weg-intercom-manager-lab.zip" weg-intercom-manager
           )
           cd "$GITHUB_WORKSPACE/dist"
-          sha256sum open-phonebook-weg-lab.zip > SHA256SUMS
+          sha256sum weg-intercom-manager-lab.zip > SHA256SUMS
           sha256sum -c SHA256SUMS
           rm -rf "$build"
 
       - name: Attach checksum-verified lab installation package
         uses: actions/upload-artifact@v4
         with:
-          name: open-phonebook-weg-standalone-lab
+          name: weg-intercom-manager-standalone-lab
           path: |
-            dist/open-phonebook-weg-lab.zip
+            dist/weg-intercom-manager-lab.zip
             dist/SHA256SUMS
           retention-days: 30
           if-no-files-found: error

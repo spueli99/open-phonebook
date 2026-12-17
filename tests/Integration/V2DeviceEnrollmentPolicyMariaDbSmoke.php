@@ -16,7 +16,7 @@ use OpenPhonebook\V2\Devices\ManagedDevice;
 use OpenPhonebook\V2\Devices\MariaDbDeviceCatalogRepository;
 use OpenPhonebook\V2\Devices\MariaDbDeviceEnrollmentPolicyRepository;
 use OpenPhonebook\V2\Devices\TrustedDeviceEnrollmentService;
-use OpenPhonebook\V2\Devices\TrustedDeviceBatchEnrollmentService;
+use OpenPhonebook\V2\Devices\TrustedDeviceSingleEnrollmentService;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
@@ -168,43 +168,42 @@ if ($enrollment->register($disabledDevice)->status !== DeviceLifecycleStatus::Re
 
 
 $policies->setAutoApproval($model->id, true, $actorId);
-$batch = new TrustedDeviceBatchEnrollmentService(
+$single = new TrustedDeviceSingleEnrollmentService(
     $database,
     $catalog,
     $locationsRepo,
     $enrollment
 );
-$batchMac1 = '02:' . implode(':', str_split(bin2hex(random_bytes(5)), 2));
-$batchMac2 = '02:' . implode(':', str_split(bin2hex(random_bytes(5)), 2));
-$batchResult = $batch->register(
-    $building->id,
-    $model->id,
-    $unit->code . ';' . $batchMac1 . ";Phone 1\n"
-        . $unit->code . ';' . $batchMac2 . ';Phone 2',
-    $actorId
-);
+$mac1 = '02:' . implode(':', str_split(bin2hex(random_bytes(5)), 2));
+$mac2 = '02:' . implode(':', str_split(bin2hex(random_bytes(5)), 2));
+$first = $single->register($building->id, $unit->id, $model->id, $mac1, 'Phone 1', $actorId);
+$second = $single->register($building->id, $unit->id, $model->id, $mac2, 'Phone 2', $actorId);
 
-if ($batchResult->registered !== 2 || $batchResult->approved !== 2) {
-    throw new RuntimeException('Trusted batch did not approve both tested devices.');
+if (
+    $first->status !== DeviceLifecycleStatus::Approved
+    || $second->status !== DeviceLifecycleStatus::Approved
+) {
+    throw new RuntimeException('Trusted single enrollment did not approve tested devices.');
 }
 
-$batchAudit = $database->prepare(
+$enrollmentAudit = $database->prepare(
     'SELECT event_type, metadata_json FROM audit_events
      WHERE target_type = :target_type AND target_id = :target_id
        AND event_type = :event_type ORDER BY id DESC LIMIT 1'
 );
-$batchAudit->execute([
-    'target_type' => 'building',
-    'target_id' => $building->id,
-    'event_type' => 'device.batch_enrolled',
+$enrollmentAudit->execute([
+    'target_type' => 'unit',
+    'target_id' => $unit->id,
+    'event_type' => 'device.enrolled',
 ]);
-$batchEvent = $batchAudit->fetch(PDO::FETCH_ASSOC);
+$event = $enrollmentAudit->fetch(PDO::FETCH_ASSOC);
 
 if (
-    $batchEvent === false
-    || $batchEvent['metadata_json'] !== '{"registered_count":2,"approved_count":2}'
+    $event === false
+    || !str_contains((string) $event['metadata_json'], '"approved":true')
+    || !str_contains((string) $event['metadata_json'], '"device_id"')
 ) {
-    throw new RuntimeException('Batch enrollment audit missing or incorrect.');
+    throw new RuntimeException('Single-device enrollment audit is missing or incorrect.');
 }
 
 $countStatement = $database->prepare('SELECT COUNT(*) FROM v2_managed_devices');
@@ -213,12 +212,12 @@ $before = (int) $countStatement->fetchColumn();
 $rejected = false;
 
 try {
-    $batch->register(
+    $single->register(
         $building->id,
+        $unit->id,
         $model->id,
-        $unit->code . ';02:' . implode(':', str_split(bin2hex(random_bytes(5)), 2))
-            . ";Temporary\n"
-            . $unit->code . ';' . $batchMac1 . ';Duplicate existing MAC',
+        $mac1,
+        'Duplicate existing MAC',
         $actorId
     );
 } catch (PDOException $exception) {
@@ -229,7 +228,7 @@ $countStatement->execute();
 $after = (int) $countStatement->fetchColumn();
 
 if (!$rejected || $after !== $before) {
-    throw new RuntimeException('Failed bulk import must roll back every record.');
+    throw new RuntimeException('Duplicate MAC registration must roll back.');
 }
 
 echo "MariaDB v2 device enrollment policy smoke passed.\n";

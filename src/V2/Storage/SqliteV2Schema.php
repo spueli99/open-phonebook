@@ -22,7 +22,7 @@ final class SqliteV2Schema
             throw new RuntimeException('SQLite connection required.');
         }
 
-        $database->exec('BEGIN IMMEDIATE');
+        $database->beginTransaction();
 
         try {
             $database->exec(
@@ -129,6 +129,13 @@ final class SqliteV2Schema
                     updated_at TEXT NOT NULL,
                     PRIMARY KEY (unit_id, position),
                     UNIQUE (unit_id, destination_uri)
+                )'
+            );
+            $database->exec(
+                'CREATE TABLE IF NOT EXISTS v2_building_door_profiles (
+                    building_id INTEGER PRIMARY KEY REFERENCES buildings(id) ON DELETE RESTRICT,
+                    sip_uri TEXT NOT NULL,
+                    encrypted_dtmf TEXT NOT NULL
                 )'
             );
             $database->exec(

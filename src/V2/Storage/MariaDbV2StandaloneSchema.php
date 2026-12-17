@@ -104,6 +104,12 @@ final class MariaDbV2StandaloneSchema
                 FOREIGN KEY (unit_id) REFERENCES units(id),
                 CONSTRAINT sip_position_range CHECK (position BETWEEN 1 AND 4)
             ) ENGINE=InnoDB',
+            'CREATE TABLE IF NOT EXISTS v2_building_door_profiles (
+                building_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+                sip_uri VARCHAR(330) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+                encrypted_dtmf VARCHAR(256) NOT NULL,
+                FOREIGN KEY (building_id) REFERENCES buildings(id) ON DELETE RESTRICT
+            ) ENGINE=InnoDB',
             'CREATE TABLE IF NOT EXISTS v2_provisioning_credentials (
                 device_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
                 password_hash VARCHAR(255) NOT NULL,

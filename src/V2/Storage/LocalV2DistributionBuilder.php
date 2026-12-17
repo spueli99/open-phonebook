@@ -31,8 +31,18 @@ final class LocalV2DistributionBuilder
         'src/V2/Admin/TwoNBuildingPlanView.php',
         'src/V2/Admin/FanvilI506wAdminView.php',
         'src/V2/Admin/YealinkT54wAdminView.php',
+        'src/V2/Admin/IntercomTopologyView.php',
+        'src/V2/Admin/LocalAdminFormView.php',
+        'src/V2/Admin/LocalAdminLocationsView.php',
+        'src/V2/Admin/LocalAdminModelsView.php',
+        'src/V2/Admin/LocalAdminDevicesView.php',
+        'src/V2/Admin/LocalAdminDeviceRegistrationView.php',
+        'src/V2/Admin/LocalAdminCallTargetsView.php',
+        'src/V2/Admin/LocalAdminShellView.php',
         'bin/weg-yealink-t54w-export-diff.php',
+        'bin/weg-yealink-t54w-door-lab.php',
         'bin/weg-fanvil-i506w-export-diff.php',
+        'bin/weg-migrate.php',
         'bin/weg-2n-export-diff.php',
         'src/Application/UuidV4.php',
         'src/Database/ConnectionFactory.php',
@@ -41,15 +51,20 @@ final class LocalV2DistributionBuilder
         'src/Security/CsrfToken.php',
         'src/Web/Request.php',
         'src/Web/SecurityHeaders.php',
+        'standalone/weg/README.md',
         'standalone/weg/public/install/index.php',
         'standalone/weg/public/admin/index.php',
         'standalone/weg/public/provision/index.php',
         'standalone/weg/public/provision/.htaccess',
         'standalone/weg/src/V2/Admin/SqliteLocalAdminView.php',
         'public/v2/assets/admin.css',
+        'public/v2/assets/weg-theme.js',
         'public/v2/assets/.htaccess',
         'docs/v2-standalone-installation.md',
         'docs/de/v2-standalone-installation.md',
+        'docs/de/intercom-topologie-und-monitor-design.md',
+        'docs/de/weg-systemexport-und-umzug.md',
+        'docs/de/yealink-t54w-export-bewertung.md',
         'docs/weg-2n-export-preparation.md',
         'docs/de/weg-2n-exportvorbereitung.md',
         'docs/weg-fanvil-i506w-preparation.md',
@@ -107,6 +122,7 @@ final class LocalV2DistributionBuilder
 
             $relative = match ($path) {
                 'standalone/weg/composer.json' => 'composer.json',
+                'standalone/weg/README.md' => 'README.md',
                 'standalone/weg/public/install/index.php' => 'public/install/index.php',
                 'standalone/weg/public/admin/index.php' => 'public/admin/index.php',
                 'standalone/weg/public/provision/index.php' => 'public/provision/index.php',
@@ -114,6 +130,7 @@ final class LocalV2DistributionBuilder
                 'standalone/weg/src/V2/Admin/SqliteLocalAdminView.php'
                     => 'src/V2/Admin/SqliteLocalAdminView.php',
                 'public/v2/assets/admin.css' => 'public/assets/admin.css',
+                'public/v2/assets/weg-theme.js' => 'public/assets/weg-theme.js',
                 'public/v2/assets/.htaccess' => 'public/assets/.htaccess',
                 default => $path,
             };
@@ -124,7 +141,28 @@ final class LocalV2DistributionBuilder
                 throw new RuntimeException('Cannot create distribution subdirectory.');
             }
 
-            if (!copy($input, $destination)) {
+            if (str_ends_with($relative, '.php')) {
+                $sourceCode = file_get_contents($input);
+
+                if (!is_string($sourceCode)) {
+                    throw new RuntimeException('Cannot read standalone PHP source.');
+                }
+
+                // Rebrand the distributed PHP namespace without modifying
+                // the original Open Phonebook application in this repository.
+                $standaloneCode = str_replace(
+                    'OpenPhonebook' . chr(92),
+                    'WegIntercom' . chr(92),
+                    $sourceCode
+                );
+                // The independent package starts with its own WEG-only schema,
+                // rather than carrying v0.2 table identifiers forward.
+                $standaloneCode = str_replace('v2_', 'weg_', $standaloneCode);
+
+                if (file_put_contents($destination, $standaloneCode) === false) {
+                    throw new RuntimeException('Cannot write standalone PHP source.');
+                }
+            } elseif (!copy($input, $destination)) {
                 throw new RuntimeException('Cannot copy standalone source file.');
             }
         }
@@ -140,7 +178,7 @@ final class LocalV2DistributionBuilder
 
 declare(strict_types=1);
 
-$installed = is_file(dirname(__DIR__) . '/storage/v2-local.installed');
+$installed = is_file(dirname(__DIR__) . '/storage/weg-intercom.installed');
 header('Location: ' . ($installed ? '/admin/' : '/install/'), true, 302);
 exit;
 PHP;

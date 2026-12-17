@@ -16,11 +16,13 @@ use OpenPhonebook\V2\Devices\DeviceCapability;
 use OpenPhonebook\V2\Devices\DeviceManagementService;
 use OpenPhonebook\V2\Devices\DeviceLifecycleStatus;
 use OpenPhonebook\V2\Provisioning\DeviceCredentialService;
+use OpenPhonebook\V2\Provisioning\ProvisioningProfile;
+use OpenPhonebook\V2\Provisioning\BuildingDoorProfileRepository;
 use OpenPhonebook\V2\Provisioning\VendorProvisioningFilenameResolver;
 use OpenPhonebook\V2\Devices\DeviceModel;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
-use OpenPhonebook\V2\Devices\TrustedDeviceBatchEnrollmentService;
 use OpenPhonebook\V2\Devices\TrustedDeviceEnrollmentService;
+use OpenPhonebook\V2\Devices\TrustedDeviceSingleEnrollmentService;
 use OpenPhonebook\V2\Telephony\DirectSipDestination;
 use OpenPhonebook\V2\Telephony\UnitCallTargets;
 use OpenPhonebook\Web\Request;
@@ -29,8 +31,10 @@ use Throwable;
 
 final readonly class SqliteLocalAdminActions
 {
-    public function __construct(private PDO $database)
-    {
+    public function __construct(
+        private PDO $database,
+        private ?string $applicationKey = null
+    ) {
     }
 
     /**
@@ -92,11 +96,7 @@ final readonly class SqliteLocalAdminActions
                     throw new InvalidArgumentException('Actual physical test and evidence are required.');
                 }
 
-                if ($this->database->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
-                    $this->database->exec('BEGIN IMMEDIATE');
-                } else {
-                    $this->database->beginTransaction();
-                }
+                $this->database->beginTransaction();
 
                 try {
                     $catalog->setCapability($modelId, $capability, CapabilityVerification::DeviceTested);
@@ -150,93 +150,55 @@ final readonly class SqliteLocalAdminActions
                 $policies->setAutoApproval($modelId, $mode === 'trusted', $actorId);
                 return 'WEG-weite Modellrichtlinie aktualisiert.';
 
-            case 'batch':
-                $enrollment = new TrustedDeviceEnrollmentService(
-                    new DeviceManagementService($catalog, $locationsRepo),
-                    $catalog,
-                    $locationsRepo,
-                    $policies
-                );
-                $result = (new TrustedDeviceBatchEnrollmentService(
-                    $this->database,
-                    $catalog,
-                    $locationsRepo,
-                    $enrollment
-                ))->register(
-                    Request::postPositiveInt('building_id'),
-                    Request::postString('model_id'),
-                    Request::postString('entries'),
-                    $actorId
-                );
-                return sprintf(
-                    '%d Geräte erfasst, davon %d nach zentraler Richtlinie freigegeben.',
-                    $result->registered,
-                    $result->approved
-                );
+            case 'configure_house_door':
+                $buildingId = Request::postPositiveInt('building_id');
+                $building = $locationsRepo->findBuilding($buildingId);
+                $site = $building === null ? null : $locationsRepo->findSite($building->siteId);
 
-            case 'issue_new_credentials':
-                $provisioning = $repositories->provisioning();
-                $credentialService = new DeviceCredentialService($provisioning, $catalog);
-                $filenameResolver = new VendorProvisioningFilenameResolver();
-                $candidates = [];
+                if ($building === null || !$building->isActive || $site === null || !$site->isActive) {
+                    throw new InvalidArgumentException('Unknown or inactive house.');
+                }
 
-                foreach ($catalog->allDevices() as $device) {
+                $doorRegistered = false;
+
+                foreach ($catalog->allDevices() as $candidate) {
                     if (
-                        !$device->isActive
-                        || $device->status !== DeviceLifecycleStatus::Approved
-                        || !$policies->allowsAutoApproval($device->deviceModelId)
-                        || $provisioning->credentialHash($device->identity->deviceId) !== null
+                        $candidate->isActive
+                        && $candidate->buildingId === $buildingId
+                        && $candidate->unitId === null
+                        && $candidate->identity->manufacturer === '2N'
+                        && $candidate->identity->model === 'IP Verso 2.0'
                     ) {
-                        continue;
+                        $doorRegistered = true;
+                        break;
                     }
-
-                    $model = $catalog->findModel($device->deviceModelId);
-
-                    if ($model === null || $model->firmwareProfile === '') {
-                        continue;
-                    }
-
-                    $file = $filenameResolver->forDevice($device->identity);
-
-                    if ($file === null) {
-                        continue;
-                    }
-
-                    $candidates[] = [$device, $file->fileName];
                 }
 
-                if (count($candidates) > 100) {
-                    throw new InvalidArgumentException('At most 100 devices may be initialized at once.');
+                if (!$doorRegistered) {
+                    throw new InvalidArgumentException('Register the 2N door device at the house first.');
                 }
 
-                if ($candidates === []) {
-                    return 'Keine neuen Gerätezugänge erforderlich.';
+                if ($this->applicationKey === null) {
+                    throw new InvalidArgumentException('Encryption key is unavailable.');
                 }
 
-                if ($this->database->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
-                    $this->database->exec('BEGIN IMMEDIATE');
-                } else {
-                    $this->database->beginTransaction();
-                }
+                $sipUri = Request::postString('door_sip_uri');
+                $dtmfCode = Request::postString('dtmf_code');
+                $this->database->beginTransaction();
 
                 try {
-                    $lines = ['MAC;GERAETE_ID;DATEINAME;EINMALPASSWORT'];
-
-                    foreach ($candidates as [$device, $filename]) {
-                        if (
-                            $provisioning->credentialHash($device->identity->deviceId) !== null
-                            || !$policies->allowsAutoApproval($device->deviceModelId)
-                        ) {
-                            continue;
-                        }
-
-                        $issued = $credentialService->issue($device->identity->deviceId);
-                        $lines[] = $device->identity->macAddress . ';' . $issued->username
-                            . ';' . $filename . ';' . $issued->password;
-                    }
-
+                    (new BuildingDoorProfileRepository(
+                        $this->database,
+                        $this->applicationKey
+                    ))->save($buildingId, $sipUri, $dtmfCode);
+                    (new AuditEventRepository($this->database))->record(
+                        AuditEventType::BuildingDoorProfileChanged,
+                        $actorId,
+                        AuditTargetType::Building,
+                        $buildingId,
+                        ['sip_sha256' => hash('sha256', $sipUri), 'door_code_updated' => true]
+                    );
                     $this->database->commit();
-                    return implode("\n", $lines);
                 } catch (Throwable $exception) {
                     if ($this->database->inTransaction()) {
                         $this->database->rollBack();
@@ -244,6 +206,56 @@ final readonly class SqliteLocalAdminActions
 
                     throw $exception;
                 }
+
+                return 'Türstation-SIP und Türöffnercode für das Haus gespeichert.';
+
+            case 'register_device':
+                $buildingId = Request::postPositiveInt('building_id');
+                $unitIdRaw = Request::postString('unit_id');
+                $unitId = $unitIdRaw === '' ? null : Request::postPositiveInt('unit_id');
+                $enrollment = new TrustedDeviceEnrollmentService(
+                    new DeviceManagementService($catalog, $locationsRepo),
+                    $catalog,
+                    $locationsRepo,
+                    $policies
+                );
+                $registered = (new TrustedDeviceSingleEnrollmentService(
+                    $this->database,
+                    $catalog,
+                    $locationsRepo,
+                    $enrollment
+                ))->register(
+                    $buildingId,
+                    $unitId,
+                    Request::postString('model_id'),
+                    Request::postString('mac_address'),
+                    Request::postString('display_name'),
+                    $actorId
+                );
+
+                $registeredModel = $catalog->findModel($registered->deviceModelId);
+
+                if (
+                    $registered->status === DeviceLifecycleStatus::Approved
+                    && $registered->identity->manufacturer === 'Yealink'
+                    && $registered->identity->model === 'SIP-T54W'
+                    && $registeredModel?->firmwareProfile === '96.87.0.20'
+                ) {
+                    return $this->issueT54wCredentials(
+                        $registered->identity->deviceId,
+                        $repositories
+                    );
+                }
+
+                return $registered->status === DeviceLifecycleStatus::Approved
+                    ? 'Gerät erfasst und gemäß geprüfter WEG-Richtlinie freigegeben.'
+                    : 'Gerät erfasst; automatische Freigabe und Provisionierung sind noch gesperrt.';
+
+            case 'issue_device_credentials':
+                return $this->issueT54wCredentials(
+                    Request::postString('device_id'),
+                    $repositories
+                );
 
             case 'call_targets':
                 $unitId = Request::postPositiveInt('unit_id');
@@ -268,5 +280,61 @@ final readonly class SqliteLocalAdminActions
         }
 
         throw new InvalidArgumentException('Unknown admin action.');
+    }
+
+    private function issueT54wCredentials(
+        string $deviceId,
+        LocalV2RepositoryFactory $repositories
+    ): string {
+        $catalog = $repositories->catalog();
+        $policies = $repositories->policies();
+        $device = $catalog->findDevice($deviceId);
+        $provisioning = $repositories->provisioning();
+
+        if (
+            $device === null
+            || !$device->isActive
+            || $device->status !== DeviceLifecycleStatus::Approved
+            || !$policies->allowsAutoApproval($device->deviceModelId)
+            || $provisioning->credentialHash($deviceId) !== null
+        ) {
+            throw new InvalidArgumentException('Device is not eligible for new credentials.');
+        }
+
+        $model = $catalog->findModel($device->deviceModelId);
+        $filename = (new VendorProvisioningFilenameResolver())->forDevice($device->identity);
+
+        if (
+            $model === null || $model->firmwareProfile !== '96.87.0.20'
+            || $filename === null
+            || $model->manufacturer !== 'Yealink'
+            || $model->model !== 'SIP-T54W'
+        ) {
+            throw new InvalidArgumentException('No supported device profile is available.');
+        }
+
+        // Initial profile contains only a safe label. House SIP and DTMF
+        // settings are resolved separately at delivery, after authorization.
+        if (preg_match('/^[a-zA-Z0-9 ._()-]{1,48}$/D', $device->displayName) !== 1) {
+            throw new InvalidArgumentException('T54W display name is not CFG safe.');
+        }
+
+        if ($provisioning->currentProfile($deviceId) === null) {
+            $provisioning->publishProfile(new ProvisioningProfile(
+                $deviceId,
+                'initial-' . substr(hash('sha256', $deviceId), 0, 12),
+                ['display_name' => $device->displayName]
+            ));
+        }
+
+        $issued = (new DeviceCredentialService($provisioning, $catalog))->issue($deviceId);
+
+        return 'Neuer Gerätezugang für ' . $device->displayName
+            . ' (MAC ' . $device->identity->macAddress . '): '
+            . 'Benutzerkennung ' . $issued->username
+            . ', CFG ' . $filename->fileName
+            . ', Einmalpasswort ' . $issued->password
+            . '. Gerätespezifische Zugangsdaten sicher speichern;'
+            . ' nicht erneut abrufbar.';
     }
 }

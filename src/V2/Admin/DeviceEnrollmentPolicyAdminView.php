@@ -19,7 +19,7 @@ final class DeviceEnrollmentPolicyAdminView
             'UTF-8'
         );
         $body = '<h1>Zentrale Gerätefreigabe</h1>'
-            . '<p><a href="/v2/admin/enrollment/batch/">Geräte gemeinsam erfassen</a></p>'
+            . '<p>Geräte werden einzeln im jeweiligen Haus oder in der Wohnung erfasst.</p>'
             . '<p>Eine zentrale Freigabe pro Modell und Firmwareprofil – für alle Gebäude. '
             . 'Nach vertrauenswürdiger Registrierung durch einen Administrator '
             . 'werden passende Geräte ohne zusätzlichen Freigabeklick aktiviert, '

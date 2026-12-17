@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use OpenPhonebook\Application\UuidV4;
 use OpenPhonebook\V2\Admin\SqliteLocalAdminActions;
+use OpenPhonebook\V2\Provisioning\BuildingDoorProfileRepository;
 use OpenPhonebook\V2\Admin\SqliteLocalAdminView;
 use OpenPhonebook\V2\Devices\DeviceCapability;
 use OpenPhonebook\V2\Devices\DeviceModel;
@@ -39,9 +40,9 @@ foreach ($catalog->allModels() as $model) {
     }
 }
 
-$profile = new DeviceModel(UuidV4::generate(), 'Yealink', 'SIP-T54W', 'T54W-bench-1');
+$profile = new DeviceModel(UuidV4::generate(), 'Yealink', 'SIP-T54W', '96.87.0.20');
 $catalog->addModel($profile);
-$actions = new SqliteLocalAdminActions($database);
+$actions = new SqliteLocalAdminActions($database, str_repeat('k', 64));
 $_POST = ['model_id' => $profile->id, 'mode' => 'trusted'];
 $denied = false;
 
@@ -59,7 +60,7 @@ $_POST = [
     'model_id' => $profile->id,
     'capability' => DeviceCapability::HttpProvisioning->value,
     'confirmed' => 'no',
-    'evidence' => 'Firmware T54W-bench-1, laboratory HTTP download',
+    'evidence' => 'Firmware 96.87.0.20, laboratory HTTP download',
 ];
 
 try {
@@ -98,25 +99,129 @@ $actions->execute('create_building', 1);
 $building = $factory->overview()->load()->buildings[0];
 $_POST = ['building_id' => (string) $building->id, 'name' => 'Wohnung 08', 'code' => 'WE08'];
 $actions->execute('create_unit', 1);
+$unit = $factory->overview()->load()->units[0];
 $_POST = [
     'building_id' => (string) $building->id,
+    'unit_id' => (string) $unit->id,
     'model_id' => $profile->id,
-    'entries' => 'WE08;02:aa:bb:cc:dd:08;WE08 Telefon',
+    'mac_address' => '02:aa:bb:cc:dd:08',
+    'display_name' => 'WE08 Telefon',
 ];
-$actions->execute('batch', 1);
-$_POST = [];
-$firstCredentials = $actions->execute('issue_new_credentials', 1);
+$firstCredentials = $actions->execute('register_device', 1);
 
-if (
-    !str_starts_with($firstCredentials, 'MAC;GERAETE_ID;DATEINAME;EINMALPASSWORT')
-    || !str_contains($firstCredentials, '02:aa:bb:cc:dd:08')
-    || !str_contains($firstCredentials, '02aabbccdd08.cfg')
-) {
-    throw new RuntimeException('Automatic bulk device credential issuance failed.');
+// A station cannot silently be attached to a different building.
+$_POST['building_id'] = '999';
+$rejected = false;
+
+try {
+    $actions->execute('register_device', 1);
+} catch (InvalidArgumentException) {
+    $rejected = true;
 }
 
-if ($actions->execute('issue_new_credentials', 1) !== 'Keine neuen Gerätezugänge erforderlich.') {
-    throw new RuntimeException('Existing issued credentials must not be reissued.');
+if (!$rejected || count($catalog->allDevices()) !== 1) {
+    throw new RuntimeException('Invalid building assignment was accepted.');
+}
+
+$deviceId = $catalog->allDevices()[0]->identity->deviceId;
+$_POST = ['device_id' => $deviceId];
+
+if (
+    !str_starts_with($firstCredentials, 'Neuer Gerätezugang für ')
+    || !str_contains($firstCredentials, '02:aa:bb:cc:dd:08')
+    || !str_contains($firstCredentials, '02aabbccdd08.cfg')
+    || !str_contains($firstCredentials, 'Einmalpasswort ')
+) {
+    throw new RuntimeException('Individual T54W credential issuance failed.');
+}
+
+$initialProfile = $factory->provisioning()->currentProfile($deviceId);
+
+if (
+    $initialProfile === null
+    || $initialProfile->settings !== ['display_name' => 'WE08 Telefon']
+) {
+    throw new RuntimeException('The T54W initial profile was not published.');
+}
+
+$repeatDenied = false;
+
+try {
+    $actions->execute('issue_device_credentials', 1);
+} catch (InvalidArgumentException) {
+    $repeatDenied = true;
+}
+
+if (!$repeatDenied) {
+    throw new RuntimeException('Existing device credentials must never be shown again.');
+}
+
+$_POST = ['device_id' => 'unknown-device'];
+$unknownDenied = false;
+
+try {
+    $actions->execute('issue_device_credentials', 1);
+} catch (InvalidArgumentException) {
+    $unknownDenied = true;
+}
+
+if (!$unknownDenied) {
+    throw new RuntimeException('Unknown device received provisioning credentials.');
+}
+
+$doorModel = null;
+
+foreach ($catalog->allModels() as $candidateModel) {
+    if ($candidateModel->manufacturer === '2N' && $candidateModel->model === 'IP Verso 2.0') {
+        $doorModel = $candidateModel;
+        break;
+    }
+}
+
+if ($doorModel === null) {
+    throw new RuntimeException('Default 2N model is missing.');
+}
+
+$_POST = [
+    'building_id' => (string) $building->id,
+    'unit_id' => '',
+    'model_id' => $doorModel->id,
+    'mac_address' => '02:aa:bb:cc:dd:13',
+    'display_name' => 'Tür Haus 5',
+];
+$actions->execute('register_device', 1);
+$_POST = [
+    'building_id' => (string) $building->id,
+    'door_sip_uri' => 'sip:door@10.30.30.5',
+    'dtmf_code' => '726483',
+];
+$message = $actions->execute('configure_house_door', 1);
+
+if (str_contains($message, '726483')) {
+    throw new RuntimeException('A house door secret leaked into the admin success notice.');
+}
+
+$storedDoor = (new BuildingDoorProfileRepository(
+    $database,
+    str_repeat('k', 64)
+))->forBuilding($building->id);
+
+if ($storedDoor === null || $storedDoor['dtmf_code'] !== '726483') {
+    throw new RuntimeException('Encrypted 2N house door profile was not saved.');
+}
+
+$doorAudit = $database->query(
+    "SELECT event_type, metadata_json FROM audit_events
+     WHERE event_type = 'building.door_profile_changed' ORDER BY id DESC LIMIT 1"
+);
+$doorEvent = $doorAudit === false ? false : $doorAudit->fetch(PDO::FETCH_ASSOC);
+
+if (
+    $doorEvent === false
+    || str_contains((string) $doorEvent['metadata_json'], '726483')
+    || !str_contains((string) $doorEvent['metadata_json'], 'sip_sha256')
+) {
+    throw new RuntimeException('House door changes must be audited without the DTMF secret.');
 }
 
 $overview = $factory->overview()->load();
@@ -142,6 +247,7 @@ $page = SqliteLocalAdminView::render($overview, 'csrf-token', '', $states);
 $expectedLabels = [
     'IP Verso 2.0', 'i56A', 'i506W', 'i501', 'SIP-T54W',
     'Hardwareprüfung dokumentieren', 'Freigegeben', 'Gesperrt',
+    'Türstation konfigurieren', 'configure_house_door',
 ];
 
 foreach ($expectedLabels as $expected) {

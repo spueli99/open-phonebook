@@ -23,7 +23,7 @@ final readonly class LocalV2Appliance
     {
         $config = LocalV2Config::load($root);
 
-        if (!is_file($root . '/storage/v2-local.installed')) {
+        if (!is_file($root . '/storage/weg-intercom.installed')) {
             throw new RuntimeException('Local v0.2 installation is not complete.');
         }
 

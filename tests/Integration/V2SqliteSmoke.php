@@ -16,7 +16,7 @@ use OpenPhonebook\V2\Devices\ManagedDevice;
 use OpenPhonebook\V2\Devices\SqliteDeviceCatalogRepository;
 use OpenPhonebook\V2\Devices\SqliteDeviceEnrollmentPolicyRepository;
 use OpenPhonebook\V2\Devices\TrustedDeviceEnrollmentService;
-use OpenPhonebook\V2\Devices\TrustedDeviceBatchEnrollmentService;
+use OpenPhonebook\V2\Devices\TrustedDeviceSingleEnrollmentService;
 use OpenPhonebook\V2\Provisioning\DeviceCredentialService;
 use OpenPhonebook\V2\Provisioning\PilotProbeAdapter;
 use OpenPhonebook\V2\Provisioning\ProvisioningDeliveryService;
@@ -135,16 +135,29 @@ if (
     throw new RuntimeException('SQLite authenticated probe delivery failed.');
 }
 
-$batch = new TrustedDeviceBatchEnrollmentService($database, $catalog, $locationsRepo, $enrollment);
-$result = $batch->register(
+$single = new TrustedDeviceSingleEnrollmentService($database, $catalog, $locationsRepo, $enrollment);
+$registeredThird = $single->register(
     $building->id,
+    $unit->id,
     $model->id,
-    "WE08;02:aa:bb:cc:dd:03;Station 3\nWE08;02:aa:bb:cc:dd:04;Station 4",
+    '02:aa:bb:cc:dd:03',
+    'Station 3',
+    1
+);
+$registeredFourth = $single->register(
+    $building->id,
+    $unit->id,
+    $model->id,
+    '02:aa:bb:cc:dd:04',
+    'Station 4',
     1
 );
 
-if ($result->registered !== 2 || $result->approved !== 2) {
-    throw new RuntimeException('SQLite batch auto-approval failed.');
+if (
+    $registeredThird->status !== DeviceLifecycleStatus::Approved
+    || $registeredFourth->status !== DeviceLifecycleStatus::Approved
+) {
+    throw new RuntimeException('SQLite single device auto-approval failed.');
 }
 
 $count = $database->prepare('SELECT COUNT(*) FROM v2_managed_devices');
@@ -153,10 +166,12 @@ $before = (int) $count->fetchColumn();
 $failed = false;
 
 try {
-    $batch->register(
+    $single->register(
         $building->id,
+        $unit->id,
         $model->id,
-        "WE08;02:aa:bb:cc:dd:05;Will rollback\nWE08;02:aa:bb:cc:dd:03;Duplicate",
+        '02:aa:bb:cc:dd:03',
+        'Duplicate station',
         1
     );
 } catch (PDOException) {
@@ -166,7 +181,7 @@ try {
 $count->execute();
 
 if (!$failed || (int) $count->fetchColumn() !== $before) {
-    throw new RuntimeException('SQLite batch rollback failed.');
+    throw new RuntimeException('SQLite duplicate MAC enrollment must roll back.');
 }
 
 $overview = (new SqliteAdminOverviewRepository($database))->load();

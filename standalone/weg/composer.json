@@ -1,6 +1,6 @@
 {
-  "name": "open-phonebook/weg",
-  "description": "Standalone local WEG SIP intercom management, without the legacy phonebook",
+  "name": "weg/intercom-manager",
+  "description": "Standalone WEG Intercom Manager for SIP intercom devices and apartment stations",
   "type": "project",
   "license": "proprietary",
   "require": {
@@ -12,7 +12,7 @@
   },
   "autoload": {
     "psr-4": {
-      "OpenPhonebook\\": "src/"
+      "WegIntercom\\": "src/"
     }
   },
   "config": {

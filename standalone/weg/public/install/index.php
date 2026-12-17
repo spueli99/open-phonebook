@@ -26,8 +26,8 @@ if (!Request::isHttps()) {
 }
 
 if (
-    is_file($root . '/storage/v2-local.installed')
-    || is_file($root . '/config/v2-local.php')
+    is_file($root . '/storage/weg-intercom.installed')
+    || is_file($root . '/config/weg-intercom.php')
 ) {
     http_response_code(404);
     exit;
@@ -98,13 +98,13 @@ $mysqlInstalled = extension_loaded('pdo_mysql');
 
 echo '<!doctype html><html lang="de"><head><meta charset="utf-8">'
     . '<meta name="viewport" content="width=device-width, initial-scale=1">'
-    . '<title>Open Phonebook – Einrichtung</title>'
+    . '<title>WEG Intercom Manager – Einrichtung</title>'
     . '<link rel="stylesheet" href="/assets/admin.css">'
     . '<style>main{max-width:38rem;margin:2rem auto;padding:1rem}'
     . 'label{display:block;margin:1rem 0}input,select{width:100%;padding:.65rem;'
     . 'box-sizing:border-box}fieldset{margin:1rem 0;padding:1rem}'
     . 'button{padding:.75rem 1rem}</style></head><body><main>'
-    . '<h1>Open Phonebook – WEG</h1>'
+    . '<h1>WEG Intercom Manager</h1>'
     . '<p>Neue, eigenständige Türsprechverwaltung. Keine alte Kontaktverwaltung, '
     . 'kein Google-Sync und keine Übernahme bestehender Datenbanken.</p>'
     . $notice
@@ -118,11 +118,11 @@ echo '<!doctype html><html lang="de"><head><meta charset="utf-8">'
     . '</select></label>'
     . '<p>Für SQLite ist nur das Modul pdo_sqlite erforderlich; '
     . 'für MariaDB wird eine zuvor angelegte <strong>leere</strong> Datenbank benötigt. '
-    . 'Bei beiden Varianten installiert Open Phonebook ausschließlich v0.2-Tabellen.</p>'
+    . 'Beide Varianten legen ausschließlich die Tabellen der eigenständigen Türsprechverwaltung an.</p>'
     . '<fieldset><legend>Nur für MariaDB</legend>'
     . '<label>Host<input name="db_host" value="127.0.0.1"></label>'
     . '<label>Port<input name="db_port" value="3306" inputmode="numeric"></label>'
-    . '<label>Datenbankname<input name="db_name"></label>'
+    . '<label>Datenbankname<input name="db_name" value="weg_intercom_manager"></label>'
     . '<label>Datenbankbenutzer<input name="db_user"></label>'
     . '<label>Datenbankpasswort<input type="password" name="db_password"></label>'
     . '</fieldset>'
@@ -133,5 +133,5 @@ echo '<!doctype html><html lang="de"><head><meta charset="utf-8">'
     . 'required minlength="16" autocomplete="new-password"></label>'
     . '<label>Passwort wiederholen<input name="confirm" type="password" '
     . 'required minlength="16" autocomplete="new-password"></label>'
-    . '</fieldset><button type="submit">WEG-Verwaltung installieren</button>'
+    . '</fieldset><button type="submit">WEG Intercom Manager installieren</button>'
     . '</form></main></body></html>';

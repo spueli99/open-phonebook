@@ -18,7 +18,7 @@ final readonly class LocalV2Config
 
     public static function load(string $root): self
     {
-        $path = $root . '/config/v2-local.php';
+        $path = $root . '/config/weg-intercom.php';
 
         if (!is_file($path) || is_link($path)) {
             throw new RuntimeException('Local v0.2 configuration is missing.');
@@ -55,19 +55,9 @@ final readonly class LocalV2Config
         return $key;
     }
 
-    public function provisioningEnabled(): bool
-    {
-        return ($this->values['provisioning']['enabled'] ?? false) === true;
-    }
-
     public function allowHttpProvisioning(): bool
     {
         return ($this->values['provisioning']['allow_http'] ?? false) === true;
-    }
-
-    public function allowYealinkLab(): bool
-    {
-        return ($this->values['provisioning']['yealink_label_lab'] ?? false) === true;
     }
 
     /** @return array<string, mixed> */

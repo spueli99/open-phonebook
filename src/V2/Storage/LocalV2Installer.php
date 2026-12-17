@@ -32,18 +32,18 @@ final readonly class LocalV2Installer
             throw new RuntimeException('Invalid database type.');
         }
 
-        $lock = $this->root . '/storage/v2-local.installed';
-        $writer = new LocalConfigWriter($this->root . '/config/v2-local.php');
+        $lock = $this->root . '/storage/weg-intercom.installed';
+        $writer = new LocalConfigWriter($this->root . '/config/weg-intercom.php');
         $writer->assertWritable();
 
-        if (is_file($lock) || is_file($this->root . '/config/v2-local.php')) {
+        if (is_file($lock) || is_file($this->root . '/config/weg-intercom.php')) {
             throw new RuntimeException('The local v0.2 application is already installed.');
         }
 
         $key = bin2hex(random_bytes(32));
 
         if ($driver === 'sqlite') {
-            $storage = $this->root . '/storage/v2-private';
+            $storage = $this->root . '/storage/weg-intercom-private';
 
             if (
                 !is_dir($storage) && !mkdir($storage, 0700)
@@ -53,7 +53,7 @@ final readonly class LocalV2Installer
                 throw new RuntimeException('Cannot initialize secure SQLite storage.');
             }
 
-            $path = $storage . '/openphonebook.sqlite';
+            $path = $storage . '/weg-intercom.sqlite';
 
             if (file_exists($path) || is_link($path)) {
                 throw new RuntimeException('SQLite file already exists.');
@@ -85,9 +85,10 @@ final readonly class LocalV2Installer
             'key' => $key,
             'database' => $settings,
             'provisioning' => [
-                'enabled' => false,
-                'allow_http' => false,
-                'yealink_label_lab' => false,
+                // Local device HTTP bootstrap was explicitly selected for the WEG pilot.
+                // Delivery still requires a verified model, approved device,
+                // per-device credentials, profile and compatible adapter.
+                'allow_http' => true,
             ],
         ]);
 

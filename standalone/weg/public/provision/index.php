@@ -9,7 +9,8 @@ use OpenPhonebook\V2\Provisioning\PolicyGatedProvisioningService;
 use OpenPhonebook\V2\Provisioning\ProvisioningDeliveryService;
 use OpenPhonebook\V2\Provisioning\ProvisioningTransportPolicy;
 use OpenPhonebook\V2\Provisioning\VendorProvisioningFilenameResolver;
-use OpenPhonebook\V2\Provisioning\YealinkT54wProvisioningAdapter;
+use OpenPhonebook\V2\Provisioning\YealinkT54wBuildingAdapter;
+use OpenPhonebook\V2\Provisioning\BuildingDoorProfileRepository;
 use OpenPhonebook\V2\Storage\LocalV2Appliance;
 use OpenPhonebook\V2\Storage\LocalV2Config;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
@@ -37,11 +38,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
 
 try {
     $config = LocalV2Config::load($root);
-
-    if (!$config->provisioningEnabled()) {
-        http_response_code(404);
-        exit;
-    }
 
     $https = Request::isHttps();
 
@@ -82,13 +78,14 @@ try {
         exit;
     }
 
-    // Only the safe label-only Yealink lab adapter exists today. There is NO
-    // real 2N/Fanvil/SIP-account/door-release renderer in this delivery route.
-    $adapters = [];
-
-    if ($config->allowYealinkLab()) {
-        $adapters[] = new YealinkT54wProvisioningAdapter();
-    }
+    // A verified, previously enrolled device may receive its own T54W CFG.
+    // Manufacturer and model/transport approval remain enforced per request.
+    $adapters = [
+        new YealinkT54wBuildingAdapter(
+            $catalog,
+            new BuildingDoorProfileRepository($app->database, $config->key())
+        ),
+    ];
 
     $credentials = new DeviceCredentialService($repositories->provisioning(), $catalog);
     $delivery = new PolicyGatedProvisioningService(

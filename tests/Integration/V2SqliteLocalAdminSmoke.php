@@ -115,13 +115,15 @@ if (
 $_POST = [
     'model_id' => $modelId,
     'building_id' => (string) $buildingId,
-    'entries' => 'WE08;02:00:00:aa:bb:01;Innenstation WE08',
+    'unit_id' => (string) $unitId,
+    'mac_address' => '02:00:00:aa:bb:01',
+    'display_name' => 'Innenstation WE08',
 ];
-$actions->execute('batch', $account['id']);
+$actions->execute('register_device', $account['id']);
 $overview = (new SqliteAdminOverviewRepository($database))->load();
 
 if (count($overview->devices) !== 1 || $overview->devices[0]->status->value !== 'approved') {
-    throw new RuntimeException('Admin trusted batch registration failed.');
+    throw new RuntimeException('Admin trusted single-device registration failed.');
 }
 
 $_POST = [
