@@ -14,7 +14,7 @@ if (PHP_SAPI !== 'cli' || $argc !== 2 || !is_string($argv[1])) {
 
 try {
     LocalV2DistributionBuilder::build($root, $argv[1]);
-    echo "Clean standalone WEG v0.2 distribution created.\n";
+    echo "WEG Intercom Manager standalone distribution created.\n";
 } catch (Throwable) {
     fwrite(STDERR, "Standalone distribution build failed.\n");
     exit(1);
