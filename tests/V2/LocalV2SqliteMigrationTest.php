@@ -128,8 +128,8 @@ final class LocalV2SqliteMigrationTest extends TestCase
             LocalV2SqliteMigration::restore($target, $archive, 'totally-wrong-password-999');
             self::fail('Wrong migration secret was accepted.');
         } catch (RuntimeException) {
-            self::assertFileDoesNotExist($target . '/config/v2-local.php');
-            self::assertFileDoesNotExist($target . '/storage/v2-local.installed');
+            self::assertFileDoesNotExist($target . '/config/weg-intercom.php');
+            self::assertFileDoesNotExist($target . '/storage/weg-intercom.installed');
         }
     }
 
