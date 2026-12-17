@@ -11,6 +11,7 @@ use OpenPhonebook\V2\Admin\MariaDbAdminOverviewRepository;
 use OpenPhonebook\V2\Admin\UnitCallPlanAdminView;
 use OpenPhonebook\V2\Telephony\DirectSipDestination;
 use OpenPhonebook\V2\Telephony\MariaDbUnitCallTargetRepository;
+use OpenPhonebook\V2\Telephony\PhoneDestination;
 use OpenPhonebook\V2\Telephony\UnitCallTargets;
 use OpenPhonebook\Web\Request;
 use OpenPhonebook\Web\SecurityHeaders;
@@ -147,7 +148,30 @@ if ($method === 'POST') {
                 $destinations[] = new DirectSipDestination('sip:' . $userPart . '@' . $hostPart);
             }
 
-            $repository->save(new UnitCallTargets($unitId, $destinations), $user->id);
+            $numbers = $_POST['phone_numbers'] ?? null;
+            $accounts = $_POST['phone_accounts'] ?? null;
+
+            if (!is_array($numbers) || !is_array($accounts) || count($numbers) !== 2 || count($accounts) !== 2) {
+                throw new InvalidArgumentException('Invalid external phone form.');
+            }
+
+            $phoneDestinations = [];
+            for ($index = 0; $index < 2; $index++) {
+                $number = $numbers[$index] ?? null;
+                $account = $accounts[$index] ?? null;
+                if (!is_string($number) || strlen($number) > 25 || !is_string($account)) {
+                    throw new InvalidArgumentException('Invalid phone number or SIP account.');
+                }
+
+                $number = trim($number);
+                if ($number === '') {
+                    continue;
+                }
+
+                $phoneDestinations[] = new PhoneDestination($number, (int) $account);
+            }
+
+            $repository->save(new UnitCallTargets($unitId, $destinations, $phoneDestinations), $user->id);
             $status = 'saved';
         } elseif ($action === 'clear') {
             $repository->clearForUnit($unitId, $user->id);
