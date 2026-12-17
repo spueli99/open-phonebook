@@ -101,6 +101,16 @@ final class TwoNVerso2OfflineDirectoryEditor
                 if (!$this->isSafePeer($peer)) {
                     throw new InvalidArgumentException('Invalid 2N peer target.');
                 }
+
+                if (preg_match('~^\\+?[0-9]{3,20}/S([2-4])$~D', $peer, $matchedAccount) === 1) {
+                    $sipIndex = (int) $matchedAccount[1] - 1;
+                    $enabled = $xpath->evaluate(
+                        'string(/DeviceDatabase/Phone/Sip[@At="' . $sipIndex . '"]/Enabled)'
+                    );
+                    if ($enabled !== '1') {
+                        throw new InvalidArgumentException('External call references a disabled 2N SIP account.');
+                    }
+                }
             }
 
             $entry = $existing[$unit];
