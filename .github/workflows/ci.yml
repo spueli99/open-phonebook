@@ -221,14 +221,20 @@ jobs:
           grep -q "/admin/" "$parent/weg/public/index.php"
           ! grep -R -F "/v2/" "$parent/weg/public/"
           ! grep -F "/v2/" "$parent/weg/src/V2/Admin/SqliteLocalAdminView.php"
-          test ! -e "$parent/weg/src/Contacts"
+          ! grep -R -F "namespace OpenPhonebook" "$parent/weg/src"\n          ! grep -R -F "v2_device_models" "$parent/weg/src"\n          test ! -e "$parent/weg/src/Contacts"
           test ! -e "$parent/weg/src/Auth"
           test ! -e "$parent/weg/config/local.php"
           composer validate --strict --working-dir="$parent/weg"
           composer dump-autoload --no-interaction --working-dir="$parent/weg"
-          php -r 'require $argv[1]; if (!class_exists("OpenPhonebook\\V2\\Storage\\LocalV2Installer")) exit(1);' "$parent/weg/vendor/autoload.php"
+          php -r 'require $argv[1]; if (!class_exists("WegIntercom\\V2\\Storage\\LocalV2Installer")) exit(1);' "$parent/weg/vendor/autoload.php"
           find "$parent/weg/public" -name '*.php' -exec php -l {} \;
-          WEG_PACKAGE_ROOT="$parent/weg" php tests/Integration/V2StandaloneReleaseCenterSmoke.php
+          php -r '
+            $smoke = file_get_contents($argv[1]);
+            if (!is_string($smoke)) exit(1);
+            $smoke = str_replace("OpenPhonebook" . chr(92), "WegIntercom" . chr(92), $smoke);
+            if (file_put_contents($argv[2], $smoke) === false) exit(1);
+          ' tests/Integration/V2StandaloneReleaseCenterSmoke.php "$parent/weg-package-smoke.php"
+          WEG_PACKAGE_ROOT="$parent/weg" php "$parent/weg-package-smoke.php"
           rm -rf "$parent"
 
       - name: Exercise standalone SQLite v0.2 engine
@@ -293,7 +299,7 @@ jobs:
           )
           (
             cd "$build"
-            zip -q -r "$GITHUB_WORKSPACE/dist/weg-intercom-manager-lab.zip" open-phonebook-weg
+            zip -q -r "$GITHUB_WORKSPACE/dist/weg-intercom-manager-lab.zip" weg-intercom-manager
           )
           cd "$GITHUB_WORKSPACE/dist"
           sha256sum weg-intercom-manager-lab.zip > SHA256SUMS
