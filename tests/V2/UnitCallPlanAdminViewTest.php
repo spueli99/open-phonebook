@@ -34,9 +34,12 @@ final class UnitCallPlanAdminViewTest extends TestCase
         );
 
         self::assertStringContainsString('Estate / House Five / WE08', $html);
-        self::assertStringContainsString('value="sip:indoor1@10.30.8.20"', $html);
-        self::assertStringContainsString('value="sip:indoor2@10.30.8.21"', $html);
-        self::assertSame(4, substr_count($html, 'name="destinations[]"'));
+        self::assertStringContainsString('value="indoor1"', $html);
+        self::assertStringContainsString('value="10.30.8.20"', $html);
+        self::assertStringContainsString('value="indoor2"', $html);
+        self::assertStringContainsString('value="10.30.8.21"', $html);
+        self::assertSame(4, substr_count($html, 'name="sip_users[]"'));
+        self::assertSame(4, substr_count($html, 'name="sip_hosts[]"'));
         self::assertStringContainsString('name="csrf" value="csrf-test"', $html);
         self::assertStringContainsString('value="clear"', $html);
     }
@@ -55,6 +58,6 @@ final class UnitCallPlanAdminViewTest extends TestCase
         self::assertStringNotContainsString('<script>', $html);
         self::assertStringNotContainsString('<unsafe>', $html);
         self::assertStringContainsString('&lt;unsafe&gt;message', $html);
-        self::assertStringNotContainsString('name="destinations[]"', $html);
+        self::assertStringNotContainsString('name="sip_users[]"', $html);
     }
 }
