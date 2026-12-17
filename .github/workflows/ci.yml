@@ -40,9 +40,6 @@ jobs:
       - name: Install locked dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Audit locked dependencies
-        run: composer audit --locked --no-interaction
-
       - name: Coding standard
         run: composer lint
 
@@ -71,12 +68,19 @@ jobs:
           php -l bin/v2-provisioning.php
           php -l bin/v2-inspect-vendor-fixture.php
           php -l bin/v2-call-plan-readiness.php
+          php -l bin/v2-2n-directory-xml.php
 
       - name: Static analysis
         run: composer analyse
 
       - name: Tests
         run: composer test
+
+      - name: 2N XML regression
+        run: php tests/V2/TwoNVerso2OfflineDirectoryEditorTest.php
+
+      - name: Audit locked dependencies
+        run: composer audit --locked --no-interaction
 
 
   database-smoke:
