@@ -16,6 +16,7 @@ use OpenPhonebook\V2\Telephony\DeviceCallPlanResolver;
 use OpenPhonebook\V2\Telephony\DirectSipDestination;
 use OpenPhonebook\V2\Telephony\DirectSipTelephonyAdapter;
 use OpenPhonebook\V2\Telephony\MariaDbUnitCallTargetRepository;
+use OpenPhonebook\V2\Telephony\PhoneDestination;
 use OpenPhonebook\V2\Telephony\UnitCallTargets;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
@@ -41,6 +42,8 @@ if ($repository->findForUnit($unit->id) !== null) {
 $repository->save(new UnitCallTargets($unit->id, [
     new DirectSipDestination('sip:indoor1@10.30.8.20:5060'),
     new DirectSipDestination('sip:indoor2@10.30.8.21'),
+], [
+    new PhoneDestination('015123456789', 2),
 ]));
 $stored = $repository->findForUnit($unit->id);
 
@@ -48,6 +51,8 @@ if (
     $stored === null || count($stored->destinations) !== 2
     || $stored->destinations[0]->uri !== 'sip:indoor1@10.30.8.20:5060'
     || $stored->destinations[1]->uri !== 'sip:indoor2@10.30.8.21'
+    || count($stored->phoneDestinations) !== 1
+    || $stored->phoneDestinations[0]->toTwoNPeer() !== '015123456789/S2'
 ) {
     throw new RuntimeException('Ordered call plan read-back failed.');
 }
@@ -59,6 +64,7 @@ $replaced = $repository->findForUnit($unit->id);
 if (
     $replaced === null || count($replaced->destinations) !== 1
     || $replaced->destinations[0]->uri !== 'sip:replacement@10.30.8.22'
+    || $replaced->phoneDestinations !== []
 ) {
     throw new RuntimeException('Atomic replacement failed.');
 }

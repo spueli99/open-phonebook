@@ -11,6 +11,7 @@ use OpenPhonebook\V2\Admin\MariaDbAdminOverviewRepository;
 use OpenPhonebook\V2\Admin\UnitCallPlanAdminView;
 use OpenPhonebook\V2\Telephony\DirectSipDestination;
 use OpenPhonebook\V2\Telephony\MariaDbUnitCallTargetRepository;
+use OpenPhonebook\V2\Telephony\PhoneDestination;
 use OpenPhonebook\V2\Telephony\UnitCallTargets;
 use OpenPhonebook\Web\Request;
 use OpenPhonebook\Web\SecurityHeaders;
@@ -115,27 +116,67 @@ if ($method === 'POST') {
         $action = Request::postString('action');
 
         if ($action === 'save') {
-            $input = $_POST['destinations'] ?? null;
+            $users = $_POST['sip_users'] ?? null;
+            $hosts = $_POST['sip_hosts'] ?? null;
 
-            if (!is_array($input) || count($input) !== 4) {
-                throw new InvalidArgumentException('Invalid destination list.');
+            if (!is_array($users) || !is_array($hosts) || count($users) !== 4 || count($hosts) !== 4) {
+                throw new InvalidArgumentException('Invalid SIP endpoint form.');
             }
 
             $destinations = [];
 
-            foreach ($input as $uri) {
-                if (!is_string($uri) || strlen($uri) > 330) {
-                    throw new InvalidArgumentException('Invalid SIP destination.');
+            for ($index = 0; $index < 4; $index++) {
+                $userPart = $users[$index] ?? null;
+                $hostPart = $hosts[$index] ?? null;
+                if (
+                    !is_string($userPart) || !is_string($hostPart)
+                    || strlen($userPart) > 64 || strlen($hostPart) > 259
+                ) {
+                    throw new InvalidArgumentException('Invalid endpoint.');
                 }
 
-                $uri = trim($uri);
-
-                if ($uri !== '') {
-                    $destinations[] = new DirectSipDestination($uri);
+                $userPart = trim($userPart);
+                $hostPart = trim($hostPart);
+                if ($userPart === '' && $hostPart === '') {
+                    continue;
                 }
+
+                if ($userPart === '' || $hostPart === '') {
+                    throw new InvalidArgumentException('SIP ID and host are both required.');
+                }
+
+                $destinations[] = new DirectSipDestination('sip:' . $userPart . '@' . $hostPart);
             }
 
-            $repository->save(new UnitCallTargets($unitId, $destinations), $user->id);
+            $numbers = $_POST['phone_numbers'] ?? null;
+            $accounts = $_POST['phone_accounts'] ?? null;
+
+            if (!is_array($numbers) || !is_array($accounts) || count($numbers) !== 2 || count($accounts) !== 2) {
+                throw new InvalidArgumentException('Invalid external phone form.');
+            }
+
+            $phoneDestinations = [];
+            for ($index = 0; $index < 2; $index++) {
+                $number = $numbers[$index] ?? null;
+                $account = $accounts[$index] ?? null;
+                if (
+                    !is_string($number)
+                    || strlen($number) > 25
+                    || !is_string($account)
+                    || !in_array($account, ['2', '3', '4'], true)
+                ) {
+                    throw new InvalidArgumentException('Invalid phone number or SIP account.');
+                }
+
+                $number = trim($number);
+                if ($number === '') {
+                    continue;
+                }
+
+                $phoneDestinations[] = new PhoneDestination($number, (int) $account);
+            }
+
+            $repository->save(new UnitCallTargets($unitId, $destinations, $phoneDestinations), $user->id);
             $status = 'saved';
         } elseif ($action === 'clear') {
             $repository->clearForUnit($unitId, $user->id);
