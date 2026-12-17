@@ -18,7 +18,7 @@ final readonly class LocalV2Config
 
     public static function load(string $root): self
     {
-        $path = $root . '/config/v2-local.php';
+        $path = $root . '/config/weg-intercom.php';
 
         if (!is_file($path) || is_link($path)) {
             throw new RuntimeException('Local v0.2 configuration is missing.');
