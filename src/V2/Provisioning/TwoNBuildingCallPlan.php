@@ -22,7 +22,7 @@ final readonly class TwoNBuildingCallPlan
     /**
      * @return array<string,list<string>>
      */
-    public function forDoor(AdminOverview $overview, string $deviceId): array
+    public function forDoor(AdminOverview $overview, string $deviceId, bool $offlineReview = false): array
     {
         $door = null;
 
@@ -36,7 +36,10 @@ final readonly class TwoNBuildingCallPlan
         if (
             $door === null
             || !$door->isActive
-            || $door->status !== DeviceLifecycleStatus::Approved
+            || (
+                $door->status !== DeviceLifecycleStatus::Approved
+                && !($offlineReview && $door->status === DeviceLifecycleStatus::Registered)
+            )
             || $door->identity->manufacturer !== '2N'
             || $door->identity->model !== 'IP Verso 2.0'
             || $door->unitId !== null
