@@ -16,7 +16,7 @@ Der Export beginnt mit `#!version:1.0.0.1`, besteht aus 224 Zeilen und enthält 
 - `static.wifi.1.*`: WLAN-SSID und Sicherheitsoptionen; keine Übernahme aus der privaten Bestandsanlage.
 - `features.remote_phonebook.*`, `expansion_module.*`, `local_time.*`, `lang.*`, `voice.*`: Komfortfunktionen, Zeitzone, Sprache, Erweiterungstasten.
 
-## Umsetzung für Open Phonebook
+## Umsetzung für WEG Intercom Manager
 
 1. **Kein vollständiger Import von `MAC-all.cfg` in ein WEG-Profil.** Der exportierte Zustand ist keine sichere Minimal-Vorlage, weil er viele Bestandskonten und potenziell private Infrastruktur enthält.
 2. Es bleibt bei **einem bekannten, vorab durch die Administration angelegten Gerät** mit MAC, Modell und Haus-/Wohnungszuordnung. Unbekannte MACs dürfen sich nicht automatisch registrieren.
@@ -36,7 +36,7 @@ Die offizielle 2N-Anleitung zeigt ein **PBX-loses SIP-Direct-Call-Szenario** zwi
 
 **Sicherheit:** Die Anleitung schlägt für T58W-Kameramonitoring teils einen anonymen unverschlüsselten HTTP-Kamerazugang vor. Diese Einstellung darf **nicht** automatisch aus dem Beispiel in das WEG-Profil übernommen werden. Kamera und Türöffner nur nach eigener Zugriffskontrollprüfung und ggf. VLAN-/Firewall-Freigabe konfigurieren.
 
-**Implementierungsfolge für Open Phonebook:** Für die Türstation die zuvor gespeicherten direkten SIP-Rufziele je WE als Datenbasis verwenden. Hersteller-Exporte und reale Gerätetests bestimmen die tatsächlichen 2N-Konfigurationsschlüssel. Für den T54W zunächst die minimale reine Audio-SIP-Konfiguration testen, statt T58W-Video-/DoorPhone-Parameter in den T54W-Renderer einzubauen. Es ist keine zusätzliche PBX erforderlich, solange die Geräte Direct-IP-SIP in unserem gerouteten Netz erfolgreich unterstützen.
+**Implementierungsfolge für WEG Intercom Manager:** Für die Türstation die zuvor gespeicherten direkten SIP-Rufziele je WE als Datenbasis verwenden. Hersteller-Exporte und reale Gerätetests bestimmen die tatsächlichen 2N-Konfigurationsschlüssel. Für den T54W zunächst die minimale reine Audio-SIP-Konfiguration testen, statt T58W-Video-/DoorPhone-Parameter in den T54W-Renderer einzubauen. Es ist keine zusätzliche PBX erforderlich, solange die Geräte Direct-IP-SIP in unserem gerouteten Netz erfolgreich unterstützen.
 
 ## Bestätigter Testgeräte-Stand (16.12.2026)
 
@@ -100,7 +100,7 @@ printf '%s' "$CODE" > /root/weg-h13-door-test-code
 unset CODE
 chmod 600 /root/weg-h13-door-test-code
 
-cd /opt/open-phonebook-weg
+cd /opt/weg-intercom-manager
 php bin/weg-yealink-t54w-door-lab.php \
   AA:BB:CC:DD:EE:FF 96.87.0.20 \
   sip:door@10.30.30.13 \
