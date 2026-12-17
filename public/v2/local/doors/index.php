@@ -110,7 +110,7 @@ try {
                 echo '<!doctype html><html lang="de"><meta charset="utf-8">'
                     . '<title>2N-Zugangsdaten</title><body><main>'
                     . '<h1>Einmalige 2N-Provisioning-Zugangsdaten</h1>'
-                    . '<p>Gerätekennung: <code>' . $esc($issued->deviceId) . '</code></p>'
+                    . '<p>Gerätekennung: <code>' . $esc($issued->username) . '</code></p>'
                     . '<p>Passwort: <code>' . $esc($issued->password) . '</code></p>'
                     . '<p>Konfigurationsdatei: <code>' . $esc($filename) . '</code></p>'
                     . '<p>Verzeichnis: <code>/v2/local/provision/</code></p>'
