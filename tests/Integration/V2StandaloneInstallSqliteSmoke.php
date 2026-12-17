@@ -26,7 +26,7 @@ try {
     );
 
     if (
-        !is_file($root . '/config/v2-local.php')
+        !is_file($root . '/config/weg-intercom.php')
         || is_file($root . '/config/local.php')
         || is_file($root . '/storage/installed.lock')
     ) {
@@ -85,15 +85,15 @@ try {
 
     echo "Fresh standalone SQLite v0.2 installation passed.\n";
 } finally {
-    $directory = $root . '/storage/v2-private';
+    $directory = $root . '/storage/weg-intercom-private';
 
     foreach (glob($directory . '/*') ?: [] as $file) {
         unlink($file);
     }
 
     $createdFiles = [
-        $root . '/config/v2-local.php',
-        $root . '/storage/v2-local.installed',
+        $root . '/config/weg-intercom.php',
+        $root . '/storage/weg-intercom.installed',
     ];
 
     foreach ($createdFiles as $file) {
