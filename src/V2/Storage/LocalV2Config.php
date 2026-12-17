@@ -44,6 +44,22 @@ final readonly class LocalV2Config
         return $driver;
     }
 
+    /**
+     * Off until the physical 2N and network restrictions have been tested.
+     */
+    public function twoNProvisioningEnabled(): bool
+    {
+        return ($this->values['two_n_provisioning_enabled'] ?? false) === true;
+    }
+
+    /**
+     * Basic authentication over plain HTTP requires a deliberate deployment decision.
+     */
+    public function twoNAllowHttp(): bool
+    {
+        return ($this->values['two_n_allow_http'] ?? false) === true;
+    }
+
     public function key(): string
     {
         $key = $this->values['key'] ?? null;
