@@ -1,65 +1,32 @@
-# 2N IP Verso 2.0 — Offline XML directory prototype
+# Standalone Open Phonebook – 2N IP Verso 2.0
 
-**Status: draft feature with apartment editor and guarded admin XML download; no HTTP auto-provisioning or production-device change.**
+Development status: hardware test pending; live auto-provisioning is disabled by default.
 
-The real Haus 5 backup (firmware 4.0.0.85.1; DeviceDatabase 48) confirms:
-- the existing unit entries WE07–WE12 and button indices 1–6;
-- SIP account 0 for local/direct calls, SIP account 1 for external calls through an existing provider;
-- `AutoUpdate/Configuration` exists but is currently disabled;
-- multiple call targets are represented by ordered `Calling/Position At="N"/Peer` nodes.
+## Operator workflow
 
-The backup contains hashed/encrypted account credentials, access PINs and pairing keys. **Do not commit the backup to Git or put the generated full XML under nginx/apache public document root.** Treat every exported XML as a secret, use private storage, access control, and backups. Never print its contents in logs.
+1. Install the independent v0.2 application with SQLite or an empty dedicated MariaDB database.
+2. Add the site, four houses and apartment codes (WE01–WE24). Add the required manufacturer/model combinations. Register only known physical devices, individually, with their real MAC addresses and apartment or house assignment. No automatic discovery enrollment.
+3. Edit each apartment through the Wohnungsrufziele page. Store its local SIP identifier plus IP/host (the apartment-specific .10 is only a placeholder), optional further local devices, and optional external telephone numbers with an outgoing 2N SIP account. A maximum of four total destinations is supported.
+4. The 2N-Türstationen page selects apartments automatically by the door's house. Upload the real original XML configuration once; a device-name check prevents use of the wrong door backup. The original XML is AES-256-GCM encrypted per registered device, mode 0600, outside the web root.
+5. The XML download uses the encrypted original and applies only apartment Calling/Position/Peer edits. Existing buttons, access permissions and other settings remain unchanged. Review generated XML before manual import.
+6. For approved, active doors with completed apartment plans, issue or revoke their individual password from the administrator's door page. The password appears only once. The Basic username is the registered UUID; the requested filename uses the device MAC.
+7. Once the physical device and network configuration has been tested, manually enable the private local configuration keys two_n_provisioning_enabled = true and, only if plain HTTP is intentionally accepted on an isolated network, two_n_allow_http = true. Default for both is false. Use HTTPS whenever possible.
 
-## Scope of this increment
+## Provisioning behavior
 
-`TwoNVerso2OfflineDirectoryEditor` updates **only existing named unit entries** in a user-supplied 2N XML backup and preserves all other XML nodes and original button assignments. It refuses to invent new units, duplicate destinations, malformed peers, and XML external entities. A standalone CLI can write a mode-0600 output file for offline review and manual upload.
+Path: /v2/local/provision/verso2-aa-bb-cc-dd-ee-ff.xml
 
-Example `targets.json` (illustrative addresses, **not** discovered station IPs):
+The endpoint requires a matching authenticated registered device, a currently approved lifecycle status, a valid password, an allowed transport, all apartment plans and a matching encrypted 2N template. It does not expose firmware or model-common configuration files, does not deliver arbitrary MAC files, and does not permit unauthenticated reads. If the device requests verso2-common.xml the endpoint intentionally returns 404; hardware testing must establish how this affects the auto-provision sequence.
 
-```json
-{
-  "WE07": ["sip:we07@10.30.7.10"],
-  "WE08": ["sip:we08@10.30.8.10", "015200000000/S2"]
-}
-```
+Apache: public/v2/local/provision/.htaccess routes only MAC-specific filenames.
 
-Generate offline:
+Nginx must route that filename pattern to public/v2/local/provision/index.php via PHP-FPM, forward the Authorization header, and restrict the source IPs to the intercom VLAN. For the WEG, intended source subnet is 10.30.30.0/24 and the private server is 10.30.90.10. Review the actual nginx/FPM socket before installing. A broad wildcard PHP rule or public directory listing must not be used.
 
-```sh
-php bin/v2-2n-directory-xml.php backup.xml targets.json generated.xml
-php tests/V2/TwoNVerso2OfflineDirectoryEditorTest.php
-```
+## Remaining release gates
 
-The example phone number must be replaced with a real, authorized destination, and `/S2` requires a tested outgoing SIP account on the 2N. Generating an XML file **does not** establish that the call targets, video preview, simultaneous/sequential ringing, door opening, or the vendor's automatic HTTP retrieval work on the physical device.
-
-## Implemented admin workflow (draft)
-
-1. Under **Wohnungsrufziele**, select an apartment. Enter local SIP ID + IP/host for the indoor station. The per-apartment `.10` address is shown as a placeholder, not auto-assigned or assumed to exist. Up to four local SIP destinations may be entered.
-2. Add up to two optional external landline/mobile numbers. Choose the physically configured outbound 2N SIP account 2, 3 or 4 for each. The combined total of local + external destinations must not exceed four. External targets use the verified firmware-export pattern `number/S2` etc. The application cannot create a provider account or PSTN connection.
-3. Save. The local and external destinations are transactionally stored in the apartment's call plan, with administrative audit entries. No device is reconfigured merely by saving.
-4. Under **Türstationen / 2N-XML**, select a registered, approved 2N IP Verso 2.0 assigned to a building without a unit. The status overview reports whether all active apartments in that building have call targets.
-5. Upload the matching original 2N XML backup. The editor checks the backup's device name against the registered door, changes only the existing apartment `Calling` nodes, and returns a private no-store XML download named for the registered device MAC. Other settings, access rights and existing button assignments remain intact.
-6. Only after manual review, import the generated XML into the corresponding physical 2N. **No automatic HTTP provisioning exists yet.**
-
-The apartment editor and door XML download use existing v0.2 MariaDB-based admin infrastructure and require HTTPS + administrator permission. **SQLite standalone integration is not yet included in this branch.**
-
-## Future work / remaining gates
-
-- One-time secure storage of a trusted per-device 2N reference template (currently the admin supplies a backup for each export).
-- Automatic HTTP provisioning with authenticated MAC-scoped filename delivery, 2N model-common file handling, TLS transition and rollback; never serve an XML containing secrets without explicit authorization.
-- Device IP/host editing on registered inventory entries and automatic assignment of station IPs based on individually configured apartment network ranges (only a `.10` placeholder is currently provided).
-- A verified choice of parallel, sequential and fallback ring semantics; the four ordered positions currently use local SIP first and then external phone numbers.
-- Compatibility checks on actual firmware/hardware, including video preview, SIP/PSTN calls and door opening.
-- Integration with the clean standalone SQLite installation line, security audit resolution, and complete passing CI before production rollout.
-
-## Design decisions needing hardware verification
-
-- The XML is an existing exported database, not a fully validated standalone vendor provisioning schema. Test manual import on an isolated device/backed-up configuration first.
-- A device can have multiple local SIP endpoints, and separate external targets; choose and document **parallel vs sequential** ringing, timeout, prioritization and fallback. The XML `Position` order alone does not establish ring semantics.
-- For local SIP, reserve `.10` only as a **suggested address** inside that unit's own subnet, never blindly use a door-VLAN address; the real address must be editable.
-- Cross-VLAN firewall: SIP signaling and negotiated RTP/video in both directions as needed; HTTP provisioning is separate. Authorize only the intended access, do not open all apartment subnets to one another.
-- A complete user interface, database migration, secure download route, device adapter and automatic provisioning endpoint remain future work; do not mark this prototype as deployed.
-
-## Safety regression
-
-The synthetic test verifies ordered multi-target replacement, rejection of bad targets, unchanged network, unchanged door PINs, unchanged delivery users, and preserved button assignments.
+- Actual 2N firmware 4.0.0.85.1 acceptance, including SIP URI syntax, multiple target ringing, video, door opening, outbound landline/mobile calls and rollback.
+- Test automatic HTTP/HTTPS fetch including missing common file, credential revocation and changed apartment targets.
+- Confirm firewall and nginx allowlists. Plain HTTP Basic exposes credentials on the wire and must be explicitly opted into only on an isolated network.
+- Fresh standalone installations use schema version 2. Existing schema-version-1 pre-releases need a tested migration or restore procedure; never reinstall onto a populated database.
+- Backup the database, the encrypted storage/v2-private/2n directory and config/v2-local.php together: the vault cannot be decrypted without the original application key.
+- Do not merge or deploy before CI and security checks pass. No real 2N credentials or original exports have been committed to GitHub.
