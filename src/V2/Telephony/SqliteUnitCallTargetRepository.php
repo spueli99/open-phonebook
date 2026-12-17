@@ -42,7 +42,20 @@ final class SqliteUnitCallTargetRepository implements UnitCallTargetRepositoryIn
             $destinations[] = new DirectSipDestination((string) $uri);
         }
 
-        return $destinations === [] ? null : new UnitCallTargets($unitId, $destinations);
+        $phonesStatement = $this->database->prepare(
+            'SELECT phone_number, sip_account FROM v2_unit_phone_targets
+             WHERE unit_id = :unit_id ORDER BY position ASC'
+        );
+        $phonesStatement->execute(['unit_id' => $unitId]);
+        $phones = [];
+
+        while (($row = $phonesStatement->fetch(PDO::FETCH_ASSOC)) !== false) {
+            $phones[] = new PhoneDestination((string) $row['phone_number'], (int) $row['sip_account']);
+        }
+
+        return $destinations === [] && $phones === []
+            ? null
+            : new UnitCallTargets($unitId, $destinations, $phones);
     }
 
     /**
@@ -81,13 +94,33 @@ final class SqliteUnitCallTargetRepository implements UnitCallTargetRepositoryIn
                 ]);
             }
 
+            $deletePhones = $this->database->prepare(
+                'DELETE FROM v2_unit_phone_targets WHERE unit_id = :unit_id'
+            );
+            $deletePhones->execute(['unit_id' => $targets->unitId]);
+
+            $insertPhone = $this->database->prepare(
+                'INSERT INTO v2_unit_phone_targets
+                    (unit_id, position, phone_number, sip_account, updated_at)
+                 VALUES (:unit_id, :position, :phone_number, :sip_account, UTC_TIMESTAMP())'
+            );
+
+            foreach ($targets->phoneDestinations as $index => $phone) {
+                $insertPhone->execute([
+                    'unit_id' => $targets->unitId,
+                    'position' => $index + 1,
+                    'phone_number' => $phone->number,
+                    'sip_account' => $phone->sipAccount,
+                ]);
+            }
+
             if ($actorUserId !== null) {
                 (new AuditEventRepository($this->database))->record(
                     AuditEventType::UnitCallPlanSaved,
                     $actorUserId,
                     AuditTargetType::Unit,
                     $targets->unitId,
-                    ['destination_count' => count($targets->destinations)]
+                    ['destination_count' => count($targets->destinations) + count($targets->phoneDestinations)]
                 );
             }
 
@@ -121,6 +154,11 @@ final class SqliteUnitCallTargetRepository implements UnitCallTargetRepositoryIn
                 'DELETE FROM v2_unit_direct_sip_targets WHERE unit_id = :unit_id'
             );
             $statement->execute(['unit_id' => $unitId]);
+
+            $deletePhones = $this->database->prepare(
+                'DELETE FROM v2_unit_phone_targets WHERE unit_id = :unit_id'
+            );
+            $deletePhones->execute(['unit_id' => $unitId]);
 
             if ($actorUserId !== null) {
                 (new AuditEventRepository($this->database))->record(
