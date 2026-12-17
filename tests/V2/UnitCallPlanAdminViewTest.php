@@ -40,6 +40,8 @@ final class UnitCallPlanAdminViewTest extends TestCase
         self::assertStringContainsString('value="10.30.8.21"', $html);
         self::assertSame(4, substr_count($html, 'name="sip_users[]"'));
         self::assertSame(4, substr_count($html, 'name="sip_hosts[]"'));
+        self::assertSame(2, substr_count($html, 'name="phone_numbers[]"'));
+        self::assertSame(2, substr_count($html, 'name="phone_accounts[]"'));
         self::assertStringContainsString('name="csrf" value="csrf-test"', $html);
         self::assertStringContainsString('value="clear"', $html);
     }
