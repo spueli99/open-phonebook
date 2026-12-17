@@ -1,4 +1,4 @@
-# Open Phonebook v0.2 WEG — fresh standalone installation
+# WEG Intercom Manager v0.2 WEG — fresh standalone installation
 
 The local WEG intercom application has its **own first-run setup and administrator**, separate from the historical Open Phonebook contact/address-book application. It installs **no v0.1 tables, users, contacts, Google Sync, mail, or notification configuration**.
 
@@ -34,8 +34,8 @@ No productive Raspberry Pi, router, VLAN or intercom hardware was changed.
 **Do not deploy the full historical repository** to the WEG Raspberry Pi. On a vetted development checkout build a whitelisted standalone v0.2 application:
 
 ```bash
-php bin/build-weg-v2.php /tmp/open-phonebook-weg
-cd /tmp/open-phonebook-weg
+php bin/build-weg-v2.php /tmp/weg-intercom-manager
+cd /tmp/weg-intercom-manager
 composer dump-autoload --no-interaction
 ```
 
@@ -45,6 +45,6 @@ Only the new WEG storage, devices, intercom telephony, local administration and 
 
 ## CI-created standalone WEG lab package
 
-After a successful GitHub Actions develop run, obtain the artifact named **open-phonebook-weg-standalone-lab** from that run. It contains open-phonebook-weg-lab.zip and SHA256SUMS. CI produces the isolated distribution archive **only after PHP 8.3/8.4 quality, SQLite and MariaDB checks are green**, and verifies SHA-256. Install only the contained standalone project with its own public/ web root, never the old source repository document root. Check the checksum again before deployment and explicitly verify private config/storage permissions, HTTPS and database settings.
+After a successful GitHub Actions develop run, obtain the artifact named **weg-intercom-manager-standalone-lab** from that run. It contains weg-intercom-manager-lab.zip and SHA256SUMS. CI produces the isolated distribution archive **only after PHP 8.3/8.4 quality, SQLite and MariaDB checks are green**, and verifies SHA-256. Install only the contained standalone project with its own public/ web root, never the old source repository document root. Check the checksum again before deployment and explicitly verify private config/storage permissions, HTTPS and database settings.
 
 The archive is labeled **lab**, not production ready, because the complete 2N/Fanvil/Yealink configuration formats, direct SIP calls, video preview and door unlock are not yet hardware-validated.
