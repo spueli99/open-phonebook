@@ -198,6 +198,9 @@ jobs:
           php bin/build-weg-v2.php "$parent/weg"
           test -f "$parent/weg/public/install/index.php"
           test -f "$parent/weg/public/admin/index.php"
+          grep -q "WEG Intercom Manager" "$parent/weg/src/V2/Admin/LocalAdminShellView.php"
+          grep -q "WEG Intercom Manager" "$parent/weg/public/install/index.php"
+          grep -q '"name": "weg/intercom-manager"' "$parent/weg/composer.json"
           test -f "$parent/weg/bin/weg-fanvil-i506w-export-diff.php"
           test -f "$parent/weg/bin/weg-yealink-t54w-export-diff.php"
           test -f "$parent/weg/bin/weg-yealink-t54w-door-lab.php"
@@ -264,9 +267,9 @@ jobs:
         run: |
           build="$(mktemp -d)"
           mkdir -p "$GITHUB_WORKSPACE/dist"
-          php bin/build-weg-v2.php "$build/open-phonebook-weg"
+          php bin/build-weg-v2.php "$build/weg-intercom-manager"
           (
-            cd "$build/open-phonebook-weg"
+            cd "$build/weg-intercom-manager"
             composer validate --strict
             composer dump-autoload --no-interaction
             test ! -e public/v2
@@ -275,6 +278,8 @@ jobs:
             test ! -e src/Auth
             test -f public/install/index.php
             test -f public/admin/index.php
+            grep -q "WEG Intercom Manager" src/V2/Admin/LocalAdminShellView.php
+            grep -q '"name": "weg/intercom-manager"' composer.json
             test -f public/provision/index.php
             test -f public/assets/weg-theme.js
             test -f src/V2/Admin/IntercomTopologyView.php
@@ -288,19 +293,19 @@ jobs:
           )
           (
             cd "$build"
-            zip -q -r "$GITHUB_WORKSPACE/dist/open-phonebook-weg-lab.zip" open-phonebook-weg
+            zip -q -r "$GITHUB_WORKSPACE/dist/weg-intercom-manager-lab.zip" open-phonebook-weg
           )
           cd "$GITHUB_WORKSPACE/dist"
-          sha256sum open-phonebook-weg-lab.zip > SHA256SUMS
+          sha256sum weg-intercom-manager-lab.zip > SHA256SUMS
           sha256sum -c SHA256SUMS
           rm -rf "$build"
 
       - name: Attach checksum-verified lab installation package
         uses: actions/upload-artifact@v4
         with:
-          name: open-phonebook-weg-standalone-lab
+          name: weg-intercom-manager-standalone-lab
           path: |
-            dist/open-phonebook-weg-lab.zip
+            dist/weg-intercom-manager-lab.zip
             dist/SHA256SUMS
           retention-days: 30
           if-no-files-found: error
