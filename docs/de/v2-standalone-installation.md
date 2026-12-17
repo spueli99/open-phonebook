@@ -1,4 +1,4 @@
-# Open Phonebook v0.2 – Neuinstallation nur für die WEG
+# WEG Intercom Manager – Eigenständige Neuinstallation
 
 Die WEG-Türsprechverwaltung wird **als eigenständige lokale Anwendung** eingerichtet. Keine Übernahme der bisherigen Kontaktverwaltung und **keine alten Tabellen für Google-Sync, Benutzer, E-Mail oder Benachrichtigungen**.
 
@@ -38,8 +38,8 @@ Sicherheitsmaßnahmen: HTTPS, CSRF-Schutz, Passwort-Hashes, sichere Sitzung mit 
 Für die WEG soll **nicht das gesamte bisherige Repository** auf den Raspberry Pi kopiert werden. Stattdessen aus einer geprüften Entwicklerausgabe ein **bereinigtes v0.2-Paket** erzeugen:
 
 ```bash
-php bin/build-weg-v2.php /tmp/open-phonebook-weg
-cd /tmp/open-phonebook-weg
+php bin/build-weg-v2.php /tmp/weg-intercom-manager
+cd /tmp/weg-intercom-manager
 composer dump-autoload --no-interaction
 ```
 
@@ -51,6 +51,6 @@ Die Bereinigung ist durch den separaten CI-Test abgesichert. Vor tatsächlichem 
 
 ## Geprüftes WEG-Laborinstallationspaket herunterladen
 
-Nach erfolgreichem GitHub-Actions-Lauf auf develop ist im betreffenden Lauf das Artefakt **open-phonebook-weg-standalone-lab** verfügbar. Es enthält open-phonebook-weg-lab.zip sowie SHA256SUMS. Das Archiv wird **erst nach erfolgreichen Prüfungen** für PHP 8.3, PHP 8.4, SQLite und MariaDB erzeugt und die Prüfsumme im CI kontrolliert. Für die spätere DietPi-Installation ausschließlich den Paketinhalt (mit eigenem public/-Webroot) verwenden, niemals den historischen Repository-Webroot. Nach dem Entpacken Verzeichnisrechte für config/ und storage/ sowie die Datenbankverbindung und HTTPS prüfen. Die Prüfsumme vor der Installation erneut kontrollieren.
+Nach erfolgreichem GitHub-Actions-Lauf auf develop ist im betreffenden Lauf das Artefakt **weg-intercom-manager-standalone-lab** verfügbar. Es enthält weg-intercom-manager-lab.zip sowie SHA256SUMS. Das Archiv wird **erst nach erfolgreichen Prüfungen** für PHP 8.3, PHP 8.4, SQLite und MariaDB erzeugt und die Prüfsumme im CI kontrolliert. Für die spätere DietPi-Installation ausschließlich den Paketinhalt (mit eigenem public/-Webroot) verwenden, niemals den historischen Repository-Webroot. Nach dem Entpacken Verzeichnisrechte für config/ und storage/ sowie die Datenbankverbindung und HTTPS prüfen. Die Prüfsumme vor der Installation erneut kontrollieren.
 
 **Achtung:** Das veröffentlichte ZIP heißt bewusst Laborpaket, solange die vollständigen 2N-, Fanvil- und Yealink-Konfigurationen noch nicht auf realer Hardware geprüft sind. Der funktionierende Installer ist kein Nachweis einer betriebsbereiten Türsprechanlage.
