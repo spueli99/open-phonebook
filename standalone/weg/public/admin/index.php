@@ -85,10 +85,10 @@ try {
 
         echo '<!doctype html><html lang="de"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            . '<title>WEG-Administration</title>'
+            . '<title>WEG Intercom Manager – Anmeldung</title>'
             . '<link rel="stylesheet" href="/assets/admin.css"></head><body class="weg-auth">'
             . '<main class="auth-panel"><div class="eyebrow">WEG 13180 · ADMINISTRATION</div>'
-            . '<h1>Open Phonebook</h1>'
+            . '<h1>WEG Intercom Manager</h1>'
             . '<p>Lokale Geräteverwaltung und Provisionierung</p>'
             . $error
             . '<form class="auth-form" method="post" action="/admin/">'
