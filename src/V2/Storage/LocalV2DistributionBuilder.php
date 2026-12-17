@@ -153,6 +153,9 @@ final class LocalV2DistributionBuilder
                     'WegIntercom' . chr(92),
                     $sourceCode
                 );
+                // The independent package starts with its own WEG-only schema,
+                // rather than carrying v0.2 table identifiers forward.
+                $standaloneCode = str_replace('v2_', 'weg_', $standaloneCode);
 
                 if (file_put_contents($destination, $standaloneCode) === false) {
                     throw new RuntimeException('Cannot write standalone PHP source.');
