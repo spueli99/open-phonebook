@@ -8,6 +8,7 @@ use DOMDocument;
 use DOMXPath;
 use InvalidArgumentException;
 use OpenPhonebook\V2\Provisioning\TwoNVerso2OfflineDirectoryEditor;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class TwoNVerso2OfflineDirectoryEditorTest extends TestCase
@@ -77,9 +78,9 @@ XML;
     }
 
     /**
-     * @dataProvider invalidPeerPlans
      * @param array<string,list<string>> $invalid
      */
+    #[DataProvider('invalidPeerPlans')]
     public function testRejectsUnsafeCallPlans(array $invalid): void
     {
         $this->expectException(InvalidArgumentException::class);
