@@ -109,9 +109,6 @@ if ($method === 'POST') {
             throw new RuntimeException('Cannot read XML backup.');
         }
 
-        // All building apartments must already exist in the source backup.
-        $xml = (new TwoNVerso2OfflineDirectoryEditor())->render($original, $plan);
-
         $door = null;
         foreach ($overview->devices as $candidate) {
             if ($candidate->identity->deviceId === $deviceId) {
@@ -122,6 +119,13 @@ if ($method === 'POST') {
         if ($door === null) {
             throw new InvalidArgumentException('Door not found.');
         }
+
+        // Reject backups from another door, even when apartment names overlap.
+        $xml = (new TwoNVerso2OfflineDirectoryEditor())->render(
+            $original,
+            $plan,
+            $door->displayName
+        );
 
         $mac = str_replace(':', '-', $door->identity->macAddress);
         header('Content-Type: application/xml; charset=utf-8');
