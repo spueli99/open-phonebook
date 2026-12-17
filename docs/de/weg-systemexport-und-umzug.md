@@ -39,7 +39,7 @@ Datei über einen kontrollierten Weg auf den Pi 4 übertragen, SHA256 vergleiche
 ## Import – leeres Ziel (Pi 4)
 
 1. **Denselben freigegebenen Standalone-Release** auf den Pi 4 kopieren, PHP/Extensions einrichten, `composer dump-autoload` ausführen und Web-DocumentRoot ausschließlich auf `public/` setzen.
-2. **Nicht** den Web-Installer ausführen. `config/v2-local.php`, `storage/v2-local.installed` und die Zieldatenbank dürfen noch nicht existieren.
+2. **Nicht** den Web-Installer ausführen. `config/weg-intercom.php`, `storage/weg-intercom.installed` und die Zieldatenbank dürfen noch nicht existieren.
 3. Das Archiv außerhalb von `public/` ablegen, die Archivpassphrase wieder als `0600`-Datei bereitstellen und danach lokal ausführen:
 
 ```bash
@@ -48,7 +48,7 @@ WEG_MIGRATION_PASSPHRASE_FILE=/root/weg-migration.key \
   php bin/weg-migrate.php restore /root/weg-pi3-export.weg
 ```
 
-4. Die Anwendung erzeugt `storage/v2-private/openphonebook.sqlite`, schreibt die Konfiguration **mit neuem lokalen Datenbankpfad** und aktiviert erst nach erfolgreicher Integritätskontrolle den Installationsmarker.
+4. Die Anwendung erzeugt `storage/weg-intercom-private/weg-intercom.sqlite`, schreibt die Konfiguration **mit neuem lokalen Datenbankpfad** und aktiviert erst nach erfolgreicher Integritätskontrolle den Installationsmarker.
 5. Die bisherigen **HTTP-/HTTPS-Provisionierungsregeln und optionalen Adaptereinstellungen bleiben beim Restore erhalten**. Registrierte MACs, Gerätestatus und WEG-weite Modellfreigaben bleiben ebenfalls erhalten. Auf dem Ziel einmalig Erreichbarkeit, neue Serveradresse und Firewall prüfen; keine erneute Freigabe sämtlicher Geräte erforderlich.
 6. Mit dem **bestehenden Admin-Konto** anmelden, alle 4 Häuser, 24 WE, Geräte, Rufziele, Freigaben und Auditprotokolle abgleichen; separaten Testabruf durchführen, erst danach Quellbetrieb geordnet abschalten.
 7. Temporäre Passphrasedatei auf beiden Systemen entfernen. Das verschlüsselte Archiv im gesicherten Backup aufbewahren.
