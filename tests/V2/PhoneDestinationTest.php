@@ -35,12 +35,13 @@ final class PhoneDestinationTest extends TestCase
     public function testRejectsInvalidPhoneAndAccount(): void
     {
         foreach ([['+49 (0) 211', 2], ['112', 1], ['abc', 2], ['12345', 5]] as $invalid) {
+            $rejected = false;
             try {
                 new PhoneDestination($invalid[0], $invalid[1]);
-                self::fail('Invalid telephone target was accepted.');
             } catch (InvalidArgumentException) {
-                self::assertTrue(true);
+                $rejected = true;
             }
+            self::assertTrue($rejected, 'Invalid telephone target was accepted.');
         }
     }
 
