@@ -1,4 +1,4 @@
-# WEG Open Phonebook – verschlüsselter Systemexport und Wiederherstellung
+# WEG Intercom Manager – verschlüsselter Systemexport und Wiederherstellung
 
 **Stand: Laborfunktion. Nicht ohne Restore-Test auf einem Produktivsystem einsetzen.**
 
@@ -26,7 +26,7 @@ printf '%s' "$WEG_SECRET" > /root/weg-migration.key
 unset WEG_SECRET
 chmod 600 /root/weg-migration.key
 
-cd /opt/open-phonebook-weg
+cd /opt/weg-intercom-manager
 WEG_MIGRATION_PASSPHRASE_FILE=/root/weg-migration.key \
   php bin/weg-migrate.php export /root/weg-pi3-export.weg
 sha256sum /root/weg-pi3-export.weg
@@ -43,7 +43,7 @@ Datei über einen kontrollierten Weg auf den Pi 4 übertragen, SHA256 vergleiche
 3. Das Archiv außerhalb von `public/` ablegen, die Archivpassphrase wieder als `0600`-Datei bereitstellen und danach lokal ausführen:
 
 ```bash
-cd /opt/open-phonebook-weg
+cd /opt/weg-intercom-manager
 WEG_MIGRATION_PASSPHRASE_FILE=/root/weg-migration.key \
   php bin/weg-migrate.php restore /root/weg-pi3-export.weg
 ```
