@@ -155,7 +155,7 @@ final class LocalV2DistributionBuilder
 
 declare(strict_types=1);
 
-$installed = is_file(dirname(__DIR__) . '/storage/v2-local.installed');
+$installed = is_file(dirname(__DIR__) . '/storage/weg-intercom.installed');
 header('Location: ' . ($installed ? '/admin/' : '/install/'), true, 302);
 exit;
 PHP;
