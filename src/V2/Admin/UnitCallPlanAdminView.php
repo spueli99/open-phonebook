@@ -79,7 +79,7 @@ final class UnitCallPlanAdminView
             for ($index = 0; $index < 4; $index++) {
                 $uri = $targets?->destinations[$index]->uri ?? '';
                 $parts = $uri !== '' ? explode('@', substr($uri, 4), 2) : ['', ''];
-                $userPart = $parts[0] ?? '';
+                $userPart = $parts[0];
                 $hostPart = $parts[1] ?? '';
                 $caption = match ($index) {
                     0 => 'Innenstation (lokales SIP)',
@@ -103,9 +103,12 @@ final class UnitCallPlanAdminView
                 . ' der Türstation angerufen. Die Auswahl des Kontos wird nicht automatisch eingerichtet.</p>';
 
             for ($index = 0; $index < 2; $index++) {
-                $phone = $targets?->phoneDestinations[$index] ?? null;
-                $number = $phone?->number ?? '';
-                $account = $phone?->sipAccount ?? 2;
+                $number = '';
+                $account = 2;
+                if ($targets !== null && isset($targets->phoneDestinations[$index])) {
+                    $number = $targets->phoneDestinations[$index]->number;
+                    $account = $targets->phoneDestinations[$index]->sipAccount;
+                }
                 $body .= '<fieldset><legend>Externe Nummer ' . ($index + 1) . '</legend>'
                     . '<label>Telefonnummer (nur Ziffern, optional +)'
                     . '<input name="phone_numbers[]" type="tel" maxlength="21" value="'
