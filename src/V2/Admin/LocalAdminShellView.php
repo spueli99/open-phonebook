@@ -81,21 +81,21 @@ final class LocalAdminShellView
 
         return '<!doctype html><html lang="de"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            . '<title>Open Phonebook – WEG-Verwaltung</title>'
+            . '<title>WEG Intercom Manager</title>'
             . '<link rel="stylesheet" href="/assets/admin.css">'
             . '<script defer src="/assets/weg-theme.js"></script>'
             . '</head><body class="weg-shell">'
             . '<a class="skip" href="#content">Zum Inhalt springen</a>'
             . '<aside class="weg-sidebar">'
             . '<div class="brand"><div class="logo" aria-hidden="true">⌘</div>'
-            . '<div><b>Open Phonebook</b><small>WEG Auf der Scholle 1–13</small></div></div>'
+            . '<div><b>WEG Intercom Manager</b><small>WEG Auf der Scholle 1–13</small></div></div>'
             . '<div class="navigation">' . $navHtml . '</div>'
             . '<div class="asidefoot"><button id="theme-toggle" type="button"'
             . ' aria-label="Darstellung wechseln">◐ Darstellung wechseln</button></div>'
             . '</aside><main id="content">'
             . $summary . $topology . $body . $lower
             . '</main><footer class="weg-footer">'
-            . '<span>WEG Auf der Scholle 1–13 · Open Phonebook</span>'
+            . '<span>WEG Auf der Scholle 1–13 · WEG Intercom Manager</span>'
             . '<span>Lokale Administration</span>'
             . '<span>Version: Labor</span></footer></body></html>';
     }
