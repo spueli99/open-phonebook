@@ -159,7 +159,12 @@ if ($method === 'POST') {
             for ($index = 0; $index < 2; $index++) {
                 $number = $numbers[$index] ?? null;
                 $account = $accounts[$index] ?? null;
-                if (!is_string($number) || strlen($number) > 25 || !is_string($account)) {
+                if (
+                    !is_string($number)
+                    || strlen($number) > 25
+                    || !is_string($account)
+                    || !in_array($account, ['2', '3', '4'], true)
+                ) {
                     throw new InvalidArgumentException('Invalid phone number or SIP account.');
                 }
 
