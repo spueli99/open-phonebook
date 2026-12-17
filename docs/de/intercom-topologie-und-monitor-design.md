@@ -1,10 +1,10 @@
-# Open Phonebook – WEG-Monitor-Design und Intercom-Topologie
+# WEG Intercom Manager – WEG-Monitor-Design und Intercom-Topologie
 
 **Entwicklungsstand: 16.12.2026 · Noch nicht produktiv freigegeben**
 
 ## Geltungsbereich
 
-Die eigenständige Open-Phonebook-WEG-Anwendung übernimmt das Erscheinungsbild des WEG Network Monitor v0.3.34 FINAL: dunkle Sidebar (244 px), Navy-/Cyan-Farbtöne, kartenbasierte Übersichten, kompakte Tabellen, Fußzeile, responsive Navigation und umschaltbares Theme. Monitor-Backend, Netzwerk-Messwerte und Betriebsdienste werden nicht kopiert. Die historische Kontaktverwaltung bleibt separat.
+Die eigenständige WEG-Intercom-Manager-Anwendung übernimmt das Erscheinungsbild des WEG Network Monitor v0.3.34 FINAL: dunkle Sidebar (244 px), Navy-/Cyan-Farbtöne, kartenbasierte Übersichten, kompakte Tabellen, Fußzeile, responsive Navigation und umschaltbares Theme. Monitor-Backend, Netzwerk-Messwerte und Betriebsdienste werden nicht kopiert. Die historische Kontaktverwaltung bleibt separat.
 
 Die WEG-Anwendung besitzt außerdem einen an die Monitor-Farbpalette angepassten Login-Bildschirm. Die Anmeldung bleibt HTTPS-pflichtig und verwendet die vorhandenen Session- und CSRF-Prüfungen.
 
@@ -57,4 +57,4 @@ Die Administration bildet den gewünschten Normalablauf direkt ab:
 
 Neue PHPUnit-Tests prüfen die Zuordnung mehrerer Geräte je WE, HTML-Escaping, fehlende Geräte, gespeicherte SIP-Ziele, die Trennung von Häusern sowie die ursprünglichen Geräte-, Rufziel- und CSRF-Formularverträge nach der Komponentenextraktion. GitHub CI prüft die Paket-Whitelist sowie PHP- und Integrationstests. Ein grüner CI-Lauf ist erforderlich, aber **kein Ersatz** für Browser- und Hardwaretests.
 
-Der Pi 3 bleibt zunächst isolierte DietPi-Testplattform. Der produktive WEG-Monitor auf Pi 4 bleibt unverändert. Später wird Open Phonebook auf Pi 4 übertragen; Pi 3 soll dann MQTT/RIPE bedienen. Kein automatischer Eingriff in Router, Switches, VLANs oder Geräte.
+Der Pi 3 bleibt zunächst isolierte DietPi-Testplattform. Der produktive WEG-Monitor auf Pi 4 bleibt unverändert. Später wird der WEG Intercom Manager auf Pi 4 übertragen; Pi 3 soll dann MQTT/RIPE bedienen. Kein automatischer Eingriff in Router, Switches, VLANs oder Geräte.
