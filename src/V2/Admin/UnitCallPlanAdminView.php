@@ -20,9 +20,9 @@ final class UnitCallPlanAdminView
             ENT_QUOTES | ENT_SUBSTITUTE,
             'UTF-8'
         );
-        $body = '<h1>Direkte SIP-Rufziele</h1>'
-            . '<p>Bis zu vier Rufziele je Wohnung, in festgelegter Reihenfolge. '
-            . 'Es werden nur die gewünschten Zuordnungen gespeichert – noch keine Geräte konfiguriert.</p>'
+        $body = '<h1>Wohnung – Klingelrufziele</h1>'
+            . '<p>Eine Wohnung einmal einrichten: lokale Innenstation, weitere SIP-Geräte und optional externe Rufziele. '
+            . 'Diese Rufziele können anschließend von der Türstation des Hauses übernommen werden. ' . 'Speichern ändert noch keine Geräte.</p>'
             . '<form method="get" action="/v2/admin/call-targets/">'
             . '<label for="unit">Wohnung wählen</label>'
             . '<select id="unit" name="unit_id" required><option value="">Bitte wählen</option>';
@@ -54,16 +54,16 @@ final class UnitCallPlanAdminView
         }
 
         if ($selectedUnitId > 0) {
-            $body .= '<section><h2>Rufplan bearbeiten</h2>'
-                . '<p>Beispiel: <code>sip:we08@10.30.8.20:5060</code>. '
-                . 'Kein Passwort, keine SIP-Parameter oder HTTP-Adresse eingeben.</p>'
+            $body .= '<section><h2>Rufziele dieser Wohnung</h2>'
+                . '<p>Lokales Gerät: z. B. <code>sip:we08@10.30.8.10</code> (IP .10 nur Vorschlag). '
+                . 'Weitere Stationen erhalten zusätzliche Ziele. Externe Telefonnummern sind erst mit ' . 'einem konfigurierten SIP-Ausgangskonto und passender Rufzielunterstützung möglich; ' . 'hier derzeit ausschließlich gültige SIP-Adressen eintragen. Keine Passwörter.</p>'
                 . '<form method="post" action="/v2/admin/call-targets/">'
                 . '<input type="hidden" name="csrf" value="' . $escape($csrf) . '">'
                 . '<input type="hidden" name="unit_id" value="' . $selectedUnitId . '">';
 
             for ($index = 0; $index < 4; $index++) {
                 $uri = $targets?->destinations[$index]->uri ?? '';
-                $body .= '<label>Rufziel ' . ($index + 1)
+                $body .= '<label>' . match ($index) { 0 => 'Innenstation (lokales SIP)', 1 => 'Weiteres SIP-Gerät', 2 => 'Zusätzliches SIP-Rufziel', default => 'Viertes SIP-Rufziel' }
                     . '<input name="destinations[]" maxlength="330" value="'
                     . $escape($uri) . '" placeholder="sip:user@host[:port]"></label>';
             }
