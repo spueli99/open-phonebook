@@ -72,10 +72,15 @@ final readonly class TwoNBuildingCallPlan
                 throw new InvalidArgumentException('Missing call targets for apartment: ' . $code);
             }
 
-            $result[$code] = array_map(
+            $localPeers = array_map(
                 static fn ($destination): string => $destination->uri,
                 $plan->destinations
             );
+            $externalPeers = array_map(
+                static fn ($phone): string => $phone->toTwoNPeer(),
+                $plan->phoneDestinations
+            );
+            $result[$code] = array_merge($localPeers, $externalPeers);
         }
 
         if ($result === []) {
