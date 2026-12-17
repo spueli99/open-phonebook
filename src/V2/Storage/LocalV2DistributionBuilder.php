@@ -139,7 +139,25 @@ final class LocalV2DistributionBuilder
                 throw new RuntimeException('Cannot create distribution subdirectory.');
             }
 
-            if (!copy($input, $destination)) {
+            if (str_ends_with($relative, '.php')) {
+                $sourceCode = file_get_contents($input);
+
+                if (!is_string($sourceCode)) {
+                    throw new RuntimeException('Cannot read standalone PHP source.');
+                }
+
+                // Rebrand the distributed PHP namespace without modifying
+                // the original Open Phonebook application in this repository.
+                $standaloneCode = str_replace(
+                    'OpenPhonebook' . chr(92),
+                    'WegIntercom' . chr(92),
+                    $sourceCode
+                );
+
+                if (file_put_contents($destination, $standaloneCode) === false) {
+                    throw new RuntimeException('Cannot write standalone PHP source.');
+                }
+            } elseif (!copy($input, $destination)) {
                 throw new RuntimeException('Cannot copy standalone source file.');
             }
         }
