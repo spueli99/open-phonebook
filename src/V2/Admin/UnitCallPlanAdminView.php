@@ -22,7 +22,8 @@ final class UnitCallPlanAdminView
         );
         $body = '<h1>Wohnung – Klingelrufziele</h1>'
             . '<p>Eine Wohnung einmal einrichten: lokale Innenstation und weitere SIP-Geräte. '
-            . 'Diese Rufziele können anschließend von der Türstation des Hauses übernommen werden. ' . 'Speichern ändert noch keine Geräte.</p>'
+            . 'Diese Rufziele können anschließend von der Türstation des Hauses übernommen werden. '
+            . 'Speichern ändert noch keine Geräte.</p>'
             . '<form method="get" action="/v2/admin/call-targets/">'
             . '<label for="unit">Wohnung wählen</label>'
             . '<select id="unit" name="unit_id" required><option value="">Bitte wählen</option>';
@@ -56,7 +57,8 @@ final class UnitCallPlanAdminView
         if ($selectedUnitId > 0) {
             $body .= '<section><h2>Rufziele dieser Wohnung</h2>'
                 . '<p>Lokales Gerät: z. B. <code>sip:we08@10.30.8.10</code> (IP .10 nur Vorschlag). '
-                . 'Weitere Stationen erhalten zusätzliche Ziele. Hier nur lokale SIP-Geräte eintragen. ' . 'Festnetz und Mobilnummern befinden sich im eigenen Bereich darunter. Keine Passwörter.</p>'
+                . 'Weitere Stationen erhalten zusätzliche Ziele. Hier nur lokale SIP-Geräte eintragen. '
+                . 'Festnetz und Mobilnummern befinden sich im eigenen Bereich darunter. Keine Passwörter.</p>'
                 . '<form method="post" action="/v2/admin/call-targets/">'
                 . '<input type="hidden" name="csrf" value="' . $escape($csrf) . '">'
                 . '<input type="hidden" name="unit_id" value="' . $selectedUnitId . '">';
@@ -89,7 +91,8 @@ final class UnitCallPlanAdminView
                     . '<label>SIP-Kennung<input name="sip_users[]" maxlength="64" value="'
                     . $escape($userPart) . '" placeholder="'
                     . $escape($index === 0 ? $suggestedUser : 'we08') . '"></label>'
-                    . '<label>IP-Adresse / Hostname (optional mit Port)<input name="sip_hosts[]" maxlength="259" value="'
+                    . '<label>IP-Adresse / Hostname (optional mit Port)'
+                    . '<input name="sip_hosts[]" maxlength="259" value="'
                     . $escape($hostPart) . '" placeholder="'
                     . $escape($index === 0 ? $suggestedIp : '10.30.8.11') . '"></label>'
                     . '</fieldset>';
@@ -136,7 +139,9 @@ final class UnitCallPlanAdminView
             . 'width:100%;padding:.65rem;box-sizing:border-box}'
             . 'button{margin:.5rem .5rem .5rem 0;padding:.6rem 1rem}'
             . 'section{padding:1rem;border:1px solid #999;border-radius:.5rem}'
-            . '.danger{border-color:#a44}fieldset{margin:1rem 0;border:1px solid #9995;' . 'border-radius:.5rem;padding:0 1rem}legend{font-weight:600}' . '</style></head><body>'
+            . '.danger{border-color:#a44}fieldset{margin:1rem 0;border:1px solid #9995;'
+            . 'border-radius:.5rem;padding:0 1rem}legend{font-weight:600}'
+            . '</style></head><body>'
             . '<main><p><a href="/v2/admin/">← Zur Administration</a></p>'
             . $body . '</main></body></html>';
     }
