@@ -126,8 +126,6 @@ final readonly class SqliteLocalAdminActions
                 return $saved->status->value === 'approved'
                     ? 'Gerät angelegt und nach zentraler Modellrichtlinie freigegeben.'
                     : 'Gerät angelegt. Provisioning bleibt bis zur Modellfreigabe gesperrt.';
-
-
         }
 
         throw new InvalidArgumentException('Unknown admin action.');
