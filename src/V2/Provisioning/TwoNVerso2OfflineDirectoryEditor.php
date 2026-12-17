@@ -74,7 +74,8 @@ final class TwoNVerso2OfflineDirectoryEditor
                 continue;
             }
 
-            $name = $this->directChild($entry, 'Name')?->textContent ?? '';
+            $nameElement = $this->directChild($entry, 'Name');
+            $name = $nameElement === null ? '' : $nameElement->textContent;
             if (isset($existing[$name])) {
                 throw new InvalidArgumentException('Duplicate directory entry name.');
             }
@@ -82,15 +83,14 @@ final class TwoNVerso2OfflineDirectoryEditor
         }
 
         foreach ($peersByUnit as $unit => $peers) {
-            if (!is_string($unit) || preg_match('/^WE[0-9]{2}$/D', $unit) !== 1) {
+            if (preg_match('/^WE[0-9]{2}$/D', $unit) !== 1) {
                 throw new InvalidArgumentException('Invalid unit identifier.');
             }
             if (!isset($existing[$unit])) {
                 throw new InvalidArgumentException('Apartment missing from 2N backup: ' . $unit);
             }
             if (
-                !is_array($peers)
-                || count($peers) < 1
+                count($peers) < 1
                 || count($peers) > 4
                 || count(array_unique($peers)) !== count($peers)
             ) {
@@ -98,7 +98,7 @@ final class TwoNVerso2OfflineDirectoryEditor
             }
 
             foreach ($peers as $peer) {
-                if (!is_string($peer) || !$this->isSafePeer($peer)) {
+                if (!$this->isSafePeer($peer)) {
                     throw new InvalidArgumentException('Invalid 2N peer target.');
                 }
             }
@@ -113,7 +113,7 @@ final class TwoNVerso2OfflineDirectoryEditor
                 $calling->removeChild($calling->firstChild);
             }
 
-            foreach (array_values($peers) as $index => $peer) {
+            foreach ($peers as $index => $peer) {
                 $position = $document->createElement('Position');
                 $position->setAttribute('At', (string) $index);
                 $position->appendChild($document->createElement('Peer', $peer));
