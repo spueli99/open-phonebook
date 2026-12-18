@@ -29,13 +29,14 @@ final class IntercomManagerBrandTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
 
-        foreach ([
+        $files = [
             '/public/intercom-manager/index.php',
             '/public/intercom-manager/install/index.php',
             '/public/intercom-manager/call-targets/index.php',
             '/public/intercom-manager/doors/index.php',
             '/public/intercom-manager/provision/index.php',
-        ] as $file) {
+        ];
+        foreach ($files as $file) {
             self::assertFileExists($root . $file);
         }
 
