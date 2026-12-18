@@ -25,7 +25,7 @@ try {
     );
 
     if (
-        !is_file($root . '/config/v2-local.php')
+        !is_file($root . '/config/intercom-manager.php')
         || is_file($root . '/config/local.php')
         || is_file($root . '/storage/installed.lock')
     ) {
@@ -67,15 +67,15 @@ try {
 
     echo "Fresh standalone SQLite v0.2 installation passed.\n";
 } finally {
-    $directory = $root . '/storage/v2-private';
+    $directory = $root . '/storage/intercom-manager';
 
     foreach (glob($directory . '/*') ?: [] as $file) {
         unlink($file);
     }
 
     $createdFiles = [
-        $root . '/config/v2-local.php',
-        $root . '/storage/v2-local.installed',
+        $root . '/config/intercom-manager.php',
+        $root . '/storage/intercom-manager.installed',
     ];
 
     foreach ($createdFiles as $file) {
