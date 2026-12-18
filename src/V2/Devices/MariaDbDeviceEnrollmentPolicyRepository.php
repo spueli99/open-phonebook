@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace OpenPhonebook\V2\Devices;
 
 use InvalidArgumentException;
-use OpenPhonebook\Audit\AuditEventRepository;
+use OpenPhonebook\V2\Persistence\ImAuditEventRepository as AuditEventRepository;
 use OpenPhonebook\Audit\AuditEventType;
 use OpenPhonebook\Audit\AuditTargetType;
 use PDO;
