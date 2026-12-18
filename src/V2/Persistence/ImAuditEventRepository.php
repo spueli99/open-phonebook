@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace OpenPhonebook\V2\Persistence;
 
 use OpenPhonebook\Audit\{AuditEvent, AuditEventType, AuditEventWriterInterface, AuditMetadata, AuditTargetType};
-
 use DateTimeImmutable;
 use JsonException;
 use PDO;
