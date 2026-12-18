@@ -34,6 +34,26 @@ use OpenPhonebook\V2\Telephony\UnitCallTargets;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
+$foreignDatabase = SqliteV2ConnectionFactory::memory();
+$foreignDatabase->exec('CREATE TABLE contacts (id INTEGER PRIMARY KEY)');
+$rejectedForeignDatabase = false;
+try {
+    SqliteV2Schema::initialize($foreignDatabase);
+} catch (RuntimeException) {
+    $rejectedForeignDatabase = true;
+}
+
+if (!$rejectedForeignDatabase) {
+    throw new RuntimeException('Intercom Manager must reject an unrelated SQLite database.');
+}
+
+$remaining = $foreignDatabase->query(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+);
+if ($remaining === false || $remaining->fetchAll(PDO::FETCH_COLUMN) !== ['contacts']) {
+    throw new RuntimeException('Rejected SQLite initialization must leave existing schema untouched.');
+}
+
 $database = SqliteV2ConnectionFactory::memory();
 SqliteV2Schema::initialize($database);
 SqliteV2Schema::initialize($database);
