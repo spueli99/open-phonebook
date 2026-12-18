@@ -1,4 +1,4 @@
-# Open Phonebook v0.2 – Neue Administratoroberfläche
+# Intercom Manager – Neue Administratoroberfläche
 
 **Stand: Entwicklungs-Pilot, noch keine produktiv installierbare v0.2-Anwendung.** Eine eigenständige responsive AppShell mit echten MariaDB-Inventardaten ist implementiert. Die bisherige v0.1-Weboberfläche wird dafür nicht wiederverwendet.
 
