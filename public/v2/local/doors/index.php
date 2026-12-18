@@ -56,7 +56,7 @@ try {
     $overview = $repos->overview()->load();
     $service = new TwoNBuildingCallPlan($repos->callTargets());
     $vault = new TwoNEncryptedTemplateVault(
-        $root . '/storage/v2-private/2n',
+        $root . '/storage/intercom-manager/2n',
         LocalV2Config::load($root)->key()
     );
 
@@ -273,7 +273,7 @@ try {
 
     echo '<!doctype html><html lang="de"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        . '<title>2N-Türstationen – Open Phonebook</title>'
+        . '<title>2N-Türstationen – Intercom Manager</title>'
         . '<link rel="stylesheet" href="/v2/assets/admin.css">'
         . '<style>main{max-width:52rem;margin:auto;padding:2rem 1rem}'
         . 'section{padding:1rem;margin:1.5rem 0;border:1px solid #9995;border-radius:.5rem}'
