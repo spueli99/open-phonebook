@@ -44,7 +44,7 @@ try {
     }
 
     $schema = $app->database->query('SELECT version FROM im_schema_info');
-    if ($schema === false || (int) $schema->fetchColumn() !== 2) {
+    if ($schema === false || (int) $schema->fetchColumn() !== 1) {
         throw new RuntimeException('Standalone SQLite schema missing.');
     }
 
