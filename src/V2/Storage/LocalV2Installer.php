@@ -31,18 +31,18 @@ final readonly class LocalV2Installer
             throw new RuntimeException('Invalid database type.');
         }
 
-        $lock = $this->root . '/storage/v2-local.installed';
-        $writer = new LocalConfigWriter($this->root . '/config/v2-local.php');
+        $lock = $this->root . '/storage/intercom-manager.installed';
+        $writer = new LocalConfigWriter($this->root . '/config/intercom-manager.php');
         $writer->assertWritable();
 
-        if (is_file($lock) || is_file($this->root . '/config/v2-local.php')) {
+        if (is_file($lock) || is_file($this->root . '/config/intercom-manager.php')) {
             throw new RuntimeException('The local v0.2 application is already installed.');
         }
 
         $key = bin2hex(random_bytes(32));
 
         if ($driver === 'sqlite') {
-            $storage = $this->root . '/storage/v2-private';
+            $storage = $this->root . '/storage/intercom-manager';
 
             if (
                 !is_dir($storage) && !mkdir($storage, 0700)
@@ -52,7 +52,7 @@ final readonly class LocalV2Installer
                 throw new RuntimeException('Cannot initialize secure SQLite storage.');
             }
 
-            $path = $storage . '/openphonebook.sqlite';
+            $path = $storage . '/intercom-manager.sqlite';
 
             if (file_exists($path) || is_link($path)) {
                 throw new RuntimeException('SQLite file already exists.');
