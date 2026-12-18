@@ -207,7 +207,7 @@ if (
     throw new RuntimeException('Batch enrollment audit missing or incorrect.');
 }
 
-$countStatement = $database->prepare('SELECT COUNT(*) FROM im_managed_devices');
+$countStatement = $database->prepare('SELECT COUNT(*) FROM im_devices');
 $countStatement->execute();
 $before = (int) $countStatement->fetchColumn();
 $rejected = false;

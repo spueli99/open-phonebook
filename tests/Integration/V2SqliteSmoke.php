@@ -159,7 +159,7 @@ if ($result->registered !== 2 || $result->approved !== 2) {
     throw new RuntimeException('SQLite batch auto-approval failed.');
 }
 
-$count = $database->prepare('SELECT COUNT(*) FROM im_managed_devices');
+$count = $database->prepare('SELECT COUNT(*) FROM im_devices');
 $count->execute();
 $before = (int) $count->fetchColumn();
 $failed = false;

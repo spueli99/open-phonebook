@@ -55,7 +55,7 @@ try {
 
     $requiredTables = [
         'im_sites', 'im_buildings', 'im_units', 'im_audit_events',
-        'im_managed_devices', 'im_unit_phone_targets', 'im_local_admins',
+        'im_devices', 'im_unit_phone_targets', 'im_admins',
     ];
     foreach ($requiredTables as $required) {
         if (!in_array($required, $tables, true)) {
