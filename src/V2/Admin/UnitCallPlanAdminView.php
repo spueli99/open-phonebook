@@ -135,7 +135,7 @@ final class UnitCallPlanAdminView
 
         return '<!doctype html><html lang="de"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            . '<title>Rufziele – Open Phonebook</title>'
+            . '<title>Rufziele – Intercom Manager</title>'
             . '<link rel="stylesheet" href="/v2/assets/admin.css">'
             . '<style>main{max-width:48rem;margin:auto;padding:2rem 1rem}'
             . 'label{display:block;margin:1rem 0}input,select{display:block;max-width:100%;'
