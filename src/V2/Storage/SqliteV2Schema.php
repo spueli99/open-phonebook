@@ -26,11 +26,11 @@ final class SqliteV2Schema
 
         try {
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_schema_info (
+                'CREATE TABLE IF NOT EXISTS im_schema_info (
                     version INTEGER NOT NULL PRIMARY KEY CHECK (version = 2)
                 )'
             );
-            $stmt = $database->query('SELECT version FROM v2_schema_info LIMIT 1');
+            $stmt = $database->query('SELECT version FROM im_schema_info LIMIT 1');
 
             if ($stmt === false) {
                 throw new RuntimeException('Cannot inspect SQLite schema version.');
@@ -79,7 +79,7 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_device_models (
+                'CREATE TABLE IF NOT EXISTS im_device_models (
                     id TEXT PRIMARY KEY,
                     manufacturer TEXT NOT NULL,
                     model TEXT NOT NULL,
@@ -89,17 +89,17 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_device_model_capabilities (
-                    model_id TEXT NOT NULL REFERENCES v2_device_models(id) ON DELETE CASCADE,
+                'CREATE TABLE IF NOT EXISTS im_device_model_capabilities (
+                    model_id TEXT NOT NULL REFERENCES im_device_models(id) ON DELETE CASCADE,
                     capability TEXT NOT NULL,
                     verification TEXT NOT NULL,
                     PRIMARY KEY (model_id, capability)
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_managed_devices (
+                'CREATE TABLE IF NOT EXISTS im_managed_devices (
                     id TEXT PRIMARY KEY,
-                    device_model_id TEXT NOT NULL REFERENCES v2_device_models(id) ON DELETE RESTRICT,
+                    device_model_id TEXT NOT NULL REFERENCES im_device_models(id) ON DELETE RESTRICT,
                     building_id INTEGER REFERENCES buildings(id) ON DELETE RESTRICT,
                     unit_id INTEGER REFERENCES units(id) ON DELETE RESTRICT,
                     mac_address TEXT NOT NULL UNIQUE,
@@ -111,18 +111,18 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE INDEX IF NOT EXISTS v2_device_building_idx
-                    ON v2_managed_devices(building_id)'
+                'CREATE INDEX IF NOT EXISTS im_device_building_idx
+                    ON im_managed_devices(building_id)'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_model_enrollment_policies (
-                    model_id TEXT PRIMARY KEY REFERENCES v2_device_models(id) ON DELETE CASCADE,
+                'CREATE TABLE IF NOT EXISTS im_model_enrollment_policies (
+                    model_id TEXT PRIMARY KEY REFERENCES im_device_models(id) ON DELETE CASCADE,
                     auto_approve INTEGER NOT NULL DEFAULT 0 CHECK (auto_approve IN (0, 1)),
                     updated_at TEXT NOT NULL
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_unit_direct_sip_targets (
+                'CREATE TABLE IF NOT EXISTS im_unit_direct_sip_targets (
                     unit_id INTEGER NOT NULL REFERENCES units(id) ON DELETE RESTRICT,
                     position INTEGER NOT NULL CHECK (position BETWEEN 1 AND 4),
                     destination_uri TEXT NOT NULL,
@@ -132,7 +132,7 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_unit_phone_targets (
+                'CREATE TABLE IF NOT EXISTS im_unit_phone_targets (
                     unit_id INTEGER NOT NULL REFERENCES units(id) ON DELETE RESTRICT,
                     position INTEGER NOT NULL CHECK (position BETWEEN 1 AND 4),
                     phone_number TEXT NOT NULL,
@@ -143,17 +143,17 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_provisioning_credentials (
+                'CREATE TABLE IF NOT EXISTS im_provisioning_credentials (
                     device_id TEXT PRIMARY KEY
-                        REFERENCES v2_managed_devices(id) ON DELETE CASCADE,
+                        REFERENCES im_managed_devices(id) ON DELETE CASCADE,
                     password_hash TEXT NOT NULL,
                     updated_at TEXT NOT NULL
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_provisioning_profiles (
+                'CREATE TABLE IF NOT EXISTS im_provisioning_profiles (
                     device_id TEXT NOT NULL
-                        REFERENCES v2_managed_devices(id) ON DELETE CASCADE,
+                        REFERENCES im_managed_devices(id) ON DELETE CASCADE,
                     revision TEXT NOT NULL,
                     settings_json TEXT NOT NULL,
                     created_at TEXT NOT NULL,
@@ -161,11 +161,11 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_provisioning_assignments (
+                'CREATE TABLE IF NOT EXISTS im_provisioning_assignments (
                     device_id TEXT PRIMARY KEY,
                     revision TEXT NOT NULL,
                     FOREIGN KEY (device_id, revision)
-                        REFERENCES v2_provisioning_profiles(device_id, revision)
+                        REFERENCES im_provisioning_profiles(device_id, revision)
                         ON DELETE RESTRICT
                 )'
             );
@@ -182,7 +182,7 @@ final class SqliteV2Schema
             );
 
             if ($version === false) {
-                $database->exec('INSERT INTO v2_schema_info (version) VALUES (2)');
+                $database->exec('INSERT INTO im_schema_info (version) VALUES (2)');
             }
 
             $database->commit();

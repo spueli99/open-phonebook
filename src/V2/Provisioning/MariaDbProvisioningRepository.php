@@ -21,7 +21,7 @@ final readonly class MariaDbProvisioningRepository implements ProvisioningReposi
     public function replaceDeviceCredential(string $deviceId, string $passwordHash): void
     {
         $statement = $this->database->prepare(
-            'INSERT INTO v2_provisioning_credentials (device_id, password_hash, updated_at)
+            'INSERT INTO im_provisioning_credentials (device_id, password_hash, updated_at)
              VALUES (:device_id, :password_hash, UTC_TIMESTAMP())
              ON DUPLICATE KEY UPDATE
                 password_hash = :replacement_hash,
@@ -37,7 +37,7 @@ final readonly class MariaDbProvisioningRepository implements ProvisioningReposi
     public function credentialHash(string $deviceId): ?string
     {
         $statement = $this->database->prepare(
-            'SELECT password_hash FROM v2_provisioning_credentials
+            'SELECT password_hash FROM im_provisioning_credentials
              WHERE device_id = :device_id LIMIT 1'
         );
         $statement->execute(['device_id' => $deviceId]);
@@ -49,7 +49,7 @@ final readonly class MariaDbProvisioningRepository implements ProvisioningReposi
     public function revokeDeviceCredential(string $deviceId): void
     {
         $statement = $this->database->prepare(
-            'DELETE FROM v2_provisioning_credentials WHERE device_id = :device_id'
+            'DELETE FROM im_provisioning_credentials WHERE device_id = :device_id'
         );
         $statement->execute(['device_id' => $deviceId]);
     }
@@ -66,7 +66,7 @@ final readonly class MariaDbProvisioningRepository implements ProvisioningReposi
 
         try {
             $insert = $this->database->prepare(
-                'INSERT INTO v2_provisioning_profiles
+                'INSERT INTO im_provisioning_profiles
                     (device_id, revision, settings_json, created_at)
                  VALUES (:device_id, :revision, :settings_json, UTC_TIMESTAMP())'
             );
@@ -77,7 +77,7 @@ final readonly class MariaDbProvisioningRepository implements ProvisioningReposi
             ]);
 
             $current = $this->database->prepare(
-                'INSERT INTO v2_provisioning_assignments (device_id, revision)
+                'INSERT INTO im_provisioning_assignments (device_id, revision)
                  VALUES (:device_id, :revision)
                  ON DUPLICATE KEY UPDATE revision = :replacement_revision'
             );
@@ -98,8 +98,8 @@ final readonly class MariaDbProvisioningRepository implements ProvisioningReposi
     {
         $statement = $this->database->prepare(
             'SELECT p.device_id, p.revision, p.settings_json
-             FROM v2_provisioning_assignments a
-             INNER JOIN v2_provisioning_profiles p
+             FROM im_provisioning_assignments a
+             INNER JOIN im_provisioning_profiles p
                  ON p.device_id = a.device_id AND p.revision = a.revision
              WHERE a.device_id = :device_id LIMIT 1'
         );

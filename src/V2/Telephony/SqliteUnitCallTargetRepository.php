@@ -32,7 +32,7 @@ final class SqliteUnitCallTargetRepository implements UnitCallTargetRepositoryIn
         }
 
         $statement = $this->database->prepare(
-            'SELECT destination_uri FROM v2_unit_direct_sip_targets
+            'SELECT destination_uri FROM im_unit_direct_sip_targets
              WHERE unit_id = :unit_id ORDER BY position ASC'
         );
         $statement->execute(['unit_id' => $unitId]);
@@ -43,7 +43,7 @@ final class SqliteUnitCallTargetRepository implements UnitCallTargetRepositoryIn
         }
 
         $phonesStatement = $this->database->prepare(
-            'SELECT phone_number, sip_account FROM v2_unit_phone_targets
+            'SELECT phone_number, sip_account FROM im_unit_phone_targets
              WHERE unit_id = :unit_id ORDER BY position ASC'
         );
         $phonesStatement->execute(['unit_id' => $unitId]);
@@ -76,12 +76,12 @@ final class SqliteUnitCallTargetRepository implements UnitCallTargetRepositoryIn
             }
 
             $delete = $this->database->prepare(
-                'DELETE FROM v2_unit_direct_sip_targets WHERE unit_id = :unit_id'
+                'DELETE FROM im_unit_direct_sip_targets WHERE unit_id = :unit_id'
             );
             $delete->execute(['unit_id' => $targets->unitId]);
 
             $insert = $this->database->prepare(
-                'INSERT INTO v2_unit_direct_sip_targets
+                'INSERT INTO im_unit_direct_sip_targets
                     (unit_id, position, destination_uri, updated_at)
                  VALUES (:unit_id, :position, :destination_uri, UTC_TIMESTAMP())'
             );
@@ -95,12 +95,12 @@ final class SqliteUnitCallTargetRepository implements UnitCallTargetRepositoryIn
             }
 
             $deletePhones = $this->database->prepare(
-                'DELETE FROM v2_unit_phone_targets WHERE unit_id = :unit_id'
+                'DELETE FROM im_unit_phone_targets WHERE unit_id = :unit_id'
             );
             $deletePhones->execute(['unit_id' => $targets->unitId]);
 
             $insertPhone = $this->database->prepare(
-                'INSERT INTO v2_unit_phone_targets
+                'INSERT INTO im_unit_phone_targets
                     (unit_id, position, phone_number, sip_account, updated_at)
                  VALUES (:unit_id, :position, :phone_number, :sip_account, UTC_TIMESTAMP())'
             );
@@ -151,12 +151,12 @@ final class SqliteUnitCallTargetRepository implements UnitCallTargetRepositoryIn
             }
 
             $statement = $this->database->prepare(
-                'DELETE FROM v2_unit_direct_sip_targets WHERE unit_id = :unit_id'
+                'DELETE FROM im_unit_direct_sip_targets WHERE unit_id = :unit_id'
             );
             $statement->execute(['unit_id' => $unitId]);
 
             $deletePhones = $this->database->prepare(
-                'DELETE FROM v2_unit_phone_targets WHERE unit_id = :unit_id'
+                'DELETE FROM im_unit_phone_targets WHERE unit_id = :unit_id'
             );
             $deletePhones->execute(['unit_id' => $unitId]);
 

@@ -19,7 +19,7 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
     public function addModel(DeviceModel $model): void
     {
         $statement = $this->database->prepare(
-            'INSERT INTO v2_device_models
+            'INSERT INTO im_device_models
                 (id, manufacturer, model, firmware_profile, created_at)
              VALUES (:id, :manufacturer, :model, :firmware_profile, UTC_TIMESTAMP())'
         );
@@ -35,7 +35,7 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
     {
         $statement = $this->database->prepare(
             'SELECT id, manufacturer, model, firmware_profile
-             FROM v2_device_models WHERE id = :id LIMIT 1'
+             FROM im_device_models WHERE id = :id LIMIT 1'
         );
         $statement->execute(['id' => $id]);
         $row = $statement->fetch(PDO::FETCH_ASSOC);
@@ -52,7 +52,7 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
     {
         $statement = $this->database->query(
             'SELECT id, manufacturer, model, firmware_profile
-             FROM v2_device_models ORDER BY manufacturer, model, firmware_profile, id'
+             FROM im_device_models ORDER BY manufacturer, model, firmware_profile, id'
         );
 
         if ($statement === false) {
@@ -79,7 +79,7 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
         CapabilityVerification $verification
     ): void {
         $statement = $this->database->prepare(
-            'INSERT INTO v2_device_model_capabilities
+            'INSERT INTO im_device_model_capabilities
                 (model_id, capability, verification)
              VALUES (:model_id, :capability, :verification)
              ON DUPLICATE KEY UPDATE verification = VALUES(verification)'
@@ -95,7 +95,7 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
     {
         $statement = $this->database->prepare(
             'SELECT capability, verification
-             FROM v2_device_model_capabilities
+             FROM im_device_model_capabilities
              WHERE model_id = :model_id ORDER BY capability ASC'
         );
         $statement->execute(['model_id' => $modelId]);
@@ -113,7 +113,7 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
     public function addDevice(ManagedDevice $device): void
     {
         $statement = $this->database->prepare(
-            'INSERT INTO v2_managed_devices
+            'INSERT INTO im_managed_devices
                 (id, device_model_id, building_id, unit_id, mac_address, display_name,
                  is_active, lifecycle_status, created_at, updated_at)
              VALUES (:id, :device_model_id, :building_id, :unit_id, :mac_address,
@@ -137,7 +137,7 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
         DeviceLifecycleStatus $next
     ): bool {
         $statement = $this->database->prepare(
-            'UPDATE v2_managed_devices
+            'UPDATE im_managed_devices
              SET lifecycle_status = :next_status, updated_at = UTC_TIMESTAMP()
              WHERE id = :id AND lifecycle_status = :expected_status'
         );
@@ -155,8 +155,8 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
         $statement = $this->database->query(
             'SELECT d.id, d.device_model_id, d.building_id, d.unit_id, d.mac_address,
                     d.display_name, d.is_active, d.lifecycle_status, m.manufacturer, m.model
-             FROM v2_managed_devices d
-             INNER JOIN v2_device_models m ON m.id = d.device_model_id
+             FROM im_managed_devices d
+             INNER JOIN im_device_models m ON m.id = d.device_model_id
              ORDER BY d.display_name, d.id'
         );
 
@@ -178,8 +178,8 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
         $statement = $this->database->prepare(
             'SELECT d.id, d.device_model_id, d.building_id, d.unit_id, d.mac_address,
                     d.display_name, d.is_active, d.lifecycle_status, m.manufacturer, m.model
-             FROM v2_managed_devices d
-             INNER JOIN v2_device_models m ON m.id = d.device_model_id
+             FROM im_managed_devices d
+             INNER JOIN im_device_models m ON m.id = d.device_model_id
              WHERE d.id = :id LIMIT 1'
         );
         $statement->execute(['id' => $id]);
