@@ -25,7 +25,7 @@ final class MariaDbV2StandaloneSchema
             'CREATE TABLE IF NOT EXISTS im_local_schema_info (
                 version INT NOT NULL PRIMARY KEY
             ) ENGINE=InnoDB',
-            'CREATE TABLE IF NOT EXISTS sites (
+            'CREATE TABLE IF NOT EXISTS im_sites (
                 id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
                 public_id CHAR(36) NOT NULL UNIQUE,
                 name VARCHAR(160) NOT NULL,
@@ -33,7 +33,7 @@ final class MariaDbV2StandaloneSchema
                 created_at DATETIME NOT NULL,
                 updated_at DATETIME NOT NULL
             ) ENGINE=InnoDB',
-            'CREATE TABLE IF NOT EXISTS buildings (
+            'CREATE TABLE IF NOT EXISTS im_buildings (
                 id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
                 site_id BIGINT UNSIGNED NOT NULL,
                 public_id CHAR(36) NOT NULL UNIQUE,
@@ -42,10 +42,10 @@ final class MariaDbV2StandaloneSchema
                 is_active TINYINT(1) NOT NULL DEFAULT 1,
                 created_at DATETIME NOT NULL,
                 updated_at DATETIME NOT NULL,
-                UNIQUE KEY buildings_site_code (site_id, code),
-                FOREIGN KEY (site_id) REFERENCES sites(id) ON DELETE RESTRICT
+                UNIQUE KEY im_buildings_site_code (site_id, code),
+                FOREIGN KEY (site_id) REFERENCES im_sites(id) ON DELETE RESTRICT
             ) ENGINE=InnoDB',
-            'CREATE TABLE IF NOT EXISTS units (
+            'CREATE TABLE IF NOT EXISTS im_units (
                 id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
                 building_id BIGINT UNSIGNED NOT NULL,
                 public_id CHAR(36) NOT NULL UNIQUE,
@@ -54,8 +54,8 @@ final class MariaDbV2StandaloneSchema
                 is_active TINYINT(1) NOT NULL DEFAULT 1,
                 created_at DATETIME NOT NULL,
                 updated_at DATETIME NOT NULL,
-                UNIQUE KEY units_building_code (building_id, code),
-                FOREIGN KEY (building_id) REFERENCES buildings(id) ON DELETE RESTRICT
+                UNIQUE KEY im_units_building_code (building_id, code),
+                FOREIGN KEY (building_id) REFERENCES im_buildings(id) ON DELETE RESTRICT
             ) ENGINE=InnoDB',
             'CREATE TABLE IF NOT EXISTS im_device_models (
                 id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
@@ -85,8 +85,8 @@ final class MariaDbV2StandaloneSchema
                 updated_at DATETIME NOT NULL,
                 INDEX im_unit_idx (unit_id),
                 FOREIGN KEY (device_model_id) REFERENCES im_device_models(id),
-                FOREIGN KEY (building_id) REFERENCES buildings(id),
-                FOREIGN KEY (unit_id) REFERENCES units(id)
+                FOREIGN KEY (building_id) REFERENCES im_buildings(id),
+                FOREIGN KEY (unit_id) REFERENCES im_units(id)
             ) ENGINE=InnoDB',
             'CREATE TABLE IF NOT EXISTS im_model_enrollment_policies (
                 model_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
@@ -101,7 +101,7 @@ final class MariaDbV2StandaloneSchema
                 updated_at DATETIME NOT NULL,
                 PRIMARY KEY (unit_id, position),
                 UNIQUE KEY unit_uri_unique (unit_id, destination_uri),
-                FOREIGN KEY (unit_id) REFERENCES units(id),
+                FOREIGN KEY (unit_id) REFERENCES im_units(id),
                 CONSTRAINT sip_position_range CHECK (position BETWEEN 1 AND 4)
             ) ENGINE=InnoDB',
             'CREATE TABLE IF NOT EXISTS im_unit_phone_targets (
@@ -112,7 +112,7 @@ final class MariaDbV2StandaloneSchema
                 updated_at DATETIME NOT NULL,
                 PRIMARY KEY (unit_id, position),
                 UNIQUE KEY unit_phone_unique (unit_id, phone_number, sip_account),
-                FOREIGN KEY (unit_id) REFERENCES units(id),
+                FOREIGN KEY (unit_id) REFERENCES im_units(id),
                 CONSTRAINT phone_position_range CHECK (position BETWEEN 1 AND 4),
                 CONSTRAINT phone_account_range CHECK (sip_account BETWEEN 2 AND 4)
             ) ENGINE=InnoDB',
@@ -136,7 +136,7 @@ final class MariaDbV2StandaloneSchema
                 FOREIGN KEY (device_id, revision)
                     REFERENCES im_provisioning_profiles(device_id, revision)
             ) ENGINE=InnoDB',
-            'CREATE TABLE IF NOT EXISTS audit_events (
+            'CREATE TABLE IF NOT EXISTS im_audit_events (
                 id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
                 event_type VARCHAR(100) NOT NULL,
                 actor_user_id BIGINT UNSIGNED NULL,

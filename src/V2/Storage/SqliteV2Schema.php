@@ -43,7 +43,7 @@ final class SqliteV2Schema
             }
 
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS sites (
+                'CREATE TABLE IF NOT EXISTS im_sites (
                     id INTEGER PRIMARY KEY,
                     public_id TEXT NOT NULL UNIQUE,
                     name TEXT NOT NULL,
@@ -53,9 +53,9 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS buildings (
+                'CREATE TABLE IF NOT EXISTS im_buildings (
                     id INTEGER PRIMARY KEY,
-                    site_id INTEGER NOT NULL REFERENCES sites(id) ON DELETE RESTRICT,
+                    site_id INTEGER NOT NULL REFERENCES im_sites(id) ON DELETE RESTRICT,
                     public_id TEXT NOT NULL UNIQUE,
                     name TEXT NOT NULL,
                     code TEXT,
@@ -66,9 +66,9 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS units (
+                'CREATE TABLE IF NOT EXISTS im_units (
                     id INTEGER PRIMARY KEY,
-                    building_id INTEGER NOT NULL REFERENCES buildings(id) ON DELETE RESTRICT,
+                    building_id INTEGER NOT NULL REFERENCES im_buildings(id) ON DELETE RESTRICT,
                     public_id TEXT NOT NULL UNIQUE,
                     name TEXT NOT NULL,
                     code TEXT,
@@ -100,8 +100,8 @@ final class SqliteV2Schema
                 'CREATE TABLE IF NOT EXISTS im_managed_devices (
                     id TEXT PRIMARY KEY,
                     device_model_id TEXT NOT NULL REFERENCES im_device_models(id) ON DELETE RESTRICT,
-                    building_id INTEGER REFERENCES buildings(id) ON DELETE RESTRICT,
-                    unit_id INTEGER REFERENCES units(id) ON DELETE RESTRICT,
+                    building_id INTEGER REFERENCES im_buildings(id) ON DELETE RESTRICT,
+                    unit_id INTEGER REFERENCES im_units(id) ON DELETE RESTRICT,
                     mac_address TEXT NOT NULL UNIQUE,
                     display_name TEXT NOT NULL,
                     is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
@@ -123,7 +123,7 @@ final class SqliteV2Schema
             );
             $database->exec(
                 'CREATE TABLE IF NOT EXISTS im_unit_direct_sip_targets (
-                    unit_id INTEGER NOT NULL REFERENCES units(id) ON DELETE RESTRICT,
+                    unit_id INTEGER NOT NULL REFERENCES im_units(id) ON DELETE RESTRICT,
                     position INTEGER NOT NULL CHECK (position BETWEEN 1 AND 4),
                     destination_uri TEXT NOT NULL,
                     updated_at TEXT NOT NULL,
@@ -133,7 +133,7 @@ final class SqliteV2Schema
             );
             $database->exec(
                 'CREATE TABLE IF NOT EXISTS im_unit_phone_targets (
-                    unit_id INTEGER NOT NULL REFERENCES units(id) ON DELETE RESTRICT,
+                    unit_id INTEGER NOT NULL REFERENCES im_units(id) ON DELETE RESTRICT,
                     position INTEGER NOT NULL CHECK (position BETWEEN 1 AND 4),
                     phone_number TEXT NOT NULL,
                     sip_account INTEGER NOT NULL CHECK (sip_account BETWEEN 2 AND 4),
@@ -170,7 +170,7 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS audit_events (
+                'CREATE TABLE IF NOT EXISTS im_audit_events (
                     id INTEGER PRIMARY KEY,
                     event_type TEXT NOT NULL,
                     actor_user_id INTEGER,
