@@ -24,7 +24,7 @@ final class UnitCallPlanAdminView
             . '<p>Eine Wohnung einmal einrichten: lokale Innenstation und weitere SIP-Geräte. '
             . 'Diese Rufziele können anschließend von der Türstation des Hauses übernommen werden. '
             . 'Speichern ändert noch keine Geräte.</p>'
-            . '<form method="get" action="/v2/local/call-targets/">'
+            . '<form method="get" action="/intercom-manager/call-targets/">'
             . '<label for="unit">Wohnung wählen</label>'
             . '<select id="unit" name="unit_id" required><option value="">Bitte wählen</option>';
 
@@ -59,7 +59,7 @@ final class UnitCallPlanAdminView
                 . '<p>Lokales Gerät: z. B. <code>sip:we08@10.30.8.10</code> (IP .10 nur Vorschlag). '
                 . 'Weitere Stationen erhalten zusätzliche Ziele. Hier nur lokale SIP-Geräte eintragen. '
                 . 'Festnetz und Mobilnummern befinden sich im eigenen Bereich darunter. Keine Passwörter.</p>'
-                . '<form method="post" action="/v2/local/call-targets/">'
+                . '<form method="post" action="/intercom-manager/call-targets/">'
                 . '<input type="hidden" name="csrf" value="' . $escape($csrf) . '">'
                 . '<input type="hidden" name="unit_id" value="' . $selectedUnitId . '">';
 
@@ -136,7 +136,7 @@ final class UnitCallPlanAdminView
         return '<!doctype html><html lang="de"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<title>Rufziele – Intercom Manager</title>'
-            . '<link rel="stylesheet" href="/v2/assets/admin.css">'
+            . '<link rel="stylesheet" href="/intercom-manager/assets/admin.css">'
             . '<style>main{max-width:48rem;margin:auto;padding:2rem 1rem}'
             . 'label{display:block;margin:1rem 0}input,select{display:block;max-width:100%;'
             . 'width:100%;padding:.65rem;box-sizing:border-box}'
@@ -145,7 +145,7 @@ final class UnitCallPlanAdminView
             . '.danger{border-color:#a44}fieldset{margin:1rem 0;border:1px solid #9995;'
             . 'border-radius:.5rem;padding:0 1rem}legend{font-weight:600}'
             . '</style></head><body>'
-            . '<main><p><a href="/v2/local/">← Zur Administration</a></p>'
+            . '<main><p><a href="/intercom-manager/">← Zur Administration</a></p>'
             . $body . '</main></body></html>';
     }
 
