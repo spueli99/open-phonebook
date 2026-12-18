@@ -16,7 +16,7 @@ final class SqliteLocalAdminView
             'UTF-8'
         );
         $url = '/v2/local/';
-        $body = '<h1>Open Phonebook v0.2 – Lokale SQLite-Verwaltung</h1>'
+        $body = '<h1>Intercom Manager – Lokale Verwaltung</h1>'
             . '<p>Einmalige Modellfreigabe für alle Häuser. Häuser und Wohnungen '
             . 'bestimmen nur die Geräte- und SIP-Zuordnung.</p>'
             . '<form method="post" action="' . $url . '">'
@@ -165,7 +165,7 @@ final class SqliteLocalAdminView
 
         return '<!doctype html><html lang="de"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            . '<title>Open Phonebook v0.2 – SQLite</title>'
+            . '<title>Intercom Manager </title>'
             . '<link rel="stylesheet" href="/v2/assets/admin.css">'
             . '<style>main{max-width:65rem;margin:auto;padding:2rem 1rem}'
             . 'section{padding:1rem;margin:1.5rem 0;border:1px solid #999;border-radius:.5rem}'
