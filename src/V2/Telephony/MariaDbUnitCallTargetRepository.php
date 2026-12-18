@@ -32,7 +32,7 @@ final class MariaDbUnitCallTargetRepository implements UnitCallTargetRepositoryI
         }
 
         $statement = $this->database->prepare(
-            'SELECT destination_uri FROM im_unit_direct_sip_targets
+            'SELECT destination_uri FROM im_unit_sip_targets
              WHERE unit_id = :unit_id ORDER BY position ASC'
         );
         $statement->execute(['unit_id' => $unitId]);
@@ -76,12 +76,12 @@ final class MariaDbUnitCallTargetRepository implements UnitCallTargetRepositoryI
             }
 
             $delete = $this->database->prepare(
-                'DELETE FROM im_unit_direct_sip_targets WHERE unit_id = :unit_id'
+                'DELETE FROM im_unit_sip_targets WHERE unit_id = :unit_id'
             );
             $delete->execute(['unit_id' => $targets->unitId]);
 
             $insert = $this->database->prepare(
-                'INSERT INTO im_unit_direct_sip_targets
+                'INSERT INTO im_unit_sip_targets
                     (unit_id, position, destination_uri, updated_at)
                  VALUES (:unit_id, :position, :destination_uri, UTC_TIMESTAMP())'
             );
@@ -151,7 +151,7 @@ final class MariaDbUnitCallTargetRepository implements UnitCallTargetRepositoryI
             }
 
             $statement = $this->database->prepare(
-                'DELETE FROM im_unit_direct_sip_targets WHERE unit_id = :unit_id'
+                'DELETE FROM im_unit_sip_targets WHERE unit_id = :unit_id'
             );
             $statement->execute(['unit_id' => $unitId]);
 

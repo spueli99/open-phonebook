@@ -113,7 +113,7 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
     public function addDevice(ManagedDevice $device): void
     {
         $statement = $this->database->prepare(
-            'INSERT INTO im_managed_devices
+            'INSERT INTO im_devices
                 (id, device_model_id, building_id, unit_id, mac_address, display_name,
                  is_active, lifecycle_status, created_at, updated_at)
              VALUES (:id, :device_model_id, :building_id, :unit_id, :mac_address,
@@ -137,7 +137,7 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
         DeviceLifecycleStatus $next
     ): bool {
         $statement = $this->database->prepare(
-            'UPDATE im_managed_devices
+            'UPDATE im_devices
              SET lifecycle_status = :next_status, updated_at = UTC_TIMESTAMP()
              WHERE id = :id AND lifecycle_status = :expected_status'
         );
@@ -155,7 +155,7 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
         $statement = $this->database->query(
             'SELECT d.id, d.device_model_id, d.building_id, d.unit_id, d.mac_address,
                     d.display_name, d.is_active, d.lifecycle_status, m.manufacturer, m.model
-             FROM im_managed_devices d
+             FROM im_devices d
              INNER JOIN im_device_models m ON m.id = d.device_model_id
              ORDER BY d.display_name, d.id'
         );
@@ -178,7 +178,7 @@ final class MariaDbDeviceCatalogRepository implements DeviceCatalogRepositoryInt
         $statement = $this->database->prepare(
             'SELECT d.id, d.device_model_id, d.building_id, d.unit_id, d.mac_address,
                     d.display_name, d.is_active, d.lifecycle_status, m.manufacturer, m.model
-             FROM im_managed_devices d
+             FROM im_devices d
              INNER JOIN im_device_models m ON m.id = d.device_model_id
              WHERE d.id = :id LIMIT 1'
         );

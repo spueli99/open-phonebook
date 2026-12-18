@@ -110,7 +110,7 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS im_managed_devices (
+                'CREATE TABLE IF NOT EXISTS im_devices (
                     id TEXT PRIMARY KEY,
                     device_model_id TEXT NOT NULL REFERENCES im_device_models(id) ON DELETE RESTRICT,
                     building_id INTEGER REFERENCES im_buildings(id) ON DELETE RESTRICT,
@@ -125,7 +125,7 @@ final class SqliteV2Schema
             );
             $database->exec(
                 'CREATE INDEX IF NOT EXISTS im_device_building_idx
-                    ON im_managed_devices(building_id)'
+                    ON im_devices(building_id)'
             );
             $database->exec(
                 'CREATE TABLE IF NOT EXISTS im_model_enrollment_policies (
@@ -135,7 +135,7 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS im_unit_direct_sip_targets (
+                'CREATE TABLE IF NOT EXISTS im_unit_sip_targets (
                     unit_id INTEGER NOT NULL REFERENCES im_units(id) ON DELETE RESTRICT,
                     position INTEGER NOT NULL CHECK (position BETWEEN 1 AND 4),
                     destination_uri TEXT NOT NULL,
@@ -158,7 +158,7 @@ final class SqliteV2Schema
             $database->exec(
                 'CREATE TABLE IF NOT EXISTS im_provisioning_credentials (
                     device_id TEXT PRIMARY KEY
-                        REFERENCES im_managed_devices(id) ON DELETE CASCADE,
+                        REFERENCES im_devices(id) ON DELETE CASCADE,
                     password_hash TEXT NOT NULL,
                     updated_at TEXT NOT NULL
                 )'
@@ -166,7 +166,7 @@ final class SqliteV2Schema
             $database->exec(
                 'CREATE TABLE IF NOT EXISTS im_provisioning_profiles (
                     device_id TEXT NOT NULL
-                        REFERENCES im_managed_devices(id) ON DELETE CASCADE,
+                        REFERENCES im_devices(id) ON DELETE CASCADE,
                     revision TEXT NOT NULL,
                     settings_json TEXT NOT NULL,
                     created_at TEXT NOT NULL,

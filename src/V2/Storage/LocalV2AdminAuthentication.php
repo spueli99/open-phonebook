@@ -43,14 +43,14 @@ final readonly class LocalV2AdminAuthentication
         }
 
         try {
-            $count = $this->database->query('SELECT COUNT(*) FROM im_local_admins');
+            $count = $this->database->query('SELECT COUNT(*) FROM im_admins');
 
             if ($count === false || (int) $count->fetchColumn() !== 0) {
                 throw new RuntimeException('An administrator already exists.');
             }
 
             $statement = $this->database->prepare(
-                'INSERT INTO im_local_admins
+                'INSERT INTO im_admins
                     (username, password_hash, created_at, updated_at)
                  VALUES (:username, :password_hash, UTC_TIMESTAMP(), UTC_TIMESTAMP())'
             );
@@ -80,7 +80,7 @@ final readonly class LocalV2AdminAuthentication
         }
 
         $statement = $this->database->prepare(
-            'SELECT id, password_hash, session_epoch FROM im_local_admins
+            'SELECT id, password_hash, session_epoch FROM im_admins
              WHERE username = :username AND is_active = 1 LIMIT 1'
         );
         $statement->execute(['username' => $username]);
@@ -145,7 +145,7 @@ final readonly class LocalV2AdminAuthentication
         }
 
         $statement = $this->database->prepare(
-            'SELECT session_epoch FROM im_local_admins WHERE id = :id AND is_active = 1'
+            'SELECT session_epoch FROM im_admins WHERE id = :id AND is_active = 1'
         );
         $statement->execute(['id' => $adminId]);
         $stored = $statement->fetchColumn();

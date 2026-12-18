@@ -22,7 +22,7 @@ final class MariaDbV2StandaloneSchema
         }
 
         $tables = [
-            'CREATE TABLE IF NOT EXISTS im_local_schema_info (
+            'CREATE TABLE IF NOT EXISTS im_schema_info (
                 version INT NOT NULL PRIMARY KEY
             ) ENGINE=InnoDB',
             'CREATE TABLE IF NOT EXISTS im_sites (
@@ -72,7 +72,7 @@ final class MariaDbV2StandaloneSchema
                 PRIMARY KEY (model_id, capability),
                 FOREIGN KEY (model_id) REFERENCES im_device_models(id) ON DELETE CASCADE
             ) ENGINE=InnoDB',
-            'CREATE TABLE IF NOT EXISTS im_managed_devices (
+            'CREATE TABLE IF NOT EXISTS im_devices (
                 id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
                 device_model_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
                 building_id BIGINT UNSIGNED NOT NULL,
@@ -94,7 +94,7 @@ final class MariaDbV2StandaloneSchema
                 updated_at DATETIME NOT NULL,
                 FOREIGN KEY (model_id) REFERENCES im_device_models(id) ON DELETE CASCADE
             ) ENGINE=InnoDB',
-            'CREATE TABLE IF NOT EXISTS im_unit_direct_sip_targets (
+            'CREATE TABLE IF NOT EXISTS im_unit_sip_targets (
                 unit_id BIGINT UNSIGNED NOT NULL,
                 position TINYINT UNSIGNED NOT NULL,
                 destination_uri VARCHAR(330) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
@@ -120,7 +120,7 @@ final class MariaDbV2StandaloneSchema
                 device_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
                 password_hash VARCHAR(255) NOT NULL,
                 updated_at DATETIME NOT NULL,
-                FOREIGN KEY (device_id) REFERENCES im_managed_devices(id) ON DELETE CASCADE
+                FOREIGN KEY (device_id) REFERENCES im_devices(id) ON DELETE CASCADE
             ) ENGINE=InnoDB',
             'CREATE TABLE IF NOT EXISTS im_provisioning_profiles (
                 device_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
@@ -128,7 +128,7 @@ final class MariaDbV2StandaloneSchema
                 settings_json LONGTEXT NOT NULL,
                 created_at DATETIME NOT NULL,
                 PRIMARY KEY (device_id, revision),
-                FOREIGN KEY (device_id) REFERENCES im_managed_devices(id) ON DELETE CASCADE
+                FOREIGN KEY (device_id) REFERENCES im_devices(id) ON DELETE CASCADE
             ) ENGINE=InnoDB',
             'CREATE TABLE IF NOT EXISTS im_provisioning_assignments (
                 device_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
@@ -145,7 +145,7 @@ final class MariaDbV2StandaloneSchema
                 metadata_json TEXT NOT NULL,
                 created_at DATETIME NOT NULL
             ) ENGINE=InnoDB',
-            'CREATE TABLE IF NOT EXISTS im_local_admins (
+            'CREATE TABLE IF NOT EXISTS im_admins (
                 id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
                 username VARCHAR(64) NOT NULL UNIQUE,
                 password_hash VARCHAR(255) NOT NULL,
@@ -162,7 +162,7 @@ final class MariaDbV2StandaloneSchema
             ) ENGINE=InnoDB',
         ];
 
-        $marker = $database->query("SHOW TABLES LIKE 'im_local_schema_info'");
+        $marker = $database->query("SHOW TABLES LIKE 'im_schema_info'");
 
         if ($marker === false) {
             throw new RuntimeException('Cannot inspect standalone database schema.');
@@ -181,7 +181,7 @@ final class MariaDbV2StandaloneSchema
             $database->exec($sql);
         }
 
-        $current = $database->query('SELECT version FROM im_local_schema_info LIMIT 1');
+        $current = $database->query('SELECT version FROM im_schema_info LIMIT 1');
 
         if ($current === false) {
             throw new RuntimeException('Cannot read standalone schema version.');
@@ -190,7 +190,7 @@ final class MariaDbV2StandaloneSchema
         $version = $current->fetchColumn();
 
         if ($version === false) {
-            $database->exec('INSERT INTO im_local_schema_info (version) VALUES (1)');
+            $database->exec('INSERT INTO im_schema_info (version) VALUES (1)');
         } elseif ((int) $version !== self::VERSION) {
             throw new RuntimeException('Unsupported standalone MariaDB schema version.');
         }

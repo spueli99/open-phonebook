@@ -50,7 +50,7 @@ final readonly class LocalV2Appliance
             $version = SqliteV2Schema::VERSION;
         } else {
             $db = ConnectionFactory::create($config->database());
-            $check = $db->query('SELECT version FROM im_local_schema_info LIMIT 1');
+            $check = $db->query('SELECT version FROM im_schema_info LIMIT 1');
             $version = MariaDbV2StandaloneSchema::VERSION;
         }
 
