@@ -14,13 +14,13 @@ Development status: hardware test pending; live auto-provisioning is disabled by
 
 ## Provisioning behavior
 
-Path: /v2/local/provision/verso2-aa-bb-cc-dd-ee-ff.xml
+Path: /intercom-manager/provision/verso2-aa-bb-cc-dd-ee-ff.xml
 
 The endpoint requires a matching authenticated registered device, a currently approved lifecycle status, a valid password, an allowed transport, all apartment plans and a matching encrypted 2N template. It does not expose firmware or model-common configuration files, does not deliver arbitrary MAC files, and does not permit unauthenticated reads. If the device requests verso2-common.xml the endpoint intentionally returns 404; hardware testing must establish how this affects the auto-provision sequence.
 
-Apache: public/v2/local/provision/.htaccess routes only MAC-specific filenames.
+Apache: public/intercom-manager/provision/.htaccess routes only MAC-specific filenames.
 
-Nginx must route that filename pattern to public/v2/local/provision/index.php via PHP-FPM, forward the Authorization header, and restrict the source IPs to the intercom VLAN. For the WEG, intended source subnet is 10.30.30.0/24 and the private server is 10.30.90.10. Review the actual nginx/FPM socket before installing. A broad wildcard PHP rule or public directory listing must not be used.
+Nginx must route that filename pattern to public/intercom-manager/provision/index.php via PHP-FPM, forward the Authorization header, and restrict the source IPs to the intercom VLAN. For the WEG, intended source subnet is 10.30.30.0/24 and the private server is 10.30.90.10. Review the actual nginx/FPM socket before installing. A broad wildcard PHP rule or public directory listing must not be used.
 
 ## Remaining release gates
 
