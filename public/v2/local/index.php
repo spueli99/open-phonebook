@@ -80,7 +80,7 @@ try {
             . '<title>Lokale SQLite-Administration</title>'
             . '<link rel="stylesheet" href="/v2/assets/admin.css"></head><body>'
             . '<main style="max-width:28rem;margin:3rem auto;padding:1rem">'
-            . '<h1>Open Phonebook v0.2</h1><p>Lokale SQLite-Administration</p>'
+            . '<h1>Intercom Manager</h1><p>Lokale SQLite-Administration</p>'
             . $error
             . '<form method="post" action="/v2/local/">'
             . '<input type="hidden" name="action" value="login">'
