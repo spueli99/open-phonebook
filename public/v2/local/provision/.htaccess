@@ -1,6 +1,0 @@
-Options -Indexes
-
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteRule ^(verso2-[0-9a-f]{2}(-[0-9a-f]{2}){5}\.xml)$ index.php [L,QSA]
-</IfModule>
