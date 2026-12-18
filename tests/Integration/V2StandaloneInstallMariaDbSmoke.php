@@ -98,7 +98,7 @@ try {
 } finally {
     $rootConnection->exec('DROP DATABASE IF EXISTS `' . $name . '`');
 
-    foreach ([$root . '/config/v2-local.php', $root . '/storage/v2-local.installed'] as $file) {
+    foreach ([$root . '/config/intercom-manager.php', $root . '/storage/intercom-manager.installed'] as $file) {
         if (is_file($file)) {
             unlink($file);
         }
