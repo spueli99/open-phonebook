@@ -9,11 +9,11 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Fresh v0.2-only MariaDB schema. Never invokes the legacy migration registry.
+ * Fresh Intercom Manager schema v1. Never invokes the legacy migration registry.
  */
 final class MariaDbV2StandaloneSchema
 {
-    public const VERSION = 2;
+    public const VERSION = 1;
 
     public static function initialize(PDO $database): void
     {
@@ -190,7 +190,7 @@ final class MariaDbV2StandaloneSchema
         $version = $current->fetchColumn();
 
         if ($version === false) {
-            $database->exec('INSERT INTO im_local_schema_info (version) VALUES (2)');
+            $database->exec('INSERT INTO im_local_schema_info (version) VALUES (1)');
         } elseif ((int) $version !== self::VERSION) {
             throw new RuntimeException('Unsupported standalone MariaDB schema version.');
         }
