@@ -22,6 +22,19 @@ final class SqliteV2Schema
             throw new RuntimeException('SQLite connection required.');
         }
 
+        // A fresh Intercom Manager must never install into an old or unrelated SQLite database.
+        $existing = $database->query(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+        );
+        if ($existing === false) {
+            throw new RuntimeException('Unable to inspect SQLite database.');
+        }
+
+        $tables = $existing->fetchAll(PDO::FETCH_COLUMN);
+        if ($tables !== [] && !in_array('im_schema_info', $tables, true)) {
+            throw new RuntimeException('Intercom Manager requires a clean SQLite database.');
+        }
+
         $database->exec('BEGIN IMMEDIATE');
 
         try {
