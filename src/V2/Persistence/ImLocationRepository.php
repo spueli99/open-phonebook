@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace OpenPhonebook\V2\Persistence;
 
 use OpenPhonebook\Locations\{Building, LocationRepositoryInterface, Site, Unit};
-
 use PDO;
 use RuntimeException;
 
