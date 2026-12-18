@@ -1,4 +1,4 @@
-# Open Phonebook v0.2 — Independent administrator AppShell
+# Intercom Manager — Independent administrator AppShell
 
 **Status: development pilot, not production release.** This increment introduces a separate responsive interface with live MariaDB inventory and controlled administrative mutations. Existing v0.1 pages and active installations remain untouched.
 
