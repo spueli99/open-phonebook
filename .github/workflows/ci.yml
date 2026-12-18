@@ -64,7 +64,7 @@ jobs:
 
       - name: Validate v0.2 public PHP endpoint syntax
         run: |
-          find public/v2 -type f -name '*.php' -exec php -l {} \;
+          find public/v2 public/intercom-manager -type f -name '*.php' -exec php -l {} \;
 
       - name: Validate v0.2 provisioning CLI syntax
         run: |
