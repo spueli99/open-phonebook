@@ -15,7 +15,7 @@ final class SqliteLocalAdminView
             ENT_QUOTES | ENT_SUBSTITUTE,
             'UTF-8'
         );
-        $url = '/v2/local/';
+        $url = '/intercom-manager/';
         $body = '<h1>Intercom Manager – Lokale Verwaltung</h1>'
             . '<p>Einmalige Modellfreigabe für alle Häuser. Häuser und Wohnungen '
             . 'bestimmen nur die Geräte- und SIP-Zuordnung.</p>'
@@ -159,14 +159,14 @@ final class SqliteLocalAdminView
             . '<section><h2>Wohnungen und Türstationen</h2>'
             . '<p>Rufziele werden je Wohnung genau einmal gepflegt. '
             . 'Die Türstation übernimmt die Rufziele aus ihrem Haus.</p>'
-            . '<p><a href="/v2/local/call-targets/">Wohnungsrufziele verwalten</a></p>'
-            . '<p><a href="/v2/local/doors/">2N-Türstationen und XML-Export</a></p>'
+            . '<p><a href="/intercom-manager/call-targets/">Wohnungsrufziele verwalten</a></p>'
+            . '<p><a href="/intercom-manager/doors/">2N-Türstationen und XML-Export</a></p>'
             . '</section>';
 
         return '<!doctype html><html lang="de"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<title>Intercom Manager </title>'
-            . '<link rel="stylesheet" href="/v2/assets/admin.css">'
+            . '<link rel="stylesheet" href="/intercom-manager/assets/admin.css">'
             . '<style>main{max-width:65rem;margin:auto;padding:2rem 1rem}'
             . 'section{padding:1rem;margin:1.5rem 0;border:1px solid #999;border-radius:.5rem}'
             . 'form{margin:1rem 0;padding:1rem;border:1px solid #ddd}'
@@ -179,7 +179,7 @@ final class SqliteLocalAdminView
 
     private static function formStart(string $csrf, string $action): string
     {
-        return '<form method="post" action="/v2/local/">'
+        return '<form method="post" action="/intercom-manager/">'
             . '<input type="hidden" name="csrf" value="'
             . htmlspecialchars($csrf, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
             . '<input type="hidden" name="action" value="' . $action . '">';
