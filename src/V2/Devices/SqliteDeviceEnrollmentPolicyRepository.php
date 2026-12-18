@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace OpenPhonebook\V2\Devices;
 
 use InvalidArgumentException;
-use OpenPhonebook\Audit\AuditEventRepository;
+use OpenPhonebook\V2\Persistence\ImAuditEventRepository as AuditEventRepository;
 use OpenPhonebook\Audit\AuditEventType;
 use OpenPhonebook\Audit\AuditTargetType;
 use PDO;
@@ -31,7 +31,7 @@ final readonly class SqliteDeviceEnrollmentPolicyRepository implements DeviceEnr
         }
 
         $statement = $this->database->prepare(
-            'SELECT auto_approve FROM v2_model_enrollment_policies
+            'SELECT auto_approve FROM im_model_enrollment_policies
              WHERE model_id = :model_id'
         );
         $statement->execute(['model_id' => $modelId]);
@@ -53,7 +53,7 @@ final readonly class SqliteDeviceEnrollmentPolicyRepository implements DeviceEnr
 
         try {
             $statement = $this->database->prepare(
-                'INSERT INTO v2_model_enrollment_policies
+                'INSERT INTO im_model_enrollment_policies
                     (model_id, auto_approve, updated_at)
                  VALUES (:model_id, :auto_approve, UTC_TIMESTAMP())
                  ON CONFLICT(model_id) DO UPDATE SET

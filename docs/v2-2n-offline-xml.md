@@ -27,6 +27,6 @@ Nginx must route that filename pattern to public/intercom-manager/provision/inde
 - Actual 2N firmware 4.0.0.85.1 acceptance, including SIP URI syntax, multiple target ringing, video, door opening, outbound landline/mobile calls and rollback.
 - Test automatic HTTP/HTTPS fetch including missing common file, credential revocation and changed apartment targets.
 - Confirm firewall and nginx allowlists. Plain HTTP Basic exposes credentials on the wire and must be explicitly opted into only on an isolated network.
-- Fresh standalone installations use schema version 2. Existing schema-version-1 pre-releases need a tested migration or restore procedure; never reinstall onto a populated database.
+- Fresh standalone installations use schema version 1. Existing schema-version-1 pre-releases need a tested migration or restore procedure; never reinstall onto a populated database.
 - Backup the database, the encrypted storage/intercom-manager/2n directory and config/intercom-manager.php together: the vault cannot be decrypted without the original application key.
 - Do not merge or deploy before CI and security checks pass. No real 2N credentials or original exports have been committed to GitHub.

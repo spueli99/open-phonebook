@@ -5,7 +5,7 @@ declare(strict_types=1);
 use OpenPhonebook\Application\UuidV4;
 use OpenPhonebook\Database\ConnectionFactory;
 use OpenPhonebook\Locations\LocationManagementService;
-use OpenPhonebook\Locations\LocationRepository;
+use OpenPhonebook\V2\Persistence\ImLocationRepository as LocationRepository;
 use OpenPhonebook\V2\Admin\MariaDbAdminOverviewRepository;
 use OpenPhonebook\V2\Devices\DeviceIdentity;
 use OpenPhonebook\V2\Devices\DeviceLifecycleStatus;

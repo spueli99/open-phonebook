@@ -43,14 +43,14 @@ final readonly class LocalV2AdminAuthentication
         }
 
         try {
-            $count = $this->database->query('SELECT COUNT(*) FROM v2_local_admins');
+            $count = $this->database->query('SELECT COUNT(*) FROM im_admins');
 
             if ($count === false || (int) $count->fetchColumn() !== 0) {
                 throw new RuntimeException('An administrator already exists.');
             }
 
             $statement = $this->database->prepare(
-                'INSERT INTO v2_local_admins
+                'INSERT INTO im_admins
                     (username, password_hash, created_at, updated_at)
                  VALUES (:username, :password_hash, UTC_TIMESTAMP(), UTC_TIMESTAMP())'
             );
@@ -70,7 +70,7 @@ final readonly class LocalV2AdminAuthentication
         $ipHash = hash_hmac('sha256', $remoteIp, $this->applicationKey);
         $now = time();
         $check = $this->database->prepare(
-            'SELECT locked_until FROM v2_admin_login_failures WHERE ip_hash = :ip_hash'
+            'SELECT locked_until FROM im_admin_login_failures WHERE ip_hash = :ip_hash'
         );
         $check->execute(['ip_hash' => $ipHash]);
         $lockedUntil = $check->fetchColumn();
@@ -80,7 +80,7 @@ final readonly class LocalV2AdminAuthentication
         }
 
         $statement = $this->database->prepare(
-            'SELECT id, password_hash, session_epoch FROM v2_local_admins
+            'SELECT id, password_hash, session_epoch FROM im_admins
              WHERE username = :username AND is_active = 1 LIMIT 1'
         );
         $statement->execute(['username' => $username]);
@@ -91,14 +91,14 @@ final readonly class LocalV2AdminAuthentication
 
         if ($password !== '' && password_verify($password, $storedHash) && $account !== false) {
             $delete = $this->database->prepare(
-                'DELETE FROM v2_admin_login_failures WHERE ip_hash = :ip_hash'
+                'DELETE FROM im_admin_login_failures WHERE ip_hash = :ip_hash'
             );
             $delete->execute(['ip_hash' => $ipHash]);
 
             return ['id' => (int) $account['id'], 'epoch' => (int) $account['session_epoch']];
         }
 
-        $failureSql = 'INSERT INTO v2_admin_login_failures
+        $failureSql = 'INSERT INTO im_admin_login_failures
                 (ip_hash, attempts, first_attempt_at, locked_until)
              VALUES (:ip_hash, 1, :started_at, 0)
              ON DUPLICATE KEY UPDATE
@@ -109,7 +109,7 @@ final readonly class LocalV2AdminAuthentication
                  first_attempt_at = IF(first_attempt_at < :window_start2,
                      :started_at2, first_attempt_at)';
 
-        $sqliteSql = 'INSERT INTO v2_admin_login_failures
+        $sqliteSql = 'INSERT INTO im_admin_login_failures
                 (ip_hash, attempts, first_attempt_at, locked_until)
              VALUES (:ip_hash, 1, :started_at, 0)
              ON CONFLICT(ip_hash) DO UPDATE SET
@@ -145,7 +145,7 @@ final readonly class LocalV2AdminAuthentication
         }
 
         $statement = $this->database->prepare(
-            'SELECT session_epoch FROM v2_local_admins WHERE id = :id AND is_active = 1'
+            'SELECT session_epoch FROM im_admins WHERE id = :id AND is_active = 1'
         );
         $statement->execute(['id' => $adminId]);
         $stored = $statement->fetchColumn();

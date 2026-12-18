@@ -5,7 +5,7 @@ declare(strict_types=1);
 use OpenPhonebook\Application\UuidV4;
 use OpenPhonebook\Database\ConnectionFactory;
 use OpenPhonebook\Locations\LocationManagementService;
-use OpenPhonebook\Locations\LocationRepository;
+use OpenPhonebook\V2\Persistence\ImLocationRepository as LocationRepository;
 use OpenPhonebook\V2\Devices\CapabilityVerification;
 use OpenPhonebook\V2\Devices\DeviceCapability;
 use OpenPhonebook\V2\Devices\DeviceIdentity;
@@ -60,7 +60,7 @@ if (!$policies->allowsAutoApproval($model->id)) {
 }
 
 $policyAudit = $database->prepare(
-    'SELECT event_type, actor_user_id, metadata_json FROM audit_events
+    'SELECT event_type, actor_user_id, metadata_json FROM im_audit_events
      WHERE target_type = :target_type AND target_id = :target_id
      ORDER BY id DESC LIMIT 1'
 );
@@ -189,7 +189,7 @@ if ($batchResult->registered !== 2 || $batchResult->approved !== 2) {
 }
 
 $batchAudit = $database->prepare(
-    'SELECT event_type, metadata_json FROM audit_events
+    'SELECT event_type, metadata_json FROM im_audit_events
      WHERE target_type = :target_type AND target_id = :target_id
        AND event_type = :event_type ORDER BY id DESC LIMIT 1'
 );
@@ -207,7 +207,7 @@ if (
     throw new RuntimeException('Batch enrollment audit missing or incorrect.');
 }
 
-$countStatement = $database->prepare('SELECT COUNT(*) FROM v2_managed_devices');
+$countStatement = $database->prepare('SELECT COUNT(*) FROM im_devices');
 $countStatement->execute();
 $before = (int) $countStatement->fetchColumn();
 $rejected = false;

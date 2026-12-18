@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OpenPhonebook\V2\Admin;
 
-use OpenPhonebook\Locations\LocationRepository;
+use OpenPhonebook\V2\Persistence\ImLocationRepository as LocationRepository;
 use OpenPhonebook\V2\Devices\MariaDbDeviceCatalogRepository;
 use PDO;
 use RuntimeException;

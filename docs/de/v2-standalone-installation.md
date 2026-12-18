@@ -15,7 +15,7 @@ Neue Anwendungskonfiguration unter **`config/intercom-manager.php`**, neuer Inst
 
 ## Was bereits zur neuen Anwendung gehört
 
-Gebäude und Wohnungen anlegen, Modelle/Firmwareprofile erfassen, einmalige **WEG-weite** Modellfreigabe, bekannte MAC-Adressen gesammelt importieren, SIP-Rufziele pro Wohnung verwalten und vorhandene Geräte anzeigen. Eine globale Freigabe greift nur bei zuvor nachweislich am Gerät getesteter Provisionierungsfunktion. Die Freigabe ist bewusst nicht je Haus getrennt.
+Gebäude und Wohnungen anlegen, Modelle/Firmwareprofile erfassen, einmalige **WEG-weite** Modellfreigabe, bekannte Geräte einzeln anhand ihrer MAC-Adresse anlegen, SIP-Rufziele pro Wohnung verwalten und vorhandene Geräte anzeigen. Eine globale Freigabe greift nur bei zuvor nachweislich am Gerät getesteter Provisionierungsfunktion. Die Freigabe ist bewusst nicht je Haus getrennt.
 
 Die SQLite-Variante benötigt keinen MariaDB-Dienst. Die MariaDB-Variante führt dieselben grundlegenden WEG-Funktionen aus, aber mit einer eigenen leeren Datenbank.
 
@@ -26,3 +26,9 @@ Die SQLite-Variante benötigt keinen MariaDB-Dienst. Die MariaDB-Variante führt
 Sicherheitsmaßnahmen: HTTPS, CSRF-Schutz, Passwort-Hashes, sichere Sitzung mit Erneuerung, Login-Drosselung, private SQLite-WAL-/SHM-Dateien, atomare Sammelimporte. Für den Produktivbetrieb sind außerdem Backup-/Restore-Tests, Administratorpasswort-Wiederherstellung, Upgradeverfahren und Hardwaretests erforderlich.
 
 **Keine Veränderungen** an Raspberry Pi, VLAN, Firewall, vorhandener Open-Phonebook-Installation oder echten SIP-Geräten.
+
+## Eigenständiges Datenbankschema
+
+SQLite und MariaDB verwenden ausschließlich Tabellen mit dem Präfix `im_`; beide starten bei Schema-Version 1. Der vorgeschlagene MariaDB-Datenbankname ist `intercom_manager`.
+
+Die vollständige Tabellenübersicht, Sicherheitsregeln sowie Anforderungen an Backup/Restore stehen in [Intercom Manager – Datenbank](intercom-manager-datenbank.md).
