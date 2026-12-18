@@ -9,12 +9,12 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Self-contained v0.2 schema, not a replacement for existing v0.1 migrations.
+ * Independent Intercom Manager schema v1, never reusing an existing application database.
  * The version marker prevents silently running newer code against older layouts.
  */
 final class SqliteV2Schema
 {
-    public const VERSION = 2;
+    public const VERSION = 1;
 
     public static function initialize(PDO $database): void
     {
@@ -27,7 +27,7 @@ final class SqliteV2Schema
         try {
             $database->exec(
                 'CREATE TABLE IF NOT EXISTS im_schema_info (
-                    version INTEGER NOT NULL PRIMARY KEY CHECK (version = 2)
+                    version INTEGER NOT NULL PRIMARY KEY CHECK (version = 1)
                 )'
             );
             $stmt = $database->query('SELECT version FROM im_schema_info LIMIT 1');
@@ -182,7 +182,7 @@ final class SqliteV2Schema
             );
 
             if ($version === false) {
-                $database->exec('INSERT INTO im_schema_info (version) VALUES (2)');
+                $database->exec('INSERT INTO im_schema_info (version) VALUES (1)');
             }
 
             $database->commit();
