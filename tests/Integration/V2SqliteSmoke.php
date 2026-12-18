@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use OpenPhonebook\Application\UuidV4;
 use OpenPhonebook\Locations\LocationManagementService;
-use OpenPhonebook\Locations\LocationRepository;
+use OpenPhonebook\V2\Persistence\ImLocationRepository as LocationRepository;
 use OpenPhonebook\V2\Admin\SqliteAdminOverviewRepository;
 use OpenPhonebook\V2\Devices\CapabilityVerification;
 use OpenPhonebook\V2\Devices\DeviceCapability;
@@ -29,9 +29,30 @@ use OpenPhonebook\V2\Telephony\DeviceCallPlanResolver;
 use OpenPhonebook\V2\Telephony\DirectSipDestination;
 use OpenPhonebook\V2\Telephony\DirectSipTelephonyAdapter;
 use OpenPhonebook\V2\Telephony\SqliteUnitCallTargetRepository;
+use OpenPhonebook\V2\Telephony\PhoneDestination;
 use OpenPhonebook\V2\Telephony\UnitCallTargets;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
+
+$foreignDatabase = SqliteV2ConnectionFactory::memory();
+$foreignDatabase->exec('CREATE TABLE contacts (id INTEGER PRIMARY KEY)');
+$rejectedForeignDatabase = false;
+try {
+    SqliteV2Schema::initialize($foreignDatabase);
+} catch (RuntimeException) {
+    $rejectedForeignDatabase = true;
+}
+
+if (!$rejectedForeignDatabase) {
+    throw new RuntimeException('Intercom Manager must reject an unrelated SQLite database.');
+}
+
+$remaining = $foreignDatabase->query(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+);
+if ($remaining === false || $remaining->fetchAll(PDO::FETCH_COLUMN) !== ['contacts']) {
+    throw new RuntimeException('Rejected SQLite initialization must leave existing schema untouched.');
+}
 
 $database = SqliteV2ConnectionFactory::memory();
 SqliteV2Schema::initialize($database);
@@ -98,6 +119,8 @@ $plans = new SqliteUnitCallTargetRepository($database);
 $plans->save(new UnitCallTargets($unit->id, [
     new DirectSipDestination('sip:we08@10.30.8.20'),
     new DirectSipDestination('sip:we08@10.30.8.21'),
+], [
+    new PhoneDestination('015123456789', 2),
 ]), 1);
 $plan = (new DeviceCallPlanResolver(
     $catalog,
@@ -108,6 +131,15 @@ $plan = (new DeviceCallPlanResolver(
 
 if ($plan === null || count($plan->destinationUris) !== 2) {
     throw new RuntimeException('SQLite unit call plan could not be resolved.');
+}
+
+$storedTargets = $plans->findForUnit($unit->id);
+if (
+    $storedTargets === null
+    || count($storedTargets->phoneDestinations) !== 1
+    || $storedTargets->phoneDestinations[0]->toTwoNPeer() !== '015123456789/S2'
+) {
+    throw new RuntimeException('External apartment number was not persisted in SQLite.');
 }
 
 $provisioning = new SqliteProvisioningRepository($database);
@@ -147,7 +179,7 @@ if ($result->registered !== 2 || $result->approved !== 2) {
     throw new RuntimeException('SQLite batch auto-approval failed.');
 }
 
-$count = $database->prepare('SELECT COUNT(*) FROM v2_managed_devices');
+$count = $database->prepare('SELECT COUNT(*) FROM im_devices');
 $count->execute();
 $before = (int) $count->fetchColumn();
 $failed = false;

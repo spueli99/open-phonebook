@@ -13,6 +13,7 @@ use OpenPhonebook\V2\Storage\SqliteV2AdminSchema;
 use OpenPhonebook\V2\Storage\SqliteV2ConnectionFactory;
 use OpenPhonebook\V2\Storage\SqliteV2Schema;
 use OpenPhonebook\V2\Telephony\SqliteUnitCallTargetRepository;
+use OpenPhonebook\V2\Telephony\UnitCallTargetFormParser;
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
@@ -99,20 +100,25 @@ $actions->execute('set_policy', $account['id']);
 $_POST = [
     'model_id' => $modelId,
     'building_id' => (string) $buildingId,
-    'entries' => 'WE08;02:00:00:aa:bb:01;Innenstation WE08',
+    'unit_id' => (string) $unitId,
+    'mac_address' => '02:00:00:aa:bb:01',
+    'display_name' => 'Innenstation WE08',
 ];
-$actions->execute('batch', $account['id']);
+$actions->execute('register_device', $account['id']);
 $overview = (new SqliteAdminOverviewRepository($database))->load();
 
 if (count($overview->devices) !== 1 || $overview->devices[0]->status->value !== 'approved') {
-    throw new RuntimeException('Admin trusted batch registration failed.');
+    throw new RuntimeException('Admin trusted single-device registration failed.');
 }
 
-$_POST = [
-    'unit_id' => (string) $unitId,
-    'targets' => "sip:we08@10.30.8.20\nsip:we08@10.30.8.21",
+$input = [
+    'sip_users' => ['we08', 'we08b', '', ''],
+    'sip_hosts' => ['10.30.8.20', '10.30.8.21', '', ''],
+    'phone_numbers' => ['', ''],
+    'phone_accounts' => ['2', '2'],
 ];
-$actions->execute('call_targets', $account['id']);
+$parsed = (new UnitCallTargetFormParser())->parse($unitId, $input);
+(new SqliteUnitCallTargetRepository($database))->save($parsed, $account['id']);
 
 $savedTargets = (new SqliteUnitCallTargetRepository($database))->findForUnit($unitId);
 

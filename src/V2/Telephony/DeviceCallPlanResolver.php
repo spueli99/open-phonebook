@@ -65,7 +65,7 @@ final readonly class DeviceCallPlanResolver
 
         $plan = $this->targets->findForUnit($unit->id);
 
-        if ($plan === null || $plan->unitId !== $unit->id) {
+        if ($plan === null || $plan->unitId !== $unit->id || $plan->destinations === []) {
             return null;
         }
 

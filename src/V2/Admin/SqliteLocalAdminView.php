@@ -15,8 +15,8 @@ final class SqliteLocalAdminView
             ENT_QUOTES | ENT_SUBSTITUTE,
             'UTF-8'
         );
-        $url = '/v2/local/';
-        $body = '<h1>Open Phonebook v0.2 – Lokale SQLite-Verwaltung</h1>'
+        $url = '/intercom-manager/';
+        $body = '<h1>Intercom Manager – Lokale Verwaltung</h1>'
             . '<p>Einmalige Modellfreigabe für alle Häuser. Häuser und Wohnungen '
             . 'bestimmen nur die Geräte- und SIP-Zuordnung.</p>'
             . '<form method="post" action="' . $url . '">'
@@ -97,18 +97,22 @@ final class SqliteLocalAdminView
             . '<option value="disabled">Nicht automatisch freigeben</option>'
             . '<option value="trusted">Automatisch für geprüfte Geräte</option>'
             . '</select></label><button>Globale Richtlinie speichern</button></form></section>'
-            . '<section><h2>Geräte erfassen</h2>'
-            . '<p>Bekannte MAC-Adressen aus einer Tabelle einfügen, maximal 100. '
-            . 'Für Außensprechstellen ohne Wohnung ist der Code „-“ vorgesehen.</p>'
-            . self::formStart($csrf, 'batch')
+            . '<section><h2>Gerät hinzufügen</h2>'
+            . '<p>Geräte einzeln mit bekannter MAC-Adresse erfassen. '
+            . 'Türstationen gehören nur zum Haus, Innenstationen zusätzlich zu einer Wohnung.</p>'
+            . self::formStart($csrf, 'register_device')
+            . '<label>Gerätename <input name="display_name" maxlength="160" required></label>'
+            . '<label>MAC-Adresse <input name="mac_address" placeholder="aa:bb:cc:dd:ee:ff" required></label>'
             . '<label>Gebäude <select name="building_id" required>';
 
         foreach ($overview->buildings as $building) {
-            $body .= '<option value="' . $building->id . '">'
-                . $esc($building->name) . '</option>';
+            if ($building->isActive) {
+                $body .= '<option value="' . $building->id . '">'
+                    . $esc($building->name) . '</option>';
+            }
         }
 
-        $body .= '</select></label><label>Modell <select name="model_id" required>';
+        $body .= '</select></label><label>Gerätemodell <select name="model_id" required>';
 
         foreach ($overview->models as $model) {
             $body .= '<option value="' . $esc($model->id) . '">'
@@ -116,11 +120,20 @@ final class SqliteLocalAdminView
                     . ' / ' . $model->firmwareProfile) . '</option>';
         }
 
+        $body .= '</select></label><label>Wohnung (bei Türstation: keine)'
+            . '<select name="unit_id"><option value="">Keine Wohnung – Türstation</option>';
+
+        foreach ($overview->units as $unit) {
+            if (!$unit->isActive) {
+                continue;
+            }
+
+            $body .= '<option value="' . $unit->id . '">'
+                . $esc($unit->code ?? $unit->name) . '</option>';
+        }
+
         $body .= '</select></label>'
-            . '<label>Wohnungscode;MAC;Gerätename'
-            . '<textarea name="entries" maxlength="24576" rows="6" required '
-            . 'placeholder="WE08;02:00:00:00:00:08;Innenstation WE08"></textarea></label>'
-            . '<button>Geräte gesammelt erfassen</button></form>'
+            . '<button>Gerät anlegen</button></form>'
             . '<h3>Inventar</h3><table><thead><tr>'
             . '<th>Gerät</th><th>Modell</th><th>Zuordnung</th><th>Status</th>'
             . '</tr></thead><tbody>';
@@ -143,26 +156,17 @@ final class SqliteLocalAdminView
         }
 
         $body .= '</tbody></table></section>'
-            . '<section><h2>Wohnungs-SIP-Rufziele</h2>'
-            . '<p>Pro Wohnung ein bis vier direkte SIP-Zieladressen, '
-            . 'jeweils eine pro Zeile. Keine Zugangsdaten eingeben.</p>'
-            . self::formStart($csrf, 'call_targets')
-            . '<label>Wohnung <select name="unit_id" required>';
-
-        foreach ($overview->units as $unit) {
-            $body .= '<option value="' . $unit->id . '">'
-                . $esc($unit->code ?? $unit->name) . '</option>';
-        }
-
-        $body .= '</select></label>'
-            . '<label>SIP-Ziele <textarea name="targets" rows="4" '
-            . 'maxlength="1400" placeholder="sip:we08@10.30.8.20" required></textarea></label>'
-            . '<button>Rufplan speichern</button></form></section>';
+            . '<section><h2>Wohnungen und Türstationen</h2>'
+            . '<p>Rufziele werden je Wohnung genau einmal gepflegt. '
+            . 'Die Türstation übernimmt die Rufziele aus ihrem Haus.</p>'
+            . '<p><a href="/intercom-manager/call-targets/">Wohnungsrufziele verwalten</a></p>'
+            . '<p><a href="/intercom-manager/doors/">2N-Türstationen und XML-Export</a></p>'
+            . '</section>';
 
         return '<!doctype html><html lang="de"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
-            . '<title>Open Phonebook v0.2 – SQLite</title>'
-            . '<link rel="stylesheet" href="/v2/assets/admin.css">'
+            . '<title>Intercom Manager </title>'
+            . '<link rel="stylesheet" href="/intercom-manager/assets/admin.css">'
             . '<style>main{max-width:65rem;margin:auto;padding:2rem 1rem}'
             . 'section{padding:1rem;margin:1.5rem 0;border:1px solid #999;border-radius:.5rem}'
             . 'form{margin:1rem 0;padding:1rem;border:1px solid #ddd}'
@@ -175,7 +179,7 @@ final class SqliteLocalAdminView
 
     private static function formStart(string $csrf, string $action): string
     {
-        return '<form method="post" action="/v2/local/">'
+        return '<form method="post" action="/intercom-manager/">'
             . '<input type="hidden" name="csrf" value="'
             . htmlspecialchars($csrf, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">'
             . '<input type="hidden" name="action" value="' . $action . '">';

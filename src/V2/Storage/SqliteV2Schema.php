@@ -9,7 +9,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Self-contained v0.2 schema, not a replacement for existing v0.1 migrations.
+ * Independent Intercom Manager schema v1, never reusing an existing application database.
  * The version marker prevents silently running newer code against older layouts.
  */
 final class SqliteV2Schema
@@ -22,15 +22,28 @@ final class SqliteV2Schema
             throw new RuntimeException('SQLite connection required.');
         }
 
+        // A fresh Intercom Manager must never install into an old or unrelated SQLite database.
+        $existing = $database->query(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+        );
+        if ($existing === false) {
+            throw new RuntimeException('Unable to inspect SQLite database.');
+        }
+
+        $tables = $existing->fetchAll(PDO::FETCH_COLUMN);
+        if ($tables !== [] && !in_array('im_schema_info', $tables, true)) {
+            throw new RuntimeException('Intercom Manager requires a clean SQLite database.');
+        }
+
         $database->exec('BEGIN IMMEDIATE');
 
         try {
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_schema_info (
+                'CREATE TABLE IF NOT EXISTS im_schema_info (
                     version INTEGER NOT NULL PRIMARY KEY CHECK (version = 1)
                 )'
             );
-            $stmt = $database->query('SELECT version FROM v2_schema_info LIMIT 1');
+            $stmt = $database->query('SELECT version FROM im_schema_info LIMIT 1');
 
             if ($stmt === false) {
                 throw new RuntimeException('Cannot inspect SQLite schema version.');
@@ -43,7 +56,7 @@ final class SqliteV2Schema
             }
 
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS sites (
+                'CREATE TABLE IF NOT EXISTS im_sites (
                     id INTEGER PRIMARY KEY,
                     public_id TEXT NOT NULL UNIQUE,
                     name TEXT NOT NULL,
@@ -53,9 +66,9 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS buildings (
+                'CREATE TABLE IF NOT EXISTS im_buildings (
                     id INTEGER PRIMARY KEY,
-                    site_id INTEGER NOT NULL REFERENCES sites(id) ON DELETE RESTRICT,
+                    site_id INTEGER NOT NULL REFERENCES im_sites(id) ON DELETE RESTRICT,
                     public_id TEXT NOT NULL UNIQUE,
                     name TEXT NOT NULL,
                     code TEXT,
@@ -66,9 +79,9 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS units (
+                'CREATE TABLE IF NOT EXISTS im_units (
                     id INTEGER PRIMARY KEY,
-                    building_id INTEGER NOT NULL REFERENCES buildings(id) ON DELETE RESTRICT,
+                    building_id INTEGER NOT NULL REFERENCES im_buildings(id) ON DELETE RESTRICT,
                     public_id TEXT NOT NULL UNIQUE,
                     name TEXT NOT NULL,
                     code TEXT,
@@ -79,7 +92,7 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_device_models (
+                'CREATE TABLE IF NOT EXISTS im_device_models (
                     id TEXT PRIMARY KEY,
                     manufacturer TEXT NOT NULL,
                     model TEXT NOT NULL,
@@ -89,19 +102,19 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_device_model_capabilities (
-                    model_id TEXT NOT NULL REFERENCES v2_device_models(id) ON DELETE CASCADE,
+                'CREATE TABLE IF NOT EXISTS im_device_model_capabilities (
+                    model_id TEXT NOT NULL REFERENCES im_device_models(id) ON DELETE CASCADE,
                     capability TEXT NOT NULL,
                     verification TEXT NOT NULL,
                     PRIMARY KEY (model_id, capability)
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_managed_devices (
+                'CREATE TABLE IF NOT EXISTS im_devices (
                     id TEXT PRIMARY KEY,
-                    device_model_id TEXT NOT NULL REFERENCES v2_device_models(id) ON DELETE RESTRICT,
-                    building_id INTEGER REFERENCES buildings(id) ON DELETE RESTRICT,
-                    unit_id INTEGER REFERENCES units(id) ON DELETE RESTRICT,
+                    device_model_id TEXT NOT NULL REFERENCES im_device_models(id) ON DELETE RESTRICT,
+                    building_id INTEGER REFERENCES im_buildings(id) ON DELETE RESTRICT,
+                    unit_id INTEGER REFERENCES im_units(id) ON DELETE RESTRICT,
                     mac_address TEXT NOT NULL UNIQUE,
                     display_name TEXT NOT NULL,
                     is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
@@ -111,19 +124,19 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE INDEX IF NOT EXISTS v2_device_building_idx
-                    ON v2_managed_devices(building_id)'
+                'CREATE INDEX IF NOT EXISTS im_device_building_idx
+                    ON im_devices(building_id)'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_model_enrollment_policies (
-                    model_id TEXT PRIMARY KEY REFERENCES v2_device_models(id) ON DELETE CASCADE,
+                'CREATE TABLE IF NOT EXISTS im_model_enrollment_policies (
+                    model_id TEXT PRIMARY KEY REFERENCES im_device_models(id) ON DELETE CASCADE,
                     auto_approve INTEGER NOT NULL DEFAULT 0 CHECK (auto_approve IN (0, 1)),
                     updated_at TEXT NOT NULL
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_unit_direct_sip_targets (
-                    unit_id INTEGER NOT NULL REFERENCES units(id) ON DELETE RESTRICT,
+                'CREATE TABLE IF NOT EXISTS im_unit_sip_targets (
+                    unit_id INTEGER NOT NULL REFERENCES im_units(id) ON DELETE RESTRICT,
                     position INTEGER NOT NULL CHECK (position BETWEEN 1 AND 4),
                     destination_uri TEXT NOT NULL,
                     updated_at TEXT NOT NULL,
@@ -132,17 +145,28 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_provisioning_credentials (
+                'CREATE TABLE IF NOT EXISTS im_unit_phone_targets (
+                    unit_id INTEGER NOT NULL REFERENCES im_units(id) ON DELETE RESTRICT,
+                    position INTEGER NOT NULL CHECK (position BETWEEN 1 AND 4),
+                    phone_number TEXT NOT NULL,
+                    sip_account INTEGER NOT NULL CHECK (sip_account BETWEEN 2 AND 4),
+                    updated_at TEXT NOT NULL,
+                    PRIMARY KEY (unit_id, position),
+                    UNIQUE (unit_id, phone_number, sip_account)
+                )'
+            );
+            $database->exec(
+                'CREATE TABLE IF NOT EXISTS im_provisioning_credentials (
                     device_id TEXT PRIMARY KEY
-                        REFERENCES v2_managed_devices(id) ON DELETE CASCADE,
+                        REFERENCES im_devices(id) ON DELETE CASCADE,
                     password_hash TEXT NOT NULL,
                     updated_at TEXT NOT NULL
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_provisioning_profiles (
+                'CREATE TABLE IF NOT EXISTS im_provisioning_profiles (
                     device_id TEXT NOT NULL
-                        REFERENCES v2_managed_devices(id) ON DELETE CASCADE,
+                        REFERENCES im_devices(id) ON DELETE CASCADE,
                     revision TEXT NOT NULL,
                     settings_json TEXT NOT NULL,
                     created_at TEXT NOT NULL,
@@ -150,16 +174,16 @@ final class SqliteV2Schema
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS v2_provisioning_assignments (
+                'CREATE TABLE IF NOT EXISTS im_provisioning_assignments (
                     device_id TEXT PRIMARY KEY,
                     revision TEXT NOT NULL,
                     FOREIGN KEY (device_id, revision)
-                        REFERENCES v2_provisioning_profiles(device_id, revision)
+                        REFERENCES im_provisioning_profiles(device_id, revision)
                         ON DELETE RESTRICT
                 )'
             );
             $database->exec(
-                'CREATE TABLE IF NOT EXISTS audit_events (
+                'CREATE TABLE IF NOT EXISTS im_audit_events (
                     id INTEGER PRIMARY KEY,
                     event_type TEXT NOT NULL,
                     actor_user_id INTEGER,
@@ -171,7 +195,7 @@ final class SqliteV2Schema
             );
 
             if ($version === false) {
-                $database->exec('INSERT INTO v2_schema_info (version) VALUES (1)');
+                $database->exec('INSERT INTO im_schema_info (version) VALUES (1)');
             }
 
             $database->commit();

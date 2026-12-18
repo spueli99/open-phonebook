@@ -6,7 +6,7 @@ namespace OpenPhonebook\V2\Devices;
 
 use InvalidArgumentException;
 use OpenPhonebook\Application\UuidV4;
-use OpenPhonebook\Audit\AuditEventRepository;
+use OpenPhonebook\V2\Persistence\ImAuditEventRepository as AuditEventRepository;
 use OpenPhonebook\Audit\AuditEventType;
 use OpenPhonebook\Audit\AuditTargetType;
 use OpenPhonebook\Locations\LocationRepositoryInterface;

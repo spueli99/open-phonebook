@@ -11,7 +11,7 @@ use OpenPhonebook\V2\Storage\LocalV2Appliance;
 use OpenPhonebook\Web\Request;
 use OpenPhonebook\Web\SecurityHeaders;
 
-$root = dirname(__DIR__, 3);
+$root = dirname(__DIR__, 2);
 $autoload = $root . '/vendor/autoload.php';
 
 if (!is_file($autoload)) {
@@ -41,8 +41,8 @@ try {
     Session::start(true);
     $token = CsrfToken::issue();
 
-    $id = $_SESSION['v2_sqlite_admin_id'] ?? null;
-    $epoch = $_SESSION['v2_sqlite_admin_epoch'] ?? null;
+    $id = $_SESSION['intercom_manager_admin_id'] ?? null;
+    $epoch = $_SESSION['intercom_manager_admin_epoch'] ?? null;
     $authenticated = is_int($id) && is_int($epoch)
         && $app->authentication->sessionValid($id, $epoch);
 
@@ -52,7 +52,7 @@ try {
     }
 
     if (!$authenticated) {
-        unset($_SESSION['v2_sqlite_admin_id'], $_SESSION['v2_sqlite_admin_epoch']);
+        unset($_SESSION['intercom_manager_admin_id'], $_SESSION['intercom_manager_admin_epoch']);
 
         if ($method === 'POST' && Request::postString('action') === 'login') {
             $login = $app->authentication->authenticate(
@@ -63,10 +63,10 @@ try {
 
             if ($login !== null) {
                 Session::regenerate();
-                $_SESSION['v2_sqlite_admin_id'] = $login['id'];
-                $_SESSION['v2_sqlite_admin_epoch'] = $login['epoch'];
+                $_SESSION['intercom_manager_admin_id'] = $login['id'];
+                $_SESSION['intercom_manager_admin_epoch'] = $login['epoch'];
                 CsrfToken::rotate();
-                header('Location: /v2/local/', true, 303);
+                header('Location: /intercom-manager/', true, 303);
                 exit;
             }
 
@@ -78,11 +78,11 @@ try {
         echo '<!doctype html><html lang="de"><head><meta charset="utf-8">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<title>Lokale SQLite-Administration</title>'
-            . '<link rel="stylesheet" href="/v2/assets/admin.css"></head><body>'
+            . '<link rel="stylesheet" href="/intercom-manager/assets/admin.css"></head><body>'
             . '<main style="max-width:28rem;margin:3rem auto;padding:1rem">'
-            . '<h1>Open Phonebook v0.2</h1><p>Lokale SQLite-Administration</p>'
+            . '<h1>Intercom Manager</h1><p>Lokale SQLite-Administration</p>'
             . $error
-            . '<form method="post" action="/v2/local/">'
+            . '<form method="post" action="/intercom-manager/">'
             . '<input type="hidden" name="action" value="login">'
             . '<input type="hidden" name="csrf" value="' . $token . '">'
             . '<label>Benutzername<input autocomplete="username" name="username" required></label>'
@@ -94,10 +94,10 @@ try {
 
     if ($method === 'POST') {
         if (Request::postString('action') === 'logout') {
-            unset($_SESSION['v2_sqlite_admin_id'], $_SESSION['v2_sqlite_admin_epoch']);
+            unset($_SESSION['intercom_manager_admin_id'], $_SESSION['intercom_manager_admin_epoch']);
             Session::regenerate();
             CsrfToken::rotate();
-            header('Location: /v2/local/', true, 303);
+            header('Location: /intercom-manager/', true, 303);
             exit;
         }
 
@@ -110,13 +110,13 @@ try {
             $notice = 'Änderung nicht gespeichert. Bitte Eingaben und Freigabe prüfen.';
         }
 
-        $_SESSION['v2_sqlite_flash'] = $notice;
-        header('Location: /v2/local/', true, 303);
+        $_SESSION['intercom_manager_flash'] = $notice;
+        header('Location: /intercom-manager/', true, 303);
         exit;
     }
 
-    $flash = $_SESSION['v2_sqlite_flash'] ?? '';
-    unset($_SESSION['v2_sqlite_flash']);
+    $flash = $_SESSION['intercom_manager_flash'] ?? '';
+    unset($_SESSION['intercom_manager_flash']);
 
     echo SqliteLocalAdminView::render(
         (new LocalV2RepositoryFactory($app->database))->overview()->load(),

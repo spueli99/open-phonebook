@@ -7,16 +7,15 @@ namespace OpenPhonebook\V2\Admin;
 use InvalidArgumentException;
 use OpenPhonebook\Application\UuidV4;
 use OpenPhonebook\Locations\LocationManagementService;
-use OpenPhonebook\Locations\LocationRepository;
+use OpenPhonebook\V2\Persistence\ImLocationRepository as LocationRepository;
 use OpenPhonebook\V2\Devices\CapabilityVerification;
 use OpenPhonebook\V2\Devices\DeviceCapability;
 use OpenPhonebook\V2\Devices\DeviceManagementService;
+use OpenPhonebook\V2\Devices\DeviceIdentity;
+use OpenPhonebook\V2\Devices\ManagedDevice;
 use OpenPhonebook\V2\Devices\DeviceModel;
 use OpenPhonebook\V2\Storage\LocalV2RepositoryFactory;
-use OpenPhonebook\V2\Devices\TrustedDeviceBatchEnrollmentService;
 use OpenPhonebook\V2\Devices\TrustedDeviceEnrollmentService;
-use OpenPhonebook\V2\Telephony\DirectSipDestination;
-use OpenPhonebook\V2\Telephony\UnitCallTargets;
 use OpenPhonebook\Web\Request;
 use PDO;
 
@@ -95,50 +94,38 @@ final readonly class SqliteLocalAdminActions
                 $policies->setAutoApproval($modelId, $mode === 'trusted', $actorId);
                 return 'WEG-weite Modellrichtlinie aktualisiert.';
 
-            case 'batch':
+            case 'register_device':
+                $buildingId = Request::postPositiveInt('building_id');
+                $unitId = Request::postPositiveInt('unit_id');
+                $model = $catalog->findModel(Request::postString('model_id'));
+                if ($buildingId < 1 || $model === null) {
+                    throw new InvalidArgumentException('Choose a building and known device model.');
+                }
+
+                $device = new ManagedDevice(
+                    new DeviceIdentity(
+                        UuidV4::generate(),
+                        $model->manufacturer,
+                        $model->model,
+                        Request::postString('mac_address')
+                    ),
+                    $model->id,
+                    $unitId > 0 ? $unitId : null,
+                    Request::postString('display_name'),
+                    true,
+                    $buildingId
+                );
+
                 $enrollment = new TrustedDeviceEnrollmentService(
                     new DeviceManagementService($catalog, $locationsRepo),
                     $catalog,
                     $locationsRepo,
                     $policies
                 );
-                $result = (new TrustedDeviceBatchEnrollmentService(
-                    $this->database,
-                    $catalog,
-                    $locationsRepo,
-                    $enrollment
-                ))->register(
-                    Request::postPositiveInt('building_id'),
-                    Request::postString('model_id'),
-                    Request::postString('entries'),
-                    $actorId
-                );
-                return sprintf(
-                    '%d Geräte erfasst, davon %d nach zentraler Richtlinie freigegeben.',
-                    $result->registered,
-                    $result->approved
-                );
-
-            case 'call_targets':
-                $unitId = Request::postPositiveInt('unit_id');
-                $raw = Request::postString('targets');
-                $lines = preg_split('/\r\n|\n|\r/', $raw);
-
-                if ($unitId < 1 || $lines === false || $lines === [] || count($lines) > 4) {
-                    throw new InvalidArgumentException('Invalid target count.');
-                }
-
-                $destinations = [];
-
-                foreach ($lines as $line) {
-                    $destinations[] = new DirectSipDestination(trim($line));
-                }
-
-                $repositories->callTargets()->save(
-                    new UnitCallTargets($unitId, $destinations),
-                    $actorId
-                );
-                return 'Wohnungsrufziele gespeichert.';
+                $saved = $enrollment->register($device);
+                return $saved->status->value === 'approved'
+                    ? 'Gerät angelegt und nach zentraler Modellrichtlinie freigegeben.'
+                    : 'Gerät angelegt. Provisioning bleibt bis zur Modellfreigabe gesperrt.';
         }
 
         throw new InvalidArgumentException('Unknown admin action.');

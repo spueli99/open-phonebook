@@ -25,7 +25,7 @@ try {
     );
 
     if (
-        !is_file($root . '/config/v2-local.php')
+        !is_file($root . '/config/intercom-manager.php')
         || is_file($root . '/config/local.php')
         || is_file($root . '/storage/installed.lock')
     ) {
@@ -43,7 +43,27 @@ try {
         throw new RuntimeException('Fresh SQLite first admin cannot log in.');
     }
 
-    $schema = $app->database->query('SELECT version FROM v2_schema_info');
+    $tablesStmt = $app->database->query(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+    );
+    $tables = $tablesStmt === false ? [] : $tablesStmt->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($tables as $table) {
+        if (!is_string($table) || !str_starts_with($table, 'im_')) {
+            throw new RuntimeException('Unexpected non-Intercom-Manager table: ' . (string) $table);
+        }
+    }
+
+    $requiredTables = [
+        'im_sites', 'im_buildings', 'im_units', 'im_audit_events',
+        'im_devices', 'im_unit_phone_targets', 'im_admins',
+    ];
+    foreach ($requiredTables as $required) {
+        if (!in_array($required, $tables, true)) {
+            throw new RuntimeException('Missing Intercom Manager table: ' . $required);
+        }
+    }
+
+    $schema = $app->database->query('SELECT version FROM im_schema_info');
     if ($schema === false || (int) $schema->fetchColumn() !== 1) {
         throw new RuntimeException('Standalone SQLite schema missing.');
     }
@@ -67,15 +87,15 @@ try {
 
     echo "Fresh standalone SQLite v0.2 installation passed.\n";
 } finally {
-    $directory = $root . '/storage/v2-private';
+    $directory = $root . '/storage/intercom-manager';
 
     foreach (glob($directory . '/*') ?: [] as $file) {
         unlink($file);
     }
 
     $createdFiles = [
-        $root . '/config/v2-local.php',
-        $root . '/storage/v2-local.installed',
+        $root . '/config/intercom-manager.php',
+        $root . '/storage/intercom-manager.installed',
     ];
 
     foreach ($createdFiles as $file) {

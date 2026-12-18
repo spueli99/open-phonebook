@@ -64,7 +64,7 @@ jobs:
 
       - name: Validate v0.2 public PHP endpoint syntax
         run: |
-          find public/v2 -type f -name '*.php' -exec php -l {} \;
+          find public/v2 public/intercom-manager -type f -name '*.php' -exec php -l {} \;
 
       - name: Validate v0.2 provisioning CLI syntax
         run: |
@@ -139,22 +139,7 @@ jobs:
       - name: Verify MariaDB location model
         run: php tests/Integration/LocationRepositoryMariaDbSmoke.php
 
-      - name: Verify MariaDB v0.2 device catalog
-        run: php tests/Integration/V2DeviceCatalogMariaDbSmoke.php
-
-      - name: Verify MariaDB v0.2 enrollment policies
-        run: php tests/Integration/V2DeviceEnrollmentPolicyMariaDbSmoke.php
-
-      - name: Verify MariaDB v0.2 provisioning core
-        run: php tests/Integration/V2ProvisioningMariaDbSmoke.php
-
-      - name: Verify MariaDB v0.2 admin overview
-        run: php tests/Integration/V2AdminOverviewMariaDbSmoke.php
-
-      - name: Verify MariaDB v0.2 unit SIP plans
-        run: php tests/Integration/V2UnitCallTargetsMariaDbSmoke.php
-
-      - name: Verify clean standalone v0.2 MariaDB installation
+      - name: Verify isolated Intercom Manager MariaDB schema, device calls and 2N XML
         env:
           OPENPHONEBOOK_V2_TEST_ROOT_PASSWORD: root
         run: php tests/Integration/V2StandaloneInstallMariaDbSmoke.php
@@ -186,7 +171,7 @@ jobs:
       - name: Install locked dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Exercise standalone SQLite v0.2 engine
+      - name: Exercise isolated Intercom Manager SQLite schema
         run: |
           php tests/Integration/V2SqliteSmoke.php
           php tests/Integration/V2SqliteLocalAdminSmoke.php

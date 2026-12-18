@@ -23,7 +23,7 @@ final readonly class LocalV2Appliance
     {
         $config = LocalV2Config::load($root);
 
-        if (!is_file($root . '/storage/v2-local.installed')) {
+        if (!is_file($root . '/storage/intercom-manager.installed')) {
             throw new RuntimeException('Local v0.2 installation is not complete.');
         }
 
@@ -46,11 +46,11 @@ final readonly class LocalV2Appliance
             }
 
             $db = SqliteV2ConnectionFactory::file($path);
-            $check = $db->query('SELECT version FROM v2_schema_info LIMIT 1');
+            $check = $db->query('SELECT version FROM im_schema_info LIMIT 1');
             $version = SqliteV2Schema::VERSION;
         } else {
             $db = ConnectionFactory::create($config->database());
-            $check = $db->query('SELECT version FROM v2_local_schema_info LIMIT 1');
+            $check = $db->query('SELECT version FROM im_schema_info LIMIT 1');
             $version = MariaDbV2StandaloneSchema::VERSION;
         }
 

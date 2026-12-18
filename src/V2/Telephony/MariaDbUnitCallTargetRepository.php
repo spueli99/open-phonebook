@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OpenPhonebook\V2\Telephony;
 
-use OpenPhonebook\Audit\AuditEventRepository;
+use OpenPhonebook\V2\Persistence\ImAuditEventRepository as AuditEventRepository;
 use OpenPhonebook\Audit\AuditEventType;
 use OpenPhonebook\Audit\AuditTargetType;
 use PDO;
@@ -32,7 +32,7 @@ final class MariaDbUnitCallTargetRepository implements UnitCallTargetRepositoryI
         }
 
         $statement = $this->database->prepare(
-            'SELECT destination_uri FROM v2_unit_direct_sip_targets
+            'SELECT destination_uri FROM im_unit_sip_targets
              WHERE unit_id = :unit_id ORDER BY position ASC'
         );
         $statement->execute(['unit_id' => $unitId]);
@@ -42,7 +42,20 @@ final class MariaDbUnitCallTargetRepository implements UnitCallTargetRepositoryI
             $destinations[] = new DirectSipDestination((string) $uri);
         }
 
-        return $destinations === [] ? null : new UnitCallTargets($unitId, $destinations);
+        $phonesStatement = $this->database->prepare(
+            'SELECT phone_number, sip_account FROM im_unit_phone_targets
+             WHERE unit_id = :unit_id ORDER BY position ASC'
+        );
+        $phonesStatement->execute(['unit_id' => $unitId]);
+        $phones = [];
+
+        while (($row = $phonesStatement->fetch(PDO::FETCH_ASSOC)) !== false) {
+            $phones[] = new PhoneDestination((string) $row['phone_number'], (int) $row['sip_account']);
+        }
+
+        return $destinations === [] && $phones === []
+            ? null
+            : new UnitCallTargets($unitId, $destinations, $phones);
     }
 
     /**
@@ -55,7 +68,7 @@ final class MariaDbUnitCallTargetRepository implements UnitCallTargetRepositoryI
 
         try {
             // Lock the parent unit so concurrent writers serialize, even for an empty plan.
-            $unit = $this->database->prepare('SELECT id FROM units WHERE id = :id FOR UPDATE');
+            $unit = $this->database->prepare('SELECT id FROM im_units WHERE id = :id FOR UPDATE');
             $unit->execute(['id' => $targets->unitId]);
 
             if ($unit->fetchColumn() === false) {
@@ -63,12 +76,12 @@ final class MariaDbUnitCallTargetRepository implements UnitCallTargetRepositoryI
             }
 
             $delete = $this->database->prepare(
-                'DELETE FROM v2_unit_direct_sip_targets WHERE unit_id = :unit_id'
+                'DELETE FROM im_unit_sip_targets WHERE unit_id = :unit_id'
             );
             $delete->execute(['unit_id' => $targets->unitId]);
 
             $insert = $this->database->prepare(
-                'INSERT INTO v2_unit_direct_sip_targets
+                'INSERT INTO im_unit_sip_targets
                     (unit_id, position, destination_uri, updated_at)
                  VALUES (:unit_id, :position, :destination_uri, UTC_TIMESTAMP())'
             );
@@ -81,13 +94,33 @@ final class MariaDbUnitCallTargetRepository implements UnitCallTargetRepositoryI
                 ]);
             }
 
+            $deletePhones = $this->database->prepare(
+                'DELETE FROM im_unit_phone_targets WHERE unit_id = :unit_id'
+            );
+            $deletePhones->execute(['unit_id' => $targets->unitId]);
+
+            $insertPhone = $this->database->prepare(
+                'INSERT INTO im_unit_phone_targets
+                    (unit_id, position, phone_number, sip_account, updated_at)
+                 VALUES (:unit_id, :position, :phone_number, :sip_account, UTC_TIMESTAMP())'
+            );
+
+            foreach ($targets->phoneDestinations as $index => $phone) {
+                $insertPhone->execute([
+                    'unit_id' => $targets->unitId,
+                    'position' => $index + 1,
+                    'phone_number' => $phone->number,
+                    'sip_account' => $phone->sipAccount,
+                ]);
+            }
+
             if ($actorUserId !== null) {
                 (new AuditEventRepository($this->database))->record(
                     AuditEventType::UnitCallPlanSaved,
                     $actorUserId,
                     AuditTargetType::Unit,
                     $targets->unitId,
-                    ['destination_count' => count($targets->destinations)]
+                    ['destination_count' => count($targets->destinations) + count($targets->phoneDestinations)]
                 );
             }
 
@@ -110,7 +143,7 @@ final class MariaDbUnitCallTargetRepository implements UnitCallTargetRepositoryI
         $this->database->beginTransaction();
 
         try {
-            $unit = $this->database->prepare('SELECT id FROM units WHERE id = :id FOR UPDATE');
+            $unit = $this->database->prepare('SELECT id FROM im_units WHERE id = :id FOR UPDATE');
             $unit->execute(['id' => $unitId]);
 
             if ($unit->fetchColumn() === false) {
@@ -118,9 +151,14 @@ final class MariaDbUnitCallTargetRepository implements UnitCallTargetRepositoryI
             }
 
             $statement = $this->database->prepare(
-                'DELETE FROM v2_unit_direct_sip_targets WHERE unit_id = :unit_id'
+                'DELETE FROM im_unit_sip_targets WHERE unit_id = :unit_id'
             );
             $statement->execute(['unit_id' => $unitId]);
+
+            $deletePhones = $this->database->prepare(
+                'DELETE FROM im_unit_phone_targets WHERE unit_id = :unit_id'
+            );
+            $deletePhones->execute(['unit_id' => $unitId]);
 
             if ($actorUserId !== null) {
                 (new AuditEventRepository($this->database))->record(

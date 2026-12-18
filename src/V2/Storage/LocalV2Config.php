@@ -18,7 +18,7 @@ final readonly class LocalV2Config
 
     public static function load(string $root): self
     {
-        $path = $root . '/config/v2-local.php';
+        $path = $root . '/config/intercom-manager.php';
 
         if (!is_file($path) || is_link($path)) {
             throw new RuntimeException('Local v0.2 configuration is missing.');
@@ -42,6 +42,22 @@ final readonly class LocalV2Config
         }
 
         return $driver;
+    }
+
+    /**
+     * Off until the physical 2N and network restrictions have been tested.
+     */
+    public function twoNProvisioningEnabled(): bool
+    {
+        return ($this->values['two_n_provisioning_enabled'] ?? false) === true;
+    }
+
+    /**
+     * Basic authentication over plain HTTP requires a deliberate deployment decision.
+     */
+    public function twoNAllowHttp(): bool
+    {
+        return ($this->values['two_n_allow_http'] ?? false) === true;
     }
 
     public function key(): string
