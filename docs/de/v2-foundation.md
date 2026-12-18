@@ -1,4 +1,4 @@
-# Open Phonebook v0.2 – Entwicklungsgrundlage
+# Intercom Manager – Entwicklungsgrundlage
 
 **Status: Architektur und erste Schnittstellen, noch keine installierbare v0.2-Anwendung.** Die bestehende Produktivversion bleibt unberührt.
 
@@ -11,7 +11,7 @@
 - **Direkt-SIP zuerst**, spätere PBX als unabhängiger Telefonieadapter. Wohnungen, Kontakte und Geräte bleiben erhalten.
 - Geräte rufen die Konfiguration selbst ab. Erste Einrichtung per manueller Provisionierungsadresse und individuellen Geräte-Zugangsdaten; DHCP-Erkennung optional.
 - **HTTP anfangs möglich, HTTPS später pro Gerät umstellbar.** HTTP überträgt sensible Inhalte unverschlüsselt; VLAN-/Firewall-Schutz ersetzt keine Transportverschlüsselung. Die praktische Zertifikatsprüfung ist modellabhängig zu testen.
-- Der WEG Network Monitor liefert beobachtete Netzwerkdaten; Open Phonebook verwaltet Sollkonfigurationen. Keine abgeleiteten Fantasiedaten hinter privaten Routern.
+- Der WEG Network Monitor liefert beobachtete Netzwerkdaten; Intercom Manager verwaltet Sollkonfigurationen. Keine abgeleiteten Fantasiedaten hinter privaten Routern.
 - Vollständige Dokumentation auf Deutsch und Englisch gehört zu **jedem** Paket. Code, Tests, Sicherheitsbetrachtung, Backup und Rollback müssen jeweils dazugehören.
 
 ## Erster Entwicklungsstand
