@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OpenPhonebook\V2\Telephony;
 
-use OpenPhonebook\Audit\AuditEventRepository;
+use OpenPhonebook\V2\Persistence\ImAuditEventRepository as AuditEventRepository;
 use OpenPhonebook\Audit\AuditEventType;
 use OpenPhonebook\Audit\AuditTargetType;
 use PDO;
@@ -68,7 +68,7 @@ final class SqliteUnitCallTargetRepository implements UnitCallTargetRepositoryIn
 
         try {
             // Lock the parent unit so concurrent writers serialize, even for an empty plan.
-            $unit = $this->database->prepare('SELECT id FROM units WHERE id = :id');
+            $unit = $this->database->prepare('SELECT id FROM im_units WHERE id = :id');
             $unit->execute(['id' => $targets->unitId]);
 
             if ($unit->fetchColumn() === false) {
@@ -143,7 +143,7 @@ final class SqliteUnitCallTargetRepository implements UnitCallTargetRepositoryIn
         $this->database->exec('BEGIN IMMEDIATE');
 
         try {
-            $unit = $this->database->prepare('SELECT id FROM units WHERE id = :id');
+            $unit = $this->database->prepare('SELECT id FROM im_units WHERE id = :id');
             $unit->execute(['id' => $unitId]);
 
             if ($unit->fetchColumn() === false) {
