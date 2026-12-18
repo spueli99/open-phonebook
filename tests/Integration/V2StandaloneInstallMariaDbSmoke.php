@@ -23,7 +23,7 @@ $rootConnection = new PDO(
     $password,
     [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
 );
-$name = 'openphonebook_v2_test_' . bin2hex(random_bytes(5));
+$name = 'openphonebook_im_test_' . bin2hex(random_bytes(5));
 $rootConnection->exec('CREATE DATABASE `' . $name . '` CHARACTER SET utf8mb4');
 
 $root = sys_get_temp_dir() . '/open-phonebook-v2-maria-' . bin2hex(random_bytes(6));
@@ -68,7 +68,7 @@ try {
     if (
         in_array('users', $tables, true)
         || in_array('contacts', $tables, true)
-        || !in_array('v2_device_models', $tables, true)
+        || !in_array('im_device_models', $tables, true)
     ) {
         throw new RuntimeException('Standalone MariaDB installation includes legacy tables.');
     }

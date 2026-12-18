@@ -43,7 +43,7 @@ try {
         throw new RuntimeException('Fresh SQLite first admin cannot log in.');
     }
 
-    $schema = $app->database->query('SELECT version FROM v2_schema_info');
+    $schema = $app->database->query('SELECT version FROM im_schema_info');
     if ($schema === false || (int) $schema->fetchColumn() !== 2) {
         throw new RuntimeException('Standalone SQLite schema missing.');
     }
