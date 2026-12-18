@@ -4,12 +4,12 @@ Die WEG-Türsprechverwaltung wird **als eigenständige lokale Anwendung** einger
 
 ## Datenbank bei der Erstinstallation wählen
 
-Die neue Installation erreichst du unter **`https://<lokaler-host>/v2/install/`**. Dort gibt es direkt die Auswahl:
+Die neue Installation erreichst du unter **`https://<lokaler-host>/intercom-manager/install/`**. Dort gibt es direkt die Auswahl:
 
 - **SQLite** – bevorzugt für die vier Häuser und 24 Wohnungen; kein Datenbankserver notwendig. Benötigt PHP mit `pdo_sqlite`. Datenbank liegt im privaten Verzeichnis `storage/intercom-manager/intercom-manager.sqlite`. Verzeichnis- und Datenbankrechte werden restriktiv gesetzt.
 - **MariaDB** – alternative Datenbank für die gleiche neue WEG-Anwendung. Benötigt `pdo_mysql` und eine **frisch angelegte, leere, eigene MariaDB-Datenbank**. Host, Port, Name, Benutzer und Passwort im Installer eintragen. Das vorhandene Datenbankschema der alten Open-Phonebook-Anwendung wird ausdrücklich abgewiesen.
 
-Administratornamen und Passwort (mindestens 16 Zeichen) bei der Installation festlegen. Danach erfolgt die Anmeldung über **`https://<lokaler-host>/v2/local/`**. Einrichtung und Verwaltung sind ausschließlich über HTTPS erreichbar; der Installer wird nach erfolgreicher Installation gesperrt.
+Administratornamen und Passwort (mindestens 16 Zeichen) bei der Installation festlegen. Danach erfolgt die Anmeldung über **`https://<lokaler-host>/intercom-manager/`**. Einrichtung und Verwaltung sind ausschließlich über HTTPS erreichbar; der Installer wird nach erfolgreicher Installation gesperrt.
 
 Neue Anwendungskonfiguration unter **`config/intercom-manager.php`**, neuer Installationsmarker **`storage/intercom-manager.installed`**. Der alte Assistent `/setup/` und die alten Login-/Kontaktfunktionen werden nicht verwendet.
 
